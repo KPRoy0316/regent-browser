@@ -592,27 +592,27 @@
         </div>
       </section>
 
-      <!-- PANEL 3: REAL CONVERSATIONAL BUSINESS AI COPILOT -->
+      <!-- PANEL 3: INTERACTIVE BUSINESS AI COPILOT -->
       <section id="panel-ai" class="tab-panel">
         <div class="ai-header">
           <div>
             <strong>✦ Regent Business AI Copilot</strong>
-            <span style="font-size:12px;color:var(--slate);margin-left:8px;" id="aiModeLabel">● Hybrid Executive Engine (Zero Data Retention)</span>
+            <span style="font-size:12px;color:var(--slate);margin-left:8px;" id="aiModeLabel">● Interactive Executive Engine (Zero AI Data Retention)</span>
           </div>
-          <button class="btn-soft" onclick="openApiModal()">🔑 Configure Gemini API</button>
+          <button class="btn-soft" onclick="openApiModal()">🔑 Connect Gemini API</button>
         </div>
 
         <div class="ai-messages" id="aiMessages">
           <div class="ai-msg assistant">
             <div class="ai-avatar">♛</div>
             <div class="ai-bubble">
-              <strong>Hello! I'm Regent AI—your executive business strategist.</strong>
-              <p style="margin-top:5px;">I can analyze unit economics, build live financial projections in <strong>Regent Sheets</strong>, draft sales pitches or SOPs in <strong>Executive Docs</strong>, and extract action items for your team.</p>
+              <strong>Interactive AI Workspace — Click any action below or type a prompt:</strong>
+              <p style="margin-top:5px;">Watch Regent AI generate live Excel financial models, draft executive emails, or assign sprint priorities in one click.</p>
               <div class="ai-starter-bar">
-                <button class="starter-pill" onclick="askPreset('Calculate SaaS unit economics & LTV:CAC for our $14/mo Pro plan')">📈 Analyze SaaS Unit Economics</button>
-                <button class="starter-pill" onclick="askPreset('Populate Regent Sheets with a 4-quarter startup revenue & profit forecast')">📊 Build 4-Quarter Forecast in Excel</button>
-                <button class="starter-pill" onclick="askPreset('Draft a cold outreach email to startup founders tired of Slack & tab overload')">✉️ Draft Founder Sales Email</button>
-                <button class="starter-pill" onclick="askPreset('Create a 3-point Q1 sprint plan and add it to Active Team Priorities')">✅ Generate &amp; File Sprint Plan</button>
+                <button type="button" class="starter-pill" onclick="askPreset('Populate Regent Sheets with a 4-quarter startup revenue & profit forecast')">📊 Build 4-Quarter Forecast in Excel</button>
+                <button type="button" class="starter-pill" onclick="askPreset('Calculate SaaS unit economics & LTV:CAC for our $14/mo Pro plan')">📈 Analyze SaaS Unit Economics</button>
+                <button type="button" class="starter-pill" onclick="askPreset('Draft a cold outreach email to startup founders tired of Slack & tab overload')">✉️ Draft Founder Sales Email</button>
+                <button type="button" class="starter-pill" onclick="askPreset('Create a 3-point Q1 sprint plan and add it to Active Team Priorities')">✅ Generate &amp; File Sprint Plan</button>
               </div>
             </div>
           </div>
@@ -620,8 +620,8 @@
 
         <div class="ai-composer-wrap">
           <div class="ai-composer">
-            <input id="aiChatInput" type="text" placeholder="Ask Regent AI to analyze pricing, write a business memo, or build an Excel forecast..." onkeydown="if(event.key==='Enter') sendAiQuestion()" />
-            <button class="btn-primary" onclick="sendAiQuestion()">Send ↵</button>
+            <input id="aiChatInput" type="text" placeholder="Type a business prompt or click a pill above..." onkeydown="if(event.key==='Enter') sendAiQuestion()" />
+            <button type="button" class="btn-primary" onclick="sendAiQuestion()">Run AI ↵</button>
           </div>
         </div>
       </section>
@@ -665,13 +665,15 @@
         </div>
       </section>
 
-      <!-- PANEL 6: LIVE GOOGLE WEB BROWSER -->
+      <!-- PANEL 6: LIVE WEB BROWSER (WORKS IN ELECTRON .APP & WEB) -->
       <section id="panel-web" class="tab-panel">
-        <div class="web-bar">
-          <span>🌐 <strong>Live Chromium Browser:</strong> Research competitors or browse Google without leaving Regent.</span>
-          <button class="btn-soft" onclick="addHomeTask('Review web research from Google tab', 'Growth'); notify('Added research task to Workspace Hub!')">+ Save Research Task</button>
+        <div class="web-bar" style="gap:8px;flex-wrap:wrap;">
+          <span>🌐 <strong>Live Web Browser:</strong></span>
+          <input id="webPanelSearch" type="text" placeholder="Search the web or enter a URL (e.g., wikipedia.org)..." style="flex:1;min-width:220px;padding:6px 10px;border:1.5px solid #cbd5e1;border-radius:8px;font-size:12.5px;" onkeydown="if(event.key==='Enter') navigateWeb(this.value)" />
+          <button class="btn-primary" onclick="navigateWeb(document.getElementById('webPanelSearch').value)">Go</button>
+          <button class="btn-soft" onclick="addHomeTask('Review web research from browser tab', 'Growth'); notify('Added research task to Workspace Hub!')">+ Save Task</button>
         </div>
-        <webview id="liveWebView" src="https://www.google.com"></webview>
+        <div id="webContainer" style="flex:1;width:100%;height:100%;display:flex;background:#fff;"></div>
       </section>
 
     </main>
@@ -1227,19 +1229,59 @@ function enterCheckInMenu() {
       a.click();
     }
 
-    const wv = document.getElementById('liveWebView');
-    function handleUrlKey(e) {
-      if (e.key !== 'Enter') return;
-      let v = e.target.value.trim();
-      if (!v || v.startsWith('regent://')) { switchTab('home'); return; }
-      const url = (v.includes('.') && !v.includes(' ')) ? (/^https?:\/\//i.test(v) ? v : 'https://' + v) : 'https://www.google.com/search?q=' + encodeURIComponent(v);
-      switchTab('web');
-      if (wv && wv.loadURL) wv.loadURL(url);
-    }
-    function webBack() { if (wv && wv.canGoBack && wv.canGoBack()) wv.goBack(); }
-    function webForward() { if (wv && wv.canGoForward && wv.canGoForward()) wv.goForward(); }
-    function webReload() { if (wv && document.getElementById('panel-web').classList.contains('active')) wv.reload(); else notify('Workspace synced'); }
+    const isElectronApp = navigator.userAgent.toLowerCase().includes('electron');
 
+    function mountWebFrame(targetUrl) {
+      const container = document.getElementById('webContainer');
+      if (!container) return;
+      if (isElectronApp) {
+        container.innerHTML = `<webview id="liveWebView" src="${targetUrl}" style="width:100%;height:100%;border:none;"></webview>`;
+      } else {
+        // GitHub Pages / standard browser fallback so it never shows a blank white screen
+        const embedUrl = targetUrl.includes('google.com/search?q=')
+          ? targetUrl.replace('https://www.google.com/search?q=', 'https://duckduckgo.com/?q=')
+          : (targetUrl === 'https://www.google.com' ? 'https://www.wikipedia.org' : targetUrl);
+        container.innerHTML = `<iframe id="liveWebFrame" src="${embedUrl}" style="width:100%;height:100%;border:none;background:#fff;"></iframe>`;
+      }
+    }
+
+    function navigateWeb(rawInput) {
+      let v = (rawInput || '').trim();
+      if (!v || v.startsWith('regent://')) { switchTab('home'); return; }
+      const url = (v.includes('.') && !v.includes(' '))
+        ? (/^https?:\/\//i.test(v) ? v : 'https://' + v)
+        : 'https://www.google.com/search?q=' + encodeURIComponent(v);
+      document.getElementById('urlInput').value = url;
+      const box = document.getElementById('webPanelSearch');
+      if (box) box.value = url;
+      switchTab('web');
+      mountWebFrame(url);
+    }
+
+    function handleUrlKey(e) {
+      if (e.key === 'Enter') navigateWeb(e.target.value);
+    }
+
+    function webBack() {
+      const wv = document.getElementById('liveWebView');
+      if (wv && wv.canGoBack && wv.canGoBack()) wv.goBack();
+    }
+    function webForward() {
+      const wv = document.getElementById('liveWebView');
+      if (wv && wv.canGoForward && wv.canGoForward()) wv.goForward();
+    }
+    function webReload() {
+      const wv = document.getElementById('liveWebView');
+      if (wv && document.getElementById('panel-web').classList.contains('active')) {
+        wv.reload();
+      } else if (document.getElementById('panel-web').classList.contains('active')) {
+        mountWebFrame(document.getElementById('urlInput').value || 'https://www.google.com');
+      } else {
+        notify('Workspace synced');
+      }
+    }
+    mountWebFrame('https://www.google.com');
+    
     let toastTimer;
     function notify(msg) {
       const el = document.getElementById('toastPop');
