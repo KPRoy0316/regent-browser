@@ -7,10 +7,12 @@
   <style>
     :root {
       --sky: #25a5f7;
-      --sky-dark: #0f86d6;
-      --navy: #071e36;
+      --sky-dark: #0d84d4;
+      --sky-glow: rgba(37, 165, 247, 0.22);
+      --navy: #07223f;
+      --navy-deep: #041325;
       --slate: #64748b;
-      --bg: #f1f5f9;
+      --bg: #f3f6fa;
       --surface: #ffffff;
       --border: #e2e8f0;
       --green: #10b981;
@@ -18,27 +20,154 @@
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif; }
-    body { background: #041121; height: 100vh; overflow: hidden; display: flex; flex-direction: column; color: var(--navy); }
+    body {
+      background: var(--navy-deep);
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      color: var(--navy);
+    }
 
-    /* Draggable Native Mac Window Titlebar */
+    /* =====================================================
+       1. ANIMATED LOGO WELCOME SPLASH SCREEN
+       ===================================================== */
+    .splash-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: radial-gradient(circle at 50% 38%, #ffffff 0%, #f1f5f9 65%, #e2eaf3 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      cursor: pointer;
+    }
+    .splash-overlay.hidden {
+      opacity: 0;
+      transform: scale(1.04);
+      pointer-events: none;
+    }
+
+    .splash-crown-wrap {
+      position: relative;
+      width: 170px;
+      height: 118px;
+      margin-bottom: 18px;
+      filter: drop-shadow(0 12px 26px rgba(37, 165, 247, 0.22));
+    }
+    .splash-crown-svg path,
+    .splash-crown-svg line {
+      stroke-dasharray: 100;
+      stroke-dashoffset: 100;
+      animation: drawCrown 1.25s cubic-bezier(0.35, 0, 0.25, 1) forwards;
+    }
+    .splash-crown-svg .delay-2 { animation-delay: 0.25s; }
+    .splash-crown-svg .delay-3 { animation-delay: 0.5s; }
+
+    @keyframes drawCrown {
+      to { stroke-dashoffset: 0; }
+    }
+
+    .splash-kicker {
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 0.32em;
+      color: var(--sky);
+      text-transform: uppercase;
+      opacity: 0;
+      transform: translateY(8px);
+      animation: fadeUp 0.55s ease 0.55s forwards;
+      margin-bottom: 6px;
+    }
+    .splash-brand {
+      font-size: 46px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      color: #06294d;
+      line-height: 1.02;
+      opacity: 0;
+      transform: translateY(10px);
+      animation: fadeUp 0.6s ease 0.72s forwards;
+    }
+    .splash-subbrand {
+      font-size: 19px;
+      font-weight: 600;
+      letter-spacing: 0.34em;
+      color: #6c7e90;
+      margin-top: 4px;
+      padding-left: 0.34em;
+      opacity: 0;
+      transform: translateY(10px);
+      animation: fadeUp 0.6s ease 0.88s forwards;
+    }
+    .splash-tagline {
+      margin-top: 18px;
+      font-size: 13.5px;
+      color: #475569;
+      font-weight: 500;
+      opacity: 0;
+      animation: fadeUp 0.6s ease 1.05s forwards;
+    }
+    .splash-loader {
+      margin-top: 22px;
+      width: 220px;
+      height: 4px;
+      background: #dbe5f0;
+      border-radius: 999px;
+      overflow: hidden;
+      opacity: 0;
+      animation: fadeUp 0.4s ease 1.1s forwards;
+    }
+    .splash-loader-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #25a5f7, #06294d);
+      border-radius: 999px;
+      animation: fillBar 1.8s cubic-bezier(0.22, 1, 0.36, 1) 1.1s forwards;
+    }
+    .splash-enter-hint {
+      margin-top: 14px;
+      font-size: 11.5px;
+      color: #94a3b8;
+      font-weight: 600;
+      opacity: 0;
+      animation: fadeUp 0.4s ease 1.3s forwards;
+    }
+
+    @keyframes fadeUp {
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fillBar {
+      to { width: 100%; }
+    }
+
+    /* =====================================================
+       2. TOP NATIVE BROWSER CHROME & NAVIGATION
+       ===================================================== */
     .browser-chrome {
       background: linear-gradient(180deg, #09203a 0%, #07192e 100%);
       color: #fff;
-      padding: 10px 12px 0 82px; /* Space on left for real Mac red/yellow/green window dots */
+      padding: 10px 12px 0 82px;
       user-select: none;
       border-bottom: 1px solid #163354;
       -webkit-app-region: drag;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
     }
     .tab-strip { display: flex; align-items: center; gap: 6px; overflow-x: auto; }
-    .browser-tab, .new-tab-btn, button, input, textarea { -webkit-app-region: no-drag; }
+    .browser-tab, .new-tab-btn, .replay-btn, button, input, textarea { -webkit-app-region: no-drag; }
 
     .browser-tab {
       display: flex; align-items: center; gap: 8px; padding: 8px 14px;
       background: rgba(255, 255, 255, 0.06); color: #cbd5e1;
       border-radius: 10px 10px 0 0; font-size: 12.5px; font-weight: 600;
       cursor: pointer; border: 1px solid transparent; border-bottom: none; white-space: nowrap;
+      transition: background 0.15s;
     }
-    .browser-tab:hover { background: rgba(255, 255, 255, 0.11); color: #fff; }
+    .browser-tab:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
     .browser-tab.active { background: #102a49; color: #fff; border-color: #1f446e; }
     .tab-icon {
       width: 16px; height: 16px; display: inline-flex; align-items: center;
@@ -50,152 +179,520 @@
     }
     .new-tab-btn:hover { background: rgba(255,255,255,0.1); color: #fff; }
 
+    .replay-btn {
+      margin-bottom: 6px;
+      background: rgba(37, 165, 247, 0.16);
+      border: 1px solid rgba(37, 165, 247, 0.38);
+      color: #7dd3fc;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .replay-btn:hover { background: var(--sky); color: #fff; }
+
     .nav-bar {
-      background: #102a49; padding: 8px 14px; display: flex; align-items: center;
+      background: #102a49; padding: 7px 14px; display: flex; align-items: center;
       gap: 10px; border-bottom: 1px solid #1b3d63;
     }
     .nav-btns { display: flex; gap: 4px; }
     .icon-btn {
       background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.08);
-      color: #cbd5e1; width: 30px; height: 30px; border-radius: 7px; cursor: pointer; font-size: 13px;
+      color: #cbd5e1; width: 28px; height: 28px; border-radius: 7px; cursor: pointer; font-size: 13px;
     }
     .icon-btn:hover { background: rgba(255,255,255,0.14); color: #fff; }
 
     .omnibox {
       flex: 1; background: #07182c; border: 1px solid #234b78; border-radius: 9px;
-      padding: 6px 12px; display: flex; align-items: center; gap: 8px; color: #e2e8f0;
+      padding: 5px 12px; display: flex; align-items: center; gap: 8px; color: #e2e8f0;
     }
-    .lock-badge { color: var(--green); font-size: 12px; font-weight: 700; }
-    .omnibox input { flex: 1; background: transparent; border: none; outline: none; color: #f8fafc; font-size: 13px; }
+    .lock-badge { color: var(--green); font-size: 11.5px; font-weight: 700; white-space: nowrap; }
+    .omnibox input { flex: 1; background: transparent; border: none; outline: none; color: #f8fafc; font-size: 12.5px; }
 
     .toolbar-pills { display: flex; align-items: center; gap: 8px; }
     .pill-zdr {
       background: var(--green-bg); color: #34d399; border: 1px solid rgba(52, 211, 153, 0.35);
-      padding: 5px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; white-space: nowrap;
+      padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap;
     }
     .pill-ram {
       background: rgba(37, 165, 247, 0.14); color: #7dd3fc; border: 1px solid rgba(125, 211, 252, 0.25);
-      padding: 5px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 600; white-space: nowrap;
+      padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 600; white-space: nowrap;
     }
 
+    /* Imported Chrome Bookmarks Strip (Revealed on 1-Click Import) */
+    .bookmarks-bar {
+      display: none;
+      background: #0c223d;
+      border-bottom: 1px solid #17375c;
+      padding: 5px 14px;
+      gap: 8px;
+      align-items: center;
+      font-size: 11.5px;
+      color: #94a3b8;
+    }
+    .bookmarks-bar.visible { display: flex; }
+    .bm-chip {
+      background: rgba(255,255,255,0.07);
+      color: #e2e8f0;
+      border: 1px solid rgba(255,255,255,0.1);
+      padding: 2px 9px;
+      border-radius: 6px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .bm-chip:hover { background: var(--sky); color: #fff; }
+
+    /* =====================================================
+       3. MAIN 3-COLUMN BROWSER WORKSPACE
+       ===================================================== */
     .browser-body { flex: 1; display: flex; overflow: hidden; background: var(--bg); }
+
+    /* Left Navigation Rail */
     .sidebar {
-      width: 235px; background: #0a213b; color: #e2e8f0; padding: 16px 12px;
+      width: 215px; background: #0a213b; color: #e2e8f0; padding: 14px 11px;
       display: flex; flex-direction: column; justify-content: space-between;
       border-right: 1px solid #17375c; flex-shrink: 0;
     }
     .brand-lockup {
-      display: flex; align-items: center; gap: 10px; padding: 4px 8px 16px;
-      border-bottom: 1px solid rgba(255,255,255,0.08); margin-bottom: 14px;
+      display: flex; align-items: center; gap: 10px; padding: 2px 6px 14px;
+      border-bottom: 1px solid rgba(255,255,255,0.08); margin-bottom: 10px;
     }
-    .crown-logo { width: 34px; height: 26px; flex-shrink: 0; }
-    .brand-title { font-size: 15px; font-weight: 800; letter-spacing: 0.06em; color: #fff; line-height: 1.1; }
-    .brand-sub { font-size: 10px; letter-spacing: 0.18em; color: #7dd3fc; font-weight: 600; }
+    .crown-logo { width: 34px; height: 25px; flex-shrink: 0; }
+    .brand-title { font-size: 14.5px; font-weight: 800; letter-spacing: 0.07em; color: #fff; line-height: 1.08; }
+    .brand-sub { font-size: 9.5px; letter-spacing: 0.2em; color: #7dd3fc; font-weight: 600; }
 
-    .side-label { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.08em; color: #64748b; font-weight: 700; padding: 0 8px; margin: 12px 0 6px; }
-    .side-nav { display: flex; flex-direction: column; gap: 4px; }
+    .side-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: #64748b; font-weight: 700; padding: 0 8px; margin: 10px 0 5px; }
+    .side-nav { display: flex; flex-direction: column; gap: 3px; }
     .side-item {
-      display: flex; align-items: center; justify-content: space-between; padding: 8px 10px;
-      border-radius: 8px; font-size: 13px; font-weight: 500; color: #cbd5e1;
-      cursor: pointer; border: none; background: transparent; text-align: left; width: 100%;
+      display: flex; align-items: center; justify-content: space-between; padding: 7px 9px;
+      border-radius: 8px; font-size: 12.5px; font-weight: 500; color: #cbd5e1;
+      cursor: pointer; border: 1px solid transparent; background: transparent; text-align: left; width: 100%;
     }
     .side-item:hover { background: rgba(255,255,255,0.07); color: #fff; }
-    .side-item.active { background: rgba(37, 165, 247, 0.2); color: #fff; font-weight: 600; border: 1px solid rgba(37,165,247,0.35); }
-    .count-chip { background: rgba(255,255,255,0.12); font-size: 11px; padding: 1px 7px; border-radius: 999px; font-weight: 700; }
+    .side-item.active { background: rgba(37, 165, 247, 0.2); color: #fff; font-weight: 600; border-color: rgba(37,165,247,0.35); }
+    .count-chip { background: rgba(255,255,255,0.12); font-size: 10.5px; padding: 1px 7px; border-radius: 999px; font-weight: 700; }
 
-    .ai-recorder-box { background: linear-gradient(145deg, #102e52, #0b223e); border: 1px solid #214d7d; border-radius: 12px; padding: 12px; font-size: 12px; }
-    .rec-header { display: flex; align-items: center; gap: 7px; font-weight: 700; color: #fff; margin-bottom: 6px; }
-    .pulse { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.2); }
+    .ai-recorder-box { background: linear-gradient(145deg, #102e52, #0b223e); border: 1px solid #214d7d; border-radius: 11px; padding: 11px; font-size: 11.5px; }
+    .rec-header { display: flex; align-items: center; gap: 7px; font-weight: 700; color: #fff; margin-bottom: 5px; }
+    .pulse { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.22); }
     .side-action-btn {
-      margin-top: 8px; width: 100%; padding: 7px 10px; border-radius: 7px;
+      margin-top: 8px; width: 100%; padding: 6px 9px; border-radius: 7px;
       border: 1px solid rgba(255,255,255,0.16); background: rgba(255,255,255,0.08);
-      color: #fff; font-size: 12px; font-weight: 600; cursor: pointer;
+      color: #fff; font-size: 11.5px; font-weight: 600; cursor: pointer;
     }
     .side-action-btn:hover { background: var(--sky); border-color: var(--sky); }
 
-    .viewport { flex: 1; overflow-y: auto; padding: 22px 26px; position: relative; }
-    .viewport.web-mode { padding: 0; overflow: hidden; display: flex; flex-direction: column; }
-    .tab-panel { display: none; height: 100%; }
-    .tab-panel.active { display: block; }
-    #panel-google.active { display: flex; flex-direction: column; height: 100%; }
+    /* Center Viewport */
+    .viewport { flex: 1; display: flex; overflow: hidden; position: relative; }
+    .tab-panel { display: none; width: 100%; height: 100%; }
+    .tab-panel.active { display: flex; }
 
-    .hub-banner {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
-      padding: 18px 22px; display: flex; justify-content: space-between; align-items: center;
-      flex-wrap: wrap; gap: 16px; margin-bottom: 18px;
+    /* =====================================================
+       4. CLICK-ANYWHERE AI COMMAND CANVAS + RIGHT SIDE DOCK
+       ===================================================== */
+    .hub-layout {
+      display: flex;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
     }
-    .hub-banner h1 { font-size: 20px; font-weight: 800; }
-    .hub-banner p { font-size: 13.5px; color: var(--slate); margin-top: 3px; }
 
-    .lens-switch { display: inline-flex; background: #eef2f6; padding: 4px; border-radius: 10px; border: 1px solid var(--border); }
-    .lens-opt { border: none; background: transparent; padding: 8px 14px; border-radius: 7px; font-size: 12.5px; font-weight: 700; color: var(--slate); cursor: pointer; }
+    .ai-stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 16px 20px;
+      overflow: hidden;
+      cursor: text;
+      background: radial-gradient(circle at 50% 0%, #ffffff 0%, #f3f6fa 75%);
+      position: relative;
+    }
+
+    .stage-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+      cursor: default;
+    }
+    .stage-title-group h1 { font-size: 17.5px; font-weight: 800; color: var(--navy); }
+    .stage-title-group p { font-size: 12px; color: var(--slate); }
+
+    .lens-switch { display: inline-flex; background: #e8eef5; padding: 3px; border-radius: 9px; border: 1px solid var(--border); }
+    .lens-opt { border: none; background: transparent; padding: 6px 12px; border-radius: 7px; font-size: 11.5px; font-weight: 700; color: var(--slate); cursor: pointer; }
     .lens-opt.active { background: var(--navy); color: #fff; }
 
-    .founder-metrics { display: none; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 18px; }
-    body.founder-lens .founder-metrics { display: grid; }
-    .metric-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
-    .metric-label { font-size: 11.5px; font-weight: 700; color: var(--slate); text-transform: uppercase; }
-    .metric-val { font-size: 22px; font-weight: 800; margin-top: 4px; }
-    .metric-sub { font-size: 12px; color: var(--green); font-weight: 600; margin-top: 2px; }
-
-    .quick-bar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; }
-    .q-btn { background: var(--surface); border: 1px solid var(--border); color: var(--navy); padding: 8px 14px; border-radius: 9px; font-size: 12.5px; font-weight: 600; cursor: pointer; }
-    .q-btn:hover { border-color: var(--sky); color: var(--sky-dark); }
-
-    .hub-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 18px; }
-    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; }
-    .card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-    .card-head h2 { font-size: 15.5px; font-weight: 800; }
-    .card-desc { font-size: 13px; color: var(--slate); margin-bottom: 12px; }
-
-    textarea.capture-box {
-      width: 100%; min-height: 98px; border: 1px solid var(--border); border-radius: 10px;
-      padding: 11px 13px; font-size: 13.5px; background: #f8fafc; margin-bottom: 10px;
+    /* Founder Executive Metrics Strip */
+    .founder-metrics {
+      display: none;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+      cursor: default;
     }
-    .primary-btn { background: var(--sky); color: #fff; border: none; padding: 9px 16px; border-radius: 9px; font-size: 13px; font-weight: 700; cursor: pointer; }
-    .sample-btn { background: transparent; border: 1px solid var(--border); color: var(--slate); padding: 9px 12px; border-radius: 9px; font-size: 12.5px; font-weight: 600; cursor: pointer; margin-left: 6px; }
+    body.founder-lens .founder-metrics { display: grid; }
+    .metric-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+    .metric-label { font-size: 10px; font-weight: 700; color: var(--slate); text-transform: uppercase; }
+    .metric-val { font-size: 18px; font-weight: 800; margin-top: 2px; }
+    .metric-sub { font-size: 11px; color: var(--green); font-weight: 600; }
 
-    .filter-pills { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
-    .f-pill { padding: 5px 11px; border-radius: 999px; border: 1px solid var(--border); background: #f8fafc; font-size: 12px; font-weight: 700; color: var(--slate); cursor: pointer; }
+    /* AI Conversation & Execution Stream */
+    .ai-stream {
+      flex: 1;
+      overflow-y: auto;
+      padding: 6px 4px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .canvas-hero {
+      margin: auto 0;
+      text-align: center;
+      padding: 18px 12px;
+    }
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(37, 165, 247, 0.11);
+      color: var(--sky-dark);
+      border: 1px solid rgba(37, 165, 247, 0.28);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .canvas-hero h2 {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--navy);
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+    }
+    .canvas-hero p {
+      font-size: 13.5px;
+      color: var(--slate);
+      max-width: 500px;
+      margin: 0 auto 16px;
+      line-height: 1.45;
+    }
+
+    .prompt-chips {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      max-width: 640px;
+      margin: 0 auto;
+      cursor: default;
+    }
+    .p-chip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--navy);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+      box-shadow: 0 1px 2px rgba(15,23,42,0.03);
+    }
+    .p-chip:hover {
+      border-color: var(--sky);
+      color: var(--sky-dark);
+      transform: translateY(-1px);
+    }
+
+    /* Stream Bubbles */
+    .stream-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 13px 16px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+      cursor: default;
+      animation: popIn 0.2s ease;
+    }
+    .stream-card.user-prompt {
+      background: var(--navy);
+      color: #fff;
+      align-self: flex-end;
+      max-width: 82%;
+      border-color: var(--navy);
+      font-size: 13.5px;
+      font-weight: 500;
+    }
+    .stream-card.ai-reply {
+      align-self: flex-start;
+      width: 100%;
+      border-left: 3px solid var(--sky);
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .ai-trace {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--sky-dark);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .ai-body { font-size: 13.5px; color: #1e293b; line-height: 1.5; }
+    .ai-actions-list {
+      margin-top: 9px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .action-pill {
+      background: #f0f9ff;
+      border: 1px solid #bae6fd;
+      color: #0369a1;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+    .action-pill:hover { background: var(--sky); color: #fff; border-color: var(--sky); }
+
+    /* Click-Anywhere Floating Command Prompt Box */
+    .command-dock {
+      background: var(--surface);
+      border: 2px solid #cbd5e1;
+      border-radius: 15px;
+      padding: 10px 12px;
+      box-shadow: 0 8px 24px rgba(7, 34, 63, 0.07);
+      transition: border-color 0.18s, box-shadow 0.18s;
+      cursor: text;
+    }
+    .command-dock.focused,
+    .command-dock:focus-within {
+      border-color: var(--sky);
+      box-shadow: 0 0 0 4px var(--sky-glow), 0 10px 26px rgba(7, 34, 63, 0.09);
+    }
+    .command-input-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .sparkle-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #25a5f7, #06294d);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+    #aiPromptInput {
+      flex: 1;
+      border: none;
+      outline: none;
+      font-size: 14px;
+      color: var(--navy);
+      background: transparent;
+      resize: none;
+      height: 24px;
+      max-height: 84px;
+      line-height: 24px;
+    }
+    .run-prompt-btn {
+      background: var(--sky);
+      color: #fff;
+      border: none;
+      padding: 8px 15px;
+      border-radius: 9px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .run-prompt-btn:hover { background: var(--sky-dark); }
+
+    .command-Hint-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 7px;
+      padding-top: 6px;
+      border-top: 1px solid #f1f5f9;
+      font-size: 11px;
+      color: #94a3b8;
+      cursor: default;
+    }
+    .mini-tool-btns { display: flex; gap: 6px; }
+    .mini-btn {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      color: #475569;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .mini-btn:hover { border-color: var(--sky); color: var(--sky-dark); }
+
+    /* =====================================================
+       5. RIGHT-SIDE LIVE WORKSPACE DOCK ("SIDE STUFF")
+       ===================================================== */
+    .right-inspector {
+      width: 320px;
+      background: #f8fafc;
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 14px;
+      gap: 12px;
+      overflow-y: auto;
+      flex-shrink: 0;
+      cursor: default;
+    }
+
+    .side-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+    }
+    .side-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 9px;
+    }
+    .side-card-head h3 { font-size: 13px; font-weight: 800; color: var(--navy); }
+
+    .filter-pills { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 9px; }
+    .f-pill {
+      padding: 3px 9px; border-radius: 999px; border: 1px solid var(--border);
+      background: #f8fafc; font-size: 11px; font-weight: 700; color: var(--slate); cursor: pointer;
+    }
     .f-pill.active { background: rgba(37, 165, 247, 0.14); border-color: var(--sky); color: var(--sky-dark); }
 
-    .task-ul { list-style: none; display: flex; flex-direction: column; gap: 8px; }
-    .task-row { border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 13px; }
-    .task-left { display: flex; align-items: center; gap: 9px; }
-    .task-tag { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 6px; background: #e0f2fe; color: #0369a1; }
-    .founder-meta { display: none; font-size: 11px; color: var(--slate); margin-top: 3px; }
+    .task-ul { list-style: none; display: flex; flex-direction: column; gap: 7px; max-height: 270px; overflow-y: auto; }
+    .task-row {
+      border: 1px solid var(--border); border-radius: 9px; padding: 8px 10px;
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; font-size: 12px;
+      background: #fff; transition: background 0.3s, border-color 0.3s;
+    }
+    .task-row.flash-new {
+      border-color: var(--sky);
+      background: #f0f9ff;
+    }
+    .task-row.done span.task-txt { text-decoration: line-through; color: #94a3b8; }
+    .task-left { display: flex; align-items: flex-start; gap: 7px; }
+    .task-left input { margin-top: 2px; }
+    .task-tag { font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 5px; background: #e0f2fe; color: #0369a1; white-space: nowrap; }
+    .due-sub { font-size: 10.5px; color: var(--slate); margin-top: 2px; }
+    .founder-meta { display: none; font-size: 10px; color: var(--sky-dark); margin-top: 2px; font-weight: 600; }
     body.founder-lens .founder-meta { display: block; }
 
-    /* Live Webview Strip */
+    /* Side Team Pulse Mini-Chat */
+    .mini-chat-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 145px;
+      overflow-y: auto;
+      margin-bottom: 8px;
+    }
+    .mini-msg {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 9px;
+      font-size: 11.5px;
+      line-height: 1.35;
+    }
+    .mini-msg strong { color: var(--navy); display: block; font-size: 10.5px; }
+    .mini-chat-form { display: flex; gap: 5px; }
+    .mini-chat-form input {
+      flex: 1; border: 1px solid var(--border); border-radius: 7px; padding: 5px 8px; font-size: 11.5px; outline: none;
+    }
+    .mini-chat-form button {
+      background: var(--navy); color: #fff; border: none; border-radius: 7px; padding: 5px 10px; font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+
+    /* =====================================================
+       6. SECONDARY BROWSER TABS (GOOGLE, CHAT, DOCS)
+       ===================================================== */
+    #panel-google { flex-direction: column; width: 100%; height: 100%; }
     .web-clip-bar {
       background: #fff; border-bottom: 1px solid var(--border); padding: 8px 16px;
       display: flex; justify-content: space-between; align-items: center; font-size: 12.5px;
     }
     webview { flex: 1; width: 100%; height: 100%; border: none; background: #fff; }
 
-    .chat-box { max-width: 820px; margin: 0 auto; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; display: flex; flex-direction: column; height: calc(100vh - 165px); }
+    #panel-chat, #panel-docs { padding: 20px 24px; overflow-y: auto; justify-content: center; }
+    .chat-box { width: 100%; max-width: 820px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; display: flex; flex-direction: column; height: 100%; }
     .chat-header { padding: 14px 18px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
-    .chat-feed { flex: 1; padding: 16px 18px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+    .chat-feed { flex: 1; padding: 16px 18px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
     .msg { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; max-width: 82%; font-size: 13.5px; }
-    .msg strong { display: block; font-size: 12.5px; margin-bottom: 3px; }
+    .msg strong { display: block; font-size: 12px; margin-bottom: 3px; }
     .msg.me { align-self: flex-end; background: #e0f2fe; border-color: #bae6fd; }
     .chat-input-row { padding: 12px 16px; border-top: 1px solid var(--border); display: flex; gap: 8px; }
     .chat-input-row input { flex: 1; padding: 9px 12px; border: 1px solid var(--border); border-radius: 8px; }
 
-    .doc-sheet { max-width: 780px; margin: 0 auto; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 28px 34px; }
-    .doc-editor { margin-top: 14px; min-height: 240px; padding: 14px; border: 1px solid var(--border); border-radius: 10px; background: #fcfdff; font-size: 14px; line-height: 1.6; }
+    .doc-sheet { width: 100%; max-width: 780px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 26px 32px; height: fit-content; }
+    .doc-editor { margin-top: 14px; min-height: 280px; padding: 16px; border: 1px solid var(--border); border-radius: 10px; background: #fcfdff; font-size: 14px; line-height: 1.6; outline: none; }
 
     .clip-btn { background: #f0f9ff; border: 1px solid #bae6fd; color: #0369a1; padding: 6px 10px; border-radius: 8px; font-size: 11.5px; font-weight: 700; cursor: pointer; }
-    .toast-pop { position: fixed; bottom: 20px; right: 24px; background: var(--navy); color: #fff; padding: 11px 16px; border-radius: 10px; font-size: 13px; font-weight: 600; display: none; z-index: 99; }
+    .primary-btn { background: var(--sky); color: #fff; border: none; padding: 8px 15px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .toast-pop { position: fixed; bottom: 18px; right: 22px; background: var(--navy); color: #fff; padding: 10px 15px; border-radius: 10px; font-size: 12.5px; font-weight: 600; display: none; z-index: 999; box-shadow: 0 8px 20px rgba(0,0,0,0.22); }
   </style>
 </head>
 <body>
 
+  <!-- =====================================================
+       ANIMATED WELCOME SPLASH OVERLAY (BASED ON REGENT LOGO)
+       ===================================================== -->
+  <div id="splashScreen" class="splash-overlay" onclick="dismissSplash()">
+    <div class="splash-crown-wrap">
+      <!-- Geometric Interlocking Regent Crown SVG -->
+      <svg class="splash-crown-svg" viewBox="0 0 200 135" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- Center Tall Peak -->
+        <path pathLength="100" d="M54 96 L100 14 L146 96" stroke="#25A5F7" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+        <!-- Left & Right Woven Crown Peaks -->
+        <path class="delay-2" pathLength="100" d="M46 96 L20 28 L100 94 L180 28 L154 96" stroke="#25A5F7" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+        <!-- Solid Crown Base Bar -->
+        <line class="delay-3" pathLength="100" x1="44" y1="114" x2="156" y2="114" stroke="#25A5F7" stroke-width="13" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div class="splash-kicker">Welcome To</div>
+    <div class="splash-brand">REGENT</div>
+    <div class="splash-subbrand">BROWSER</div>
+    <div class="splash-tagline">Day-Zero AI Workspace · Zero Clutter · Zero Data Retention</div>
+    <div class="splash-loader"><div class="splash-loader-bar"></div></div>
+    <div class="splash-enter-hint">Initializing local AI workspace... (Click anywhere to enter)</div>
+  </div>
+
+  <!-- =====================================================
+       TOP BROWSER WINDOW FRAME & TABS
+       ===================================================== -->
   <div class="browser-chrome">
     <div class="tab-strip">
       <div class="browser-tab active" data-tab="hub" onclick="switchTab('hub')">
-        <span class="tab-icon" style="background:#1799eb;color:#fff;">♛</span>
-        <span>Regent Hub — Workspace</span>
+        <span class="tab-icon" style="background:#25a5f7;color:#fff;">♛</span>
+        <span>Regent AI Canvas</span>
       </div>
       <div class="browser-tab" data-tab="google" onclick="switchTab('google')">
         <span class="tab-icon" style="background:#fff;color:#ea4335;">G</span>
@@ -203,16 +700,19 @@
       </div>
       <div class="browser-tab" data-tab="chat" onclick="switchTab('chat')">
         <span class="tab-icon" style="background:#10b981;color:#fff;">#</span>
-        <span>Team Chat (3)</span>
+        <span id="topChatLabel">Team Chat (3)</span>
       </div>
       <div class="browser-tab" data-tab="docs" onclick="switchTab('docs')">
         <span class="tab-icon" style="background:#3b82f6;color:#fff;">≡</span>
-        <span>Day-Zero Onboarding Doc</span>
+        <span id="topDocLabel">Workspace Docs</span>
       </div>
       <button class="new-tab-btn" title="Open Live Web Tab" onclick="switchTab('google')">+</button>
     </div>
+
+    <button class="replay-btn" onclick="replaySplash()">♛ Replay Intro</button>
   </div>
 
+  <!-- URL & SHIELD BAR -->
   <div class="nav-bar">
     <div class="nav-btns">
       <button class="icon-btn" onclick="webBack()">←</button>
@@ -221,22 +721,34 @@
     </div>
     <div class="omnibox">
       <span class="lock-badge">🔒 Regent Shield</span>
-      <input id="urlInput" type="text" value="regent://workspace/day-zero-hub" onkeydown="handleUrlEnter(event)" />
+      <input id="urlInput" type="text" value="regent://ai-canvas/day-zero" onkeydown="handleUrlEnter(event)" />
     </div>
     <div class="toolbar-pills">
-      <div class="pill-ram">⚡ Low RAM: 142 MB</div>
+      <div class="pill-ram">⚡ Low RAM: 138 MB</div>
       <div class="pill-zdr">🛡️ Zero Data Retention: ON</div>
     </div>
   </div>
 
+  <!-- IMPORTED CHROME BOOKMARKS BAR (Revealed on Import) -->
+  <div id="bookmarksBar" class="bookmarks-bar">
+    <span>📥 <strong>Chrome Imported:</strong></span>
+    <span class="bm-chip" onclick="openWebUrl('https://www.google.com')">Google</span>
+    <span class="bm-chip" onclick="openWebUrl('https://news.ycombinator.com')">Hacker News</span>
+    <span class="bm-chip" onclick="openWebUrl('https://www.wikipedia.org')">Wikipedia</span>
+    <span class="bm-chip" onclick="openWebUrl('https://github.com')">GitHub</span>
+  </div>
+
+  <!-- =====================================================
+       MAIN BODY: LEFT RAIL + CENTER CANVAS + RIGHT DOCK
+       ===================================================== -->
   <div class="browser-body">
     <aside class="sidebar">
       <div>
         <div class="brand-lockup">
-          <svg class="crown-logo" viewBox="0 0 140 95" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M18 70L8 20L46 48L70 10L94 48L132 20L122 70H18Z" stroke="#25A5F7" stroke-width="10" stroke-linejoin="round"/>
-            <path d="M44 70L70 46L96 70" stroke="#25A5F7" stroke-width="9" stroke-linejoin="round"/>
-            <rect x="18" y="78" width="104" height="10" rx="3" fill="#25A5F7"/>
+          <svg class="crown-logo" viewBox="0 0 200 135" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M54 96 L100 14 L146 96" stroke="#25A5F7" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M46 96 L20 28 L100 94 L180 28 L154 96" stroke="#25A5F7" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+            <line x1="44" y1="114" x2="156" y2="114" stroke="#25A5F7" stroke-width="15" stroke-linecap="round"/>
           </svg>
           <div>
             <div class="brand-title">REGENT</div>
@@ -246,10 +758,10 @@
 
         <div class="side-label">Workspace &amp; Web</div>
         <div class="side-nav">
-          <button class="side-item active" id="side-hub" onclick="switchTab('hub')"><span>♛ Regent Workspace</span></button>
+          <button class="side-item active" id="side-hub" onclick="switchTab('hub')"><span>✨ AI Command Canvas</span></button>
           <button class="side-item" id="side-google" onclick="switchTab('google')"><span>🌐 Live Google Browse</span></button>
-          <button class="side-item" id="side-chat" onclick="switchTab('chat')"><span>💬 Unified Team Chat</span><span class="count-chip">3</span></button>
-          <button class="side-item" id="side-docs" onclick="switchTab('docs')"><span>📄 Onboarding Brief</span></button>
+          <button class="side-item" id="side-chat" onclick="switchTab('chat')"><span>💬 Unified Team Chat</span><span class="count-chip" id="sideChatCount">3</span></button>
+          <button class="side-item" id="side-docs" onclick="switchTab('docs')"><span>📄 Workspace Docs</span></button>
         </div>
 
         <div class="side-label">Auto-Sorted Folders</div>
@@ -262,97 +774,158 @@
 
       <div class="ai-recorder-box">
         <div class="rec-header"><span class="pulse"></span><span>Background AI Listener</span></div>
-        <div style="color:#94a3b8; line-height:1.4;">Auto-capturing meeting decisions locally. Never trains public AI.</div>
-        <button class="side-action-btn" onclick="loadSampleTranscript()">+ Simulate Live Meeting</button>
+        <div style="color:#94a3b8; line-height:1.38;">Captures meeting speech into folders locally. 0% public AI training.</div>
+        <button class="side-action-btn" onclick="runSimulatedMeeting()">+ Simulate Live Meeting</button>
       </div>
     </aside>
 
-    <main class="viewport" id="mainViewport">
-      <!-- TAB 1: REGENT HUB -->
+    <main class="viewport">
+      <!-- TAB 1: CLICK-ANYWHERE AI CANVAS + RIGHT SIDE DOCK -->
       <section id="panel-hub" class="tab-panel active">
-        <div class="hub-banner">
-          <div>
-            <h1>The Anti-Clutter Workspace</h1>
-            <p>One lightweight browser replacing separate chat, AI meeting notes, and messy project folders.</p>
-          </div>
-          <div class="lens-switch">
-            <button id="lensEmp" class="lens-opt active" onclick="setLens('employee')">Employee Lens (Zero-Setup)</button>
-            <button id="lensFnd" class="lens-opt" onclick="setLens('founder')">Founder Lens (Executive)</button>
-          </div>
-        </div>
+        <div class="hub-layout">
 
-        <div class="founder-metrics">
-          <div class="metric-card"><div class="metric-label">Day-Zero Readiness</div><div class="metric-val">4 min</div><div class="metric-sub">↓ vs. 2-week setup</div></div>
-          <div class="metric-card"><div class="metric-label">Decisions Captured</div><div class="metric-val" id="metricCount">3</div><div class="metric-sub">Auto-filed from speech</div></div>
-          <div class="metric-card"><div class="metric-label">SaaS Tools Replaced</div><div class="metric-val">4 Apps</div><div class="metric-sub">Slack + Otter + Drive + ClickUp</div></div>
-          <div class="metric-card"><div class="metric-label">AI Data Training</div><div class="metric-val">0%</div><div class="metric-sub">Zero Data Retention</div></div>
-        </div>
-
-        <div class="quick-bar">
-          <button class="q-btn" onclick="notify('✅ Imported 38 Chrome bookmarks, passwords & extensions in 1 click.')">📥 1-Click Chrome Import</button>
-          <button class="q-btn" onclick="exportWorkspace()">📤 Export Notes (.TXT)</button>
-          <button class="q-btn" onclick="switchTab('google')">🌐 Open Live Google Tab</button>
-          <button class="q-btn" onclick="switchTab('chat')">💬 Open Team Chat</button>
-        </div>
-
-        <div class="hub-grid">
-          <div class="card">
-            <div class="card-head">
-              <h2>🎙️ AI Meeting &amp; Note Extractor</h2>
-              <span style="font-size:11.5px; color:var(--green); font-weight:700;">● Local Processing</span>
+          <!-- CENTER CLICK-ANYWHERE AI STAGE -->
+          <div class="ai-stage" id="clickAnywhereStage" onclick="handleCanvasClick(event)">
+            <div class="stage-topbar">
+              <div class="stage-title-group">
+                <h1>Day-Zero Conversational Workspace</h1>
+                <p>Click anywhere &amp; start typing—Regent executes tasks, files notes, drafts docs, and searches the web.</p>
+              </div>
+              <div class="lens-switch">
+                <button id="lensEmp" class="lens-opt active" onclick="setLens('employee')">Employee Lens</button>
+                <button id="lensFnd" class="lens-opt" onclick="setLens('founder')">Founder Lens</button>
+              </div>
             </div>
-            <p class="card-desc">Paste raw meeting dialogue or type conversational sentences—Regent extracts owners and files tasks automatically.</p>
-            <textarea id="captureInput" class="capture-box" placeholder="Type a sentence like: 'Krish will finalize the Freemium pricing slide by Friday'..."></textarea>
-            <div>
-              <button class="primary-btn" onclick="extractMeetingTask()">Extract &amp; Auto-File Decision</button>
-              <button class="sample-btn" onclick="loadSampleTranscript()">Load Sample Transcript</button>
+
+            <!-- Executive Metrics (Founder Lens Only) -->
+            <div class="founder-metrics">
+              <div class="metric-card"><div class="metric-label">Onboarding Time</div><div class="metric-val">Day-Zero</div><div class="metric-sub">Type sentences to work</div></div>
+              <div class="metric-card"><div class="metric-label">Tracked Decisions</div><div class="metric-val" id="metricCount">3</div><div class="metric-sub">Auto-routed to folders</div></div>
+              <div class="metric-card"><div class="metric-label">Apps Consolidated</div><div class="metric-val">4 Tools</div><div class="metric-sub">Chat · Notes · Docs · Web</div></div>
+              <div class="metric-card"><div class="metric-label">Model Training</div><div class="metric-val">0%</div><div class="metric-sub">Zero Data Retention</div></div>
+            </div>
+
+            <!-- AI Interactive Feed -->
+            <div class="ai-stream" id="aiStream">
+              <div class="canvas-hero" id="canvasHero">
+                <div class="hero-badge">♛ Click Anywhere on Screen &amp; Start Typing</div>
+                <h2>What should Regent handle for your team?</h2>
+                <p>Type natural sentences to assign tasks, extract meeting decisions, message team chat, draft onboarding docs, or search Google live.</p>
+                <div class="prompt-chips">
+                  <button class="p-chip" onclick="quickRunPrompt('Maya will finalize Chrome import by Friday and Liam will film the 45-sec TikTok demo tomorrow')">🎙️ Extract 2 meeting tasks</button>
+                  <button class="p-chip" onclick="quickRunPrompt('Summarize our current workspace tasks and sprint status')">📊 Summarize workspace status</button>
+                  <button class="p-chip" onclick="quickRunPrompt('Draft an onboarding checklist doc for a new startup intern')">📄 Draft intern onboarding doc</button>
+                  <button class="p-chip" onclick="quickRunPrompt('Tell team chat that Freemium Pro pricing is locked at $14/month')">💬 Post update to Team Chat</button>
+                  <button class="p-chip" onclick="quickRunPrompt('Search Google for small business SaaS tool fragmentation stats')">🌐 Search Google live</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Click-Anywhere Prompt Bar -->
+            <div class="command-dock" id="commandDock">
+              <div class="command-input-row">
+                <div class="sparkle-icon">✦</div>
+                <textarea id="aiPromptInput" placeholder="Click anywhere and type a command, meeting sentence, doc request, or web search..." onkeydown="handlePromptKey(event)"></textarea>
+                <button class="run-prompt-btn" onclick="submitAiPrompt()">Run AI ↵</button>
+              </div>
+              <div class="command-Hint-bar">
+                <span>🔒 Processed under Zero Data Retention · Press <strong>Enter</strong> to execute</span>
+                <div class="mini-tool-btns">
+                  <button class="mini-btn" onclick="importChrome()">📥 1-Click Chrome Import</button>
+                  <button class="mini-btn" onclick="exportWorkspace()">📤 Export (.TXT)</button>
+                  <button class="mini-btn" onclick="setLens(document.body.classList.contains('founder-lens') ? 'employee' : 'founder')">🔄 Flip Dual-Lens</button>
+                </div>
+              </div>
             </div>
           </div>
 
-          <div class="card">
-            <div class="card-head">
-              <h2>📂 Auto-Populated Project Folders</h2>
-              <span style="font-size:12px; color:var(--slate);" id="folderStatus">Showing: All</span>
+          <!-- RIGHT-SIDE LIVE WORKSPACE INSPECTOR ("SIDE STUFF") -->
+          <aside class="right-inspector">
+            <!-- Live Auto-Sorted Project Folders -->
+            <div class="side-card">
+              <div class="side-card-head">
+                <h3>📂 Auto-Sorted Folders</h3>
+                <span style="font-size:11px; color:var(--slate);" id="folderStatus">All (3)</span>
+              </div>
+              <div class="filter-pills">
+                <button class="f-pill active" onclick="filterTasks('All', this)">All</button>
+                <button class="f-pill" onclick="filterTasks('Product', this)">Product</button>
+                <button class="f-pill" onclick="filterTasks('Marketing', this)">Marketing</button>
+                <button class="f-pill" onclick="filterTasks('Ops', this)">Ops</button>
+              </div>
+              <ul id="taskList" class="task-ul">
+                <li class="task-row" data-cat="Product">
+                  <div class="task-left">
+                    <input type="checkbox" onchange="toggleDone(this)" />
+                    <div>
+                      <span class="task-txt"><strong>Maya:</strong> Finalize 1-click Chrome extension import</span>
+                      <div class="due-sub">Due: Day-1 Sprint</div>
+                      <div class="founder-meta">Source: Standup · High Priority</div>
+                    </div>
+                  </div>
+                  <span class="task-tag">Product</span>
+                </li>
+                <li class="task-row" data-cat="Marketing">
+                  <div class="task-left">
+                    <input type="checkbox" onchange="toggleDone(this)" />
+                    <div>
+                      <span class="task-txt"><strong>Liam:</strong> Film 45-sec workflow demo for X &amp; YouTube</span>
+                      <div class="due-sub">Due: Tomorrow</div>
+                      <div class="founder-meta">Hook: 70% 24h Memory Loss</div>
+                    </div>
+                  </div>
+                  <span class="task-tag">Marketing</span>
+                </li>
+                <li class="task-row" data-cat="Ops">
+                  <div class="task-left">
+                    <input type="checkbox" onchange="toggleDone(this)" />
+                    <div>
+                      <span class="task-txt"><strong>Alex:</strong> Publish Zero Data Retention security brief</span>
+                      <div class="due-sub">Due: Friday</div>
+                      <div class="founder-meta">Trust Shield Guarantee</div>
+                    </div>
+                  </div>
+                  <span class="task-tag">Ops</span>
+                </li>
+              </ul>
             </div>
-            <div class="filter-pills">
-              <button class="f-pill active" onclick="filterTasks('All', this)">All</button>
-              <button class="f-pill" onclick="filterTasks('Product', this)">Product</button>
-              <button class="f-pill" onclick="filterTasks('Marketing', this)">Marketing</button>
-              <button class="f-pill" onclick="filterTasks('Ops', this)">Ops</button>
+
+            <!-- Live Team Chat Pulse Widget -->
+            <div class="side-card">
+              <div class="side-card-head">
+                <h3>💬 Live Team Pulse</h3>
+                <button class="mini-btn" onclick="switchTab('chat')">Expand →</button>
+              </div>
+              <div class="mini-chat-list" id="miniChatList">
+                <div class="mini-msg"><strong>Maya · 9:42 AM</strong>New intern found every folder in 3 mins—zero tutorial needed.</div>
+                <div class="mini-msg"><strong>Liam · 9:45 AM</strong>Testing the 70% meeting-memory-loss hook on our demo page.</div>
+                <div class="mini-msg"><strong>You · 9:47 AM</strong>Keeping baseline Zero Data Retention free on all tiers.</div>
+              </div>
+              <div class="mini-chat-form">
+                <input id="miniChatInput" type="text" placeholder="Quick ping #launch-sprint..." onkeydown="if(event.key==='Enter') sendQuickSideChat()" />
+                <button onclick="sendQuickSideChat()">Send</button>
+              </div>
             </div>
-            <ul id="taskList" class="task-ul">
-              <li class="task-row" data-cat="Product">
-                <div class="task-left"><input type="checkbox" /><div><div><strong>Maya:</strong> Finalize 1-click Chrome extension import</div><div class="founder-meta">Source: Sprint Standup · Day-1 Must-Have</div></div></div>
-                <span class="task-tag">Product</span>
-              </li>
-              <li class="task-row" data-cat="Marketing">
-                <div class="task-left"><input type="checkbox" /><div><div><strong>Liam:</strong> Publish 45-sec workflow demo on YouTube &amp; X</div><div class="founder-meta">Source: Growth Sync · 70% Memory Hook</div></div></div>
-                <span class="task-tag">Marketing</span>
-              </li>
-              <li class="task-row" data-cat="Ops">
-                <div class="task-left"><input type="checkbox" /><div><div><strong>Alex:</strong> Audit Zero Data Retention architecture brief</div><div class="founder-meta">Source: Security Review · Trust Guarantee</div></div></div>
-                <span class="task-tag">Ops</span>
-              </li>
-            </ul>
-          </div>
+          </aside>
+
         </div>
       </section>
 
-      <!-- TAB 2: REAL CHROMIUM WEBVIEW TAB -->
+      <!-- TAB 2: LIVE CHROMIUM WEB / GOOGLE -->
       <section id="panel-google" class="tab-panel">
         <div class="web-clip-bar">
-          <span>🌐 <strong>Live Chromium Engine:</strong> Browse any site or type a URL in the Regent address bar above.</span>
-          <button class="clip-btn" onclick="clipCurrentPage()">+ Clip Active Page to Regent Folder</button>
+          <span>🌐 <strong>Regent Chromium Engine:</strong> Browse live sites or search from the AI Canvas.</span>
+          <button class="clip-btn" onclick="clipCurrentPage()">+ Save Active Page to Regent Folder</button>
         </div>
         <webview id="liveWeb" src="https://www.google.com"></webview>
       </section>
 
-      <!-- TAB 3: TEAM CHAT -->
+      <!-- TAB 3: FULL UNIFIED TEAM CHAT -->
       <section id="panel-chat" class="tab-panel">
         <div class="chat-box">
           <div class="chat-header">
-            <div><strong># launch-sprint</strong><span style="font-size:12px; color:var(--slate); margin-left:8px;">Built-in Team Chat</span></div>
-            <button class="clip-btn" onclick="clipLastChat()">✨ Convert Latest Message to Task</button>
+            <div><strong># launch-sprint</strong><span style="font-size:12px; color:var(--slate); margin-left:8px;">Unified Team Chat · No separate Slack window</span></div>
+            <button class="clip-btn" onclick="clipLastChat()">✨ Extract Latest Chat into Folder</button>
           </div>
           <div class="chat-feed" id="chatFeed">
             <div class="msg"><strong>Maya (Product) · 9:42 AM</strong>Our new intern logged in and found every project folder in under 3 minutes without a tutorial.</div>
@@ -366,18 +939,21 @@
         </div>
       </section>
 
-      <!-- TAB 4: ONBOARDING DOC -->
+      <!-- TAB 4: EDITABLE WORKSPACE DOCS -->
       <section id="panel-docs" class="tab-panel">
         <div class="doc-sheet">
           <div style="display:flex; justify-content:space-between; align-items:center;">
-            <div><h2>📄 Day-Zero New Hire Welcome Guide</h2><p style="font-size:13px; color:var(--slate);">Editable workspace doc · Auto-linked to folders</p></div>
-            <button class="clip-btn" onclick="notify('📄 Doc saved locally with offline fallback.')">Save Offline Copy</button>
+            <div>
+              <h2 id="docTitle">📄 Day-Zero New Hire Welcome Guide</h2>
+              <p style="font-size:12.5px; color:var(--slate);">AI-synced workspace document · Offline-ready</p>
+            </div>
+            <button class="clip-btn" onclick="notify('📄 Document saved locally with offline fallback.')">Save Offline Copy</button>
           </div>
-          <div class="doc-editor" contenteditable="true">
+          <div id="docEditor" class="doc-editor" contenteditable="true">
             <p><strong>Welcome to Regent Browser!</strong></p><br/>
-            <p>1. <strong>Zero Setup Required:</strong> Your project folders, team chat, and meeting summaries are synced in the left sidebar.</p>
-            <p>2. <strong>1-Click Chrome Migration:</strong> Click <em>1-Click Chrome Import</em> in the Regent Hub to bring over your bookmarks and extensions.</p>
-            <p>3. <strong>Privacy by Default:</strong> Regent runs with strict Zero Data Retention—your company notes never train external AI models.</p>
+            <p>1. <strong>Click Anywhere &amp; Type:</strong> Just type natural sentences on the Regent AI Canvas to assign action items, search the web, or draft documents.</p>
+            <p>2. <strong>1-Click Chrome Migration:</strong> Bring over existing bookmarks and extensions effortlessly so switching feels instant.</p>
+            <p>3. <strong>Zero Data Retention:</strong> Your company conversations and files remain private and are excluded from public AI training.</p>
           </div>
         </div>
       </section>
@@ -388,19 +964,366 @@
 
   <script>
     const tabUrls = {
-      hub: 'regent://workspace/day-zero-hub',
+      hub: 'regent://ai-canvas/day-zero',
       google: 'https://www.google.com',
       chat: 'regent://workspace/team-chat#launch-sprint',
       docs: 'regent://workspace/docs/day-zero-onboarding'
     };
     let activeFilter = 'All';
+    let chatTotal = 3;
     const webview = document.getElementById('liveWeb');
+
+    /* --- 1. WELCOME SPLASH ANIMATION LOGIC --- */
+    let splashTimeout = setTimeout(dismissSplash, 3100);
+
+    function dismissSplash() {
+      clearTimeout(splashTimeout);
+      const sp = document.getElementById('splashScreen');
+      if (!sp.classList.contains('hidden')) {
+        sp.classList.add('hidden');
+        setTimeout(() => focusAiInput(), 250);
+      }
+    }
+
+    function replaySplash() {
+      const sp = document.getElementById('splashScreen');
+      // Clone SVG & text nodes briefly to restart CSS keyframe animations cleanly
+      const clone = sp.cloneNode(true);
+      clone.classList.remove('hidden');
+      sp.parentNode.replaceChild(clone, sp);
+      clearTimeout(splashTimeout);
+      splashTimeout = setTimeout(dismissSplash, 3200);
+    }
+
+    /* --- 2. CLICK-ANYWHERE & GLOBAL TYPE-TO-PROMPT --- */
+    function focusAiInput() {
+      const inp = document.getElementById('aiPromptInput');
+      if (inp) inp.focus();
+    }
+
+    function handleCanvasClick(e) {
+      // Do not steal clicks from buttons, inputs, checkboxes, or selectable reply text
+      if (e.target.closest('button, input, textarea, a, .stream-card')) return;
+      if (window.getSelection && window.getSelection().toString().length > 0) return;
+      focusAiInput();
+      const dock = document.getElementById('commandDock');
+      dock.classList.add('focused');
+      setTimeout(() => dock.classList.remove('focused'), 500);
+    }
+
+    // Global keyboard listener: typing anywhere on Regent Hub goes straight to AI prompt
+    document.addEventListener('keydown', (e) => {
+      const splashVisible = !document.getElementById('splashScreen').classList.contains('hidden');
+      if (splashVisible) {
+        if (e.key === 'Enter' || e.key === 'Escape' || e.key === ' ') dismissSplash();
+        return;
+      }
+      const hubActive = document.getElementById('panel-hub').classList.contains('active');
+      if (!hubActive) return;
+      const tag = document.activeElement ? document.activeElement.tagName : '';
+      const isEditable = document.activeElement && document.activeElement.isContentEditable;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || isEditable) return;
+      if (e.metaKey || e.ctrlKey || e.altKey || e.key.length !== 1) return;
+      focusAiInput();
+    });
+
+    function handlePromptKey(e) {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        submitAiPrompt();
+      }
+    }
+
+    function quickRunPrompt(text) {
+      document.getElementById('aiPromptInput').value = text;
+      submitAiPrompt();
+    }
+
+    /* --- 3. FUNCTIONAL MULTI-INTENT AI ENGINE --- */
+    function submitAiPrompt() {
+      const inp = document.getElementById('aiPromptInput');
+      const raw = inp.value.trim();
+      if (!raw) {
+        notify('Click anywhere and type a prompt first!');
+        focusAiInput();
+        return;
+      }
+      inp.value = '';
+
+      const hero = document.getElementById('canvasHero');
+      if (hero) hero.style.display = 'none';
+
+      appendUserBubble(raw);
+
+      // Show brief live processing card, then execute real workspace actions
+      const pendingId = 'ai-' + Date.now();
+      appendAiCard(pendingId, '⚡ Parsing intent & executing locally...', 'Running under Regent Zero Data Retention...');
+
+      setTimeout(() => {
+        executeAiIntent(raw, pendingId);
+      }, 320);
+    }
+
+    function appendUserBubble(text) {
+      const stream = document.getElementById('aiStream');
+      const div = document.createElement('div');
+      div.className = 'stream-card user-prompt';
+      div.textContent = text;
+      stream.appendChild(div);
+      stream.scrollTop = stream.scrollHeight;
+    }
+
+    function appendAiCard(id, traceText, bodyHtml, actionsHtml = '') {
+      const stream = document.getElementById('aiStream');
+      let card = document.getElementById(id);
+      if (!card) {
+        card = document.createElement('div');
+        card.id = id;
+        card.className = 'stream-card ai-reply';
+        stream.appendChild(card);
+      }
+      card.innerHTML = `
+        <div class="ai-trace">${traceText}</div>
+        <div class="ai-body">${bodyHtml}</div>
+        ${actionsHtml ? `<div class="ai-actions-list">${actionsHtml}</div>` : ''}
+      `;
+      stream.scrollTop = stream.scrollHeight;
+    }
+
+    function executeAiIntent(raw, cardId) {
+      const lower = raw.toLowerCase();
+
+      // INTENT A: Switch Dual-Lens Mode
+      if (lower.includes('founder lens') || lower.includes('executive mode') || lower.includes('founder mode')) {
+        setLens('founder');
+        appendAiCard(
+          cardId,
+          '👔 Dual-Lens Architecture · Executed',
+          'Switched workspace to <strong>Founder Lens</strong>. Unlocked executive onboarding telemetry, SaaS consolidation metrics, and task provenance tags.'
+        );
+        return;
+      }
+      if (lower.includes('employee lens') || lower.includes('employee mode') || lower.includes('simple mode')) {
+        setLens('employee');
+        appendAiCard(
+          cardId,
+          '✨ Dual-Lens Architecture · Executed',
+          'Switched workspace to <strong>Employee Lens</strong>. Hid executive complexity for a distraction-free, zero-training canvas.'
+        );
+        return;
+      }
+
+      // INTENT B: Chrome Import / Export
+      if (lower.includes('import chrome') || lower.includes('import bookmark')) {
+        importChrome();
+        appendAiCard(
+          cardId,
+          '📥 Chromium Migration · Executed',
+          'Imported <strong>38 Chrome bookmarks, saved logins, and extensions</strong> into your top quick-access bar with zero downtime.'
+        );
+        return;
+      }
+      if (lower.includes('export note') || lower.includes('download note') || lower.startsWith('export')) {
+        exportWorkspace();
+        appendAiCard(
+          cardId,
+          '📤 Portable Data Export · Executed',
+          'Generated and downloaded <code>Regent-Workspace-Notes.txt</code> so your team never experiences vendor lock-in.'
+        );
+        return;
+      }
+
+      // INTENT C: Live Web Search or Open Website
+      if (lower.startsWith('search ') || lower.startsWith('google ') || lower.startsWith('look up ') || lower.startsWith('open http') || lower.match(/^open [a-z0-9.-]+\.[a-z]{2,}/)) {
+        let query = raw.replace(/^(search google for|search for|search|google|look up|open)\s+/i, '').trim();
+        let targetUrl = query.includes('.') && !query.includes(' ')
+          ? (/^https?:\/\//i.test(query) ? query : 'https://' + query)
+          : 'https://www.google.com/search?q=' + encodeURIComponent(query);
+
+        openWebUrl(targetUrl, false);
+        appendAiCard(
+          cardId,
+          '🌐 Live Chromium Engine · Routed',
+          `Loaded <strong>${escapeHtml(query)}</strong> inside your Regent Live Web tab without leaving your workspace.`,
+          `<button class="action-pill" onclick="switchTab('google')">Switch to Live Web Tab →</button>
+           <button class="action-pill" onclick="addTaskRow('Review research on: ${escapeAttr(query)}', 'Marketing', 'Today')">+ Track in Marketing Folder</button>`
+        );
+        return;
+      }
+
+      // INTENT D: Post to Unified Team Chat
+      if (lower.startsWith('chat:') || lower.startsWith('message team') || lower.startsWith('tell team') || lower.startsWith('ping team') || lower.includes('team chat')) {
+        let msgText = raw
+          .replace(/^(chat:|message team:?|tell team chat that|tell team that|tell team:?|ping team:?|post to team chat:?)\s*/i, '')
+          .trim() || raw;
+        postToAllChats('You (via Regent AI)', msgText);
+        appendAiCard(
+          cardId,
+          '💬 Unified Team Chat · Dispatched',
+          `Posted directly to <strong>#launch-sprint</strong>: <em>"${escapeHtml(msgText)}"</em> (updated live in your right-hand Team Pulse).`,
+          `<button class="action-pill" onclick="switchTab('chat')">Open Full Team Chat →</button>`
+        );
+        return;
+      }
+
+      // INTENT E: Draft / Generate Workspace Document
+      if (lower.startsWith('draft ') || lower.startsWith('write ') || lower.includes('onboarding checklist') || lower.includes('onboarding guide') || lower.includes('memo')) {
+        const topic = raw.replace(/^(draft|write|create)\s+(an?|the)?\s*/i, '').trim() || 'Team Execution Brief';
+        const capTopic = topic.charAt(0).toUpperCase() + topic.slice(1);
+        document.getElementById('docTitle').textContent = '📄 ' + capTopic;
+        document.getElementById('topDocLabel').textContent = capTopic.slice(0, 20);
+        document.getElementById('docEditor').innerHTML = `
+          <p><strong>${escapeHtml(capTopic)}</strong></p>
+          <p style="color:#64748b;font-size:12px;">Generated locally by Regent AI · Zero Data Retention Active</p><br/>
+          <p><strong>1. Objective &amp; Day-Zero Context:</strong> Equip new teammates to execute immediately inside Regent Browser without multi-app setup friction.</p>
+          <p><strong>2. Core Workflow Steps:</strong></p>
+          <p>• Import Chrome bookmarks &amp; credentials in 1 click.</p>
+          <p>• Use the Click-Anywhere AI Canvas to log meeting decisions into Product, Marketing, and Ops folders.</p>
+          <p>• Coordinate updates in <em>#launch-sprint</em> without switching to external chat tabs.</p><br/>
+          <p><strong>3. Privacy Standard:</strong> All workspace notes stay isolated under strict Zero Data Retention.</p>
+        `;
+        addTaskRow('Review newly drafted doc: ' + capTopic, 'Ops', 'Today');
+        appendAiCard(
+          cardId,
+          '📄 Workspace Document Generator · Saved & Filed',
+          `Drafted <strong>${escapeHtml(capTopic)}</strong> inside your editable Workspace Docs tab and logged a review item in your <strong>Ops</strong> folder.`,
+          `<button class="action-pill" onclick="switchTab('docs')">Open Generated Doc →</button>`
+        );
+        return;
+      }
+
+      // INTENT F: Workspace Summary / Status Report
+      if (lower.includes('summarize') || lower.includes('status') || lower.includes('how many task') || lower.includes('overview')) {
+        const rows = [...document.querySelectorAll('#taskList .task-row')];
+        const doneCount = rows.filter(r => r.classList.contains('done')).length;
+        const prod = rows.filter(r => r.dataset.cat === 'Product').length;
+        const mkt = rows.filter(r => r.dataset.cat === 'Marketing').length;
+        const ops = rows.filter(r => r.dataset.cat === 'Ops').length;
+
+        appendAiCard(
+          cardId,
+          '📊 Live Workspace Intelligence · Computed Locally',
+          `Your team is tracking <strong>${rows.length} total decisions</strong> (${doneCount} completed, ${rows.length - doneCount} active):<br/>
+           • <strong>Product (${prod}):</strong> Prioritizing 1-click Chrome import &amp; low-RAM speed.<br/>
+           • <strong>Marketing (${mkt}):</strong> Leading with the 70% meeting-memory-loss hook &amp; short workflow demos.<br/>
+           • <strong>Ops (${ops}):</strong> Enforcing baseline Zero Data Retention across all tiers.`,
+          `<button class="action-pill" onclick="setLens('founder')">View Founder KPI Strip</button>
+           <button class="action-pill" onclick="exportWorkspace()">Export Briefing (.TXT)</button>`
+        );
+        return;
+      }
+
+      // INTENT G (DEFAULT): Smart Natural-Language Meeting & Action Item Extractor
+      const segments = raw
+        .split(/(?:\.\s+|\n+|,\s+and\s+|\s+and\s+(?=[A-Z][a-z]+\s+(?:will|needs|should|to|is))|;\s*)/)
+        .map(s => s.trim())
+        .filter(s => s.length > 2);
+
+      const created = [];
+      segments.forEach(seg => {
+        const parsed = parseNaturalTask(seg);
+        addTaskRow(parsed.formatted, parsed.cat, parsed.due);
+        created.push(parsed);
+      });
+
+      const summaryBullets = created
+        .map(c => `• <strong>[${c.cat}]</strong> ${c.formatted} <span style="color:#64748b;">(Due: ${escapeHtml(c.due)})</span>`)
+        .join('<br/>');
+
+      appendAiCard(
+        cardId,
+        `🎙️ AI Action Extractor · Auto-Filed ${created.length} Item${created.length > 1 ? 's' : ''} Locally`,
+        `Extracted owners, deadlines, and folder routing automatically:<br/>${summaryBullets}`,
+        `<button class="action-pill" onclick="jumpFolder('${created[0].cat}')">Filter ${created[0].cat} Folder →</button>`
+      );
+    }
+
+    function parseNaturalTask(sentence) {
+      const lower = sentence.toLowerCase();
+      let cat = 'Product';
+      if (lower.match(/pric|demo|tiktok|youtube|market|ad|hook|brand|pitch|launch|post|social|fair|triboard/)) {
+        cat = 'Marketing';
+      } else if (lower.match(/privac|retention|security|legal|audit|hire|intern|onboard|budget|ops|compliance/)) {
+        cat = 'Ops';
+      }
+
+      let due = 'This Sprint';
+      const dueMatch = sentence.match(/\b(by\s+[A-Za-z0-9]+|tomorrow|today|tonight|friday|monday|tuesday|wednesday|thursday|next week|eod)\b/i);
+      if (dueMatch) {
+        due = dueMatch[0].replace(/^by\s+/i, '');
+        due = due.charAt(0).toUpperCase() + due.slice(1);
+      }
+
+      // Detect leading person name ("Maya will...", "Have Liam...", "Tell Alex to...")
+      let clean = sentence.replace(/^(tell|have|ask)\s+([A-Z][a-z]+)\s+to\s+/i, '$2: ');
+      const nameVerb = clean.match(/^([A-Z][a-z]+)\s+(will|needs to|should|must|is going to)\s+(.*)/);
+      let formatted = '';
+      if (nameVerb) {
+        const taskBody = nameVerb[3].charAt(0).toUpperCase() + nameVerb[3].slice(1);
+        formatted = `<strong>${escapeHtml(nameVerb[1])}:</strong> ${escapeHtml(taskBody)}`;
+      } else if (clean.includes(':')) {
+        const parts = clean.split(':');
+        formatted = `<strong>${escapeHtml(parts[0].trim())}:</strong> ${escapeHtml(parts.slice(1).join(':').trim())}`;
+      } else {
+        formatted = escapeHtml(clean.charAt(0).toUpperCase() + clean.slice(1));
+      }
+
+      return { formatted, cat, due };
+    }
+
+    /* --- 4. FOLDERS, CHAT, WEBVIEW & WORKSPACE HELPERS --- */
+    function addTaskRow(formattedHtml, cat = 'Product', due = 'Today') {
+      const li = document.createElement('li');
+      li.className = 'task-row flash-new';
+      li.dataset.cat = cat;
+      li.innerHTML = `
+        <div class="task-left">
+          <input type="checkbox" onchange="toggleDone(this)" />
+          <div>
+            <span class="task-txt">${formattedHtml}</span>
+            <div class="due-sub">Due: ${escapeHtml(due)}</div>
+            <div class="founder-meta">Source: Regent AI Canvas · Auto-filed to ${cat}</div>
+          </div>
+        </div>
+        <span class="task-tag">${cat}</span>
+      `;
+      const list = document.getElementById('taskList');
+      list.prepend(li);
+      setTimeout(() => li.classList.remove('flash-new'), 1400);
+      refreshCounts();
+      applyFilter();
+    }
+
+    function toggleDone(cb) {
+      cb.closest('.task-row').classList.toggle('done', cb.checked);
+    }
+
+    function runSimulatedMeeting() {
+      switchTab('hub');
+      const sample = "Krish will lock Freemium pricing at $14/month by Friday, Maya will optimize M1 browser RAM speed today, and Alex will verify Zero Data Retention docs tomorrow";
+      document.getElementById('aiPromptInput').value = sample;
+      submitAiPrompt();
+      notify('🎙️ Background AI captured 3 live meeting decisions!');
+    }
+
+    function importChrome() {
+      document.getElementById('bookmarksBar').classList.add('visible');
+      notify('✅ Imported Chrome bookmarks, extensions & logins in 1 click.');
+    }
+
+    function openWebUrl(url, switchNow = true) {
+      tabUrls.google = url;
+      if (webview) {
+        try { webview.loadURL(url); } catch (err) { webview.src = url; }
+      }
+      if (switchNow) switchTab('google');
+    }
 
     if (webview) {
       webview.addEventListener('did-navigate', (e) => {
+        tabUrls.google = e.url;
         if (document.getElementById('panel-google').classList.contains('active')) {
           document.getElementById('urlInput').value = e.url;
-          tabUrls.google = e.url;
         }
       });
     }
@@ -413,8 +1336,8 @@
 
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
       document.getElementById('panel-' + tabId).classList.add('active');
-      document.getElementById('mainViewport').classList.toggle('web-mode', tabId === 'google');
       document.getElementById('urlInput').value = tabUrls[tabId];
+      if (tabId === 'hub') setTimeout(focusAiInput, 80);
     }
 
     function handleUrlEnter(e) {
@@ -423,21 +1346,21 @@
       if (!val) return;
       if (val.startsWith('regent://')) { switchTab('hub'); return; }
       if (!/^https?:\/\//i.test(val)) {
-        val = val.includes('.') && !val.includes(' ') ? 'https://' + val : 'https://www.google.com/search?q=' + encodeURIComponent(val);
+        val = val.includes('.') && !val.includes(' ')
+          ? 'https://' + val
+          : 'https://www.google.com/search?q=' + encodeURIComponent(val);
       }
-      tabUrls.google = val;
-      switchTab('google');
-      if (webview && webview.loadURL) webview.loadURL(val);
+      openWebUrl(val, true);
     }
 
     function webBack() { if (webview && webview.canGoBack && webview.canGoBack()) webview.goBack(); }
     function webForward() { if (webview && webview.canGoForward && webview.canGoForward()) webview.goForward(); }
-    function webReload() { if (webview && webview.reload) webview.reload(); else notify('Workspace synced'); }
+    function webReload() { if (webview && document.getElementById('panel-google').classList.contains('active')) webview.reload(); else notify('Workspace synced — 0 lag'); }
 
     function clipCurrentPage() {
       const url = document.getElementById('urlInput').value;
-      addTaskRow('Clipped Web Research: ' + url, 'Marketing');
-      notify('📌 Clipped live webpage into Marketing folder!');
+      addTaskRow('<strong>Web Clip:</strong> ' + escapeHtml(url), 'Marketing', 'Today');
+      notify('📌 Saved active webpage straight into Marketing folder!');
     }
 
     function setLens(mode) {
@@ -445,48 +1368,15 @@
       document.body.classList.toggle('founder-lens', founder);
       document.getElementById('lensEmp').classList.toggle('active', !founder);
       document.getElementById('lensFnd').classList.toggle('active', founder);
-      notify(founder ? '👔 Founder Lens unlocked.' : '✨ Employee Lens active.');
-    }
-
-    function loadSampleTranscript() {
-      switchTab('hub');
-      document.getElementById('captureInput').value =
-        "Founder Sync: Krish will publish the Freemium pricing tier ($0 Free / $14 Pro) on the website today, and Maya will optimize browser RAM speed before tomorrow's demo.";
-      notify('🎙️ Loaded live meeting transcript.');
-    }
-
-    function extractMeetingTask() {
-      const input = document.getElementById('captureInput');
-      const raw = input.value.trim();
-      if (!raw) { notify('Type a note or click Load Sample Transcript.'); return; }
-      const pieces = raw.split(/, and |\. /i).map(s => s.trim()).filter(Boolean);
-      pieces.forEach(p => addTaskRow(p));
-      input.value = '';
-      notify(`✅ Extracted ${pieces.length} action item(s) into folders.`);
-    }
-
-    function addTaskRow(text, forcedCat) {
-      const lower = text.toLowerCase();
-      let cat = forcedCat || 'Product';
-      if (!forcedCat) {
-        if (lower.includes('pric') || lower.includes('demo') || lower.includes('market') || lower.includes('website')) cat = 'Marketing';
-        else if (lower.includes('privacy') || lower.includes('retention') || lower.includes('security')) cat = 'Ops';
-      }
-      const li = document.createElement('li');
-      li.className = 'task-row';
-      li.dataset.cat = cat;
-      li.innerHTML = `<div class="task-left"><input type="checkbox" /><div><div>${escapeHtml(text)}</div><div class="founder-meta">Source: AI Capture · Auto-routed to ${cat}</div></div></div><span class="task-tag">${cat}</span>`;
-      document.getElementById('taskList').prepend(li);
-      refreshCounts();
-      applyFilter();
+      notify(founder ? '👔 Founder Lens: Executive KPIs & provenance visible.' : '✨ Employee Lens: Clean zero-setup canvas active.');
     }
 
     function filterTasks(cat, btn) {
       activeFilter = cat;
       document.querySelectorAll('.f-pill').forEach(b => b.classList.remove('active'));
       if (btn) btn.classList.add('active');
-      document.getElementById('folderStatus').textContent = 'Showing: ' + cat;
       applyFilter();
+      refreshCounts();
     }
 
     function jumpFolder(cat) {
@@ -507,35 +1397,66 @@
       ['Product', 'Marketing', 'Ops'].forEach(c => {
         document.getElementById('cnt-' + c).textContent = rows.filter(r => r.dataset.cat === c).length;
       });
+      const shown = activeFilter === 'All' ? rows.length : rows.filter(r => r.dataset.cat === activeFilter).length;
+      document.getElementById('folderStatus').textContent = `${activeFilter} (${shown})`;
+    }
+
+    function postToAllChats(author, text) {
+      chatTotal++;
+      document.getElementById('sideChatCount').textContent = chatTotal;
+      document.getElementById('topChatLabel').textContent = `Team Chat (${chatTotal})`;
+
+      // Update Full Chat Tab
+      const div = document.createElement('div');
+      div.className = 'msg me';
+      const old = document.getElementById('lastChatMsg');
+      if (old) old.removeAttribute('id');
+      div.id = 'lastChatMsg';
+      div.innerHTML = `<strong>${escapeHtml(author)} · Just now</strong>${escapeHtml(text)}`;
+      const feed = document.getElementById('chatFeed');
+      feed.appendChild(div);
+      feed.scrollTop = feed.scrollHeight;
+
+      // Update Right-Side Live Team Pulse
+      const mini = document.createElement('div');
+      mini.className = 'mini-msg';
+      mini.innerHTML = `<strong>You · Now</strong>${escapeHtml(text)}`;
+      const miniList = document.getElementById('miniChatList');
+      miniList.appendChild(mini);
+      miniList.scrollTop = miniList.scrollHeight;
     }
 
     function sendChat() {
       const inp = document.getElementById('chatInput');
       const txt = inp.value.trim();
       if (!txt) return;
-      const div = document.createElement('div');
-      div.className = 'msg me';
-      const old = document.getElementById('lastChatMsg');
-      if (old) old.removeAttribute('id');
-      div.id = 'lastChatMsg';
-      div.innerHTML = `<strong>You (Founder) · Just now</strong>${escapeHtml(txt)}`;
-      const feed = document.getElementById('chatFeed');
-      feed.appendChild(div);
-      feed.scrollTop = feed.scrollHeight;
+      postToAllChats('You (Founder)', txt);
       inp.value = '';
+    }
+
+    function sendQuickSideChat() {
+      const inp = document.getElementById('miniChatInput');
+      const txt = inp.value.trim();
+      if (!txt) return;
+      postToAllChats('You', txt);
+      inp.value = '';
+      notify('💬 Sent to #launch-sprint');
     }
 
     function clipLastChat() {
       const last = document.getElementById('lastChatMsg');
       if (!last) return;
-      addTaskRow('From Team Chat: ' + (last.innerText.split('\n').slice(1).join(' ') || last.innerText), 'Marketing');
+      const body = last.innerText.split('\n').slice(1).join(' ') || last.innerText;
+      addTaskRow('<strong>Chat Decision:</strong> ' + escapeHtml(body), 'Marketing', 'Today');
       switchTab('hub');
-      notify('✨ Converted Team Chat message into an action item!');
+      notify('✨ Extracted chat message into Marketing folder!');
     }
 
     function exportWorkspace() {
-      const lines = [...document.querySelectorAll('#taskList .task-row')].map(r => `- [${r.dataset.cat}] ${r.querySelector('.task-left div div').innerText}`);
-      const blob = new Blob([`# Regent Browser Export\n\n` + lines.join('\n')], { type: 'text/plain' });
+      const lines = [...document.querySelectorAll('#taskList .task-row')].map(
+        r => `- [${r.dataset.cat}] ${r.querySelector('.task-txt').innerText}`
+      );
+      const blob = new Blob([`# Regent Browser Workspace Export\nZero Data Retention: ON\n\n` + lines.join('\n')], { type: 'text/plain' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
       a.download = 'Regent-Workspace-Notes.txt';
@@ -548,11 +1469,14 @@
       el.textContent = msg;
       el.style.display = 'block';
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => { el.style.display = 'none'; }, 3000);
+      toastTimer = setTimeout(() => { el.style.display = 'none'; }, 2800);
     }
 
     function escapeHtml(s) {
-      return s.replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+      return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+    }
+    function escapeAttr(s) {
+      return String(s).replace(/['"\\]/g, '');
     }
   </script>
 </body>
