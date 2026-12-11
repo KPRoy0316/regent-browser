@@ -1553,9 +1553,13 @@ function enterCheckInMenu() {
         const embedUrl = targetUrl.includes('google.com/search?q=')
           ? targetUrl.replace('https://www.google.com/search?q=', 'https://duckduckgo.com/?q=')
           : (targetUrl === 'https://www.google.com' ? 'https://www.wikipedia.org' : targetUrl);
-        document.getElementById('webContainer').innerHTML = `<iframe src="${embedUrl}" style="width:100%;height:100%;border:none;background:#fff;"></iframe>`;
-      }
-    }
+        document.getElementById('webContainer').innerHTML = `<iframe src="${embedUrl}" style="flex:1;width:100%;border:none;background:#fff;"></iframe>
+      </div>
+    `;
+  }
+}
+
+async function focusRealWebTab(tabId) {
 
     async function focusRealWebTab(tabId) {
       if (!window.regentEngine) return;
