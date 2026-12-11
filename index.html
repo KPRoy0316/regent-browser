@@ -305,7 +305,6 @@
     .web-bar { padding: 8px 16px; background: #fff; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; }
     webview, iframe.fallback-web { flex: 1; width: 100%; height: 100%; border: none; background: #fff; }
 
-    /* Shared Buttons & Modals */
     .btn-primary { background: var(--sky); color: #fff; border: none; padding: 8px 15px; border-radius: 8px; font-size: 12.5px; font-weight: 700; cursor: pointer; }
     .btn-primary:hover { background: var(--sky-dark); }
     .btn-soft { background: #f0f9ff; border: 1px solid #bae6fd; color: #0369a1; padding: 6px 11px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; }
@@ -502,13 +501,12 @@
         </div>
 
         <div class="founder-kpis">
-          <div class="kpi-card"><span>Monthly Burn Saved</span><strong>$64 / seat</strong><small>Replaces 4 separate SaaS subscriptions</small></div>
+          <div class="kpi-card"><span>Monthly Burn Saved</span><strong>~$64 / seat</strong><small>Replaces 4 separate SaaS subscriptions</small></div>
           <div class="kpi-card"><span>Onboarding Time</span><strong>&lt; 4 Mins</strong><small>Built-in Day-Zero guided tour</small></div>
           <div class="kpi-card"><span>Projected Pro Margin</span><strong>~86% Gross</strong><small>See Regent Sheets P&amp;L model</small></div>
           <div class="kpi-card"><span>AI Data Privacy</span><strong>0% Training</strong><small>Zero Data Retention active</small></div>
         </div>
 
-        <!-- CLEAN BUSINESS APP CHOOSER -->
         <div class="app-grid">
           <div class="app-tile" onclick="switchTab('ai')">
             <div class="tile-icon" style="background:#ede9fe;color:#6d28d9;">✦</div>
@@ -810,7 +808,6 @@
       stream.innerHTML = '';
       seenMessageIds.clear();
 
-      // Seed welcome system note
       appendChatBubble({
         id: 'sys-welcome',
         sender: 'Regent Workspace Bot',
@@ -820,11 +817,9 @@
         isSystem: true
       });
 
-      // Load saved messages for this room
       const saved = JSON.parse(localStorage.getItem('regent_chat_' + currentUser.teamCode) || '[]');
       saved.forEach(m => appendChatBubble(m));
 
-      // Connect to public secure WebSocket MQTT broker for real cross-device messaging
       if (typeof mqtt !== 'undefined') {
         try {
           if (mqttClient) mqttClient.end(true);
@@ -947,7 +942,6 @@
       appendAiMsg('user', escapeHtml(prompt));
       const thinkingEl = appendAiMsg('assistant', '<em>Analyzing business context &amp; executing workspace actions...</em>');
 
-      // Check if user has a live Gemini API key saved locally
       if (geminiApiKey) {
         try {
           const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(geminiApiKey)}`, {
@@ -963,12 +957,9 @@
             thinkingEl.innerHTML = formatMarkdownLite(reply);
             return;
           }
-        } catch (e) {
-          // Fall through seamlessly to built-in executive engine
-        }
+        } catch (e) {}
       }
 
-      // Built-in Executive Business Strategy & Tool-Executing Engine
       setTimeout(() => {
         thinkingEl.innerHTML = runExecutiveAiBrain(prompt);
       }, 380);
@@ -977,7 +968,6 @@
     function runExecutiveAiBrain(prompt) {
       const l = prompt.toLowerCase();
 
-      // 1. Build Forecast in Regent Sheets (Excel)
       if (l.includes('excel') || l.includes('sheet') || l.includes('forecast') || l.includes('p&l') || l.includes('financial')) {
         loadSaasTemplate();
         return `
@@ -993,21 +983,19 @@
         `;
       }
 
-      // 2. Unit Economics / Pricing Analysis
       if (l.includes('unit economic') || l.includes('ltv') || l.includes('cac') || l.includes('pricing') || l.includes('margin')) {
         return `
           <strong>📈 SaaS Unit Economics Breakdown ($14/mo Pro Tier)</strong>
           <ul style="margin:8px 0 8px 18px;">
             <li><strong>ARPU (Monthly):</strong> $14.00 / user (~$70/mo for an average 5-person micro-team).</li>
             <li><strong>Gross Margin:</strong> ~86% (lightweight Chromium shell + on-device task parsing keeps cloud inference costs under $1.90/user/mo).</li>
-            <li><strong>Est. LTV (18-mo retention):</strong> $252 / seat ($1,260 per 5-person team).</li>
+            <li><strong>Est. LTV (18-mo retention):</strong> ~$252 / seat (~$1,260 per 5-person team).</li>
             <li><strong>Target CAC (Organic + Peer Referral):</strong> ~$38 / team → <strong>~33x LTV:CAC</strong> driven by your Free Forever viral tier.</li>
           </ul>
           <button class="btn-soft" onclick="switchTab('sheets')">Inspect Model in Regent Sheets</button>
         `;
       }
 
-      // 3. Draft Sales Email / Memo into Executive Docs
       if (l.includes('email') || l.includes('draft') || l.includes('outreach') || l.includes('memo') || l.includes('pitch')) {
         const emailHtml = `
           <p><strong>Subject:</strong> Stop losing 70% of your team's meeting decisions within 24 hours</p><br/>
@@ -1026,7 +1014,6 @@
         `;
       }
 
-      // 4. Generate Sprint Plan & Add to Priorities
       if (l.includes('sprint') || l.includes('plan') || l.includes('task') || l.includes('priorit')) {
         addHomeTask('Deploy Zero Data Retention trust badge on landing page', 'Product');
         addHomeTask('Run 10-founder onboarding speed benchmark (< 4 mins)', 'Ops');
@@ -1043,7 +1030,6 @@
         `;
       }
 
-      // 5. Intelligent General Business Strategy Response
       addHomeTask(`Action follow-up: ${prompt.slice(0, 58)}`, 'Strategy');
       return `
         <strong>✦ Strategic Recommendation on "${escapeHtml(prompt)}"</strong>
@@ -1084,7 +1070,7 @@
        ===================================================================== */
     const COLS = ['A', 'B', 'C', 'D', 'E', 'F'];
     const ROWS = 14;
-    const sheetData = {}; // e.g. { "A1": "Metric", "B5": "=SUM(B2:B4)" }
+    const sheetData = {};
     let selectedCell = 'A1';
 
     function initExcelGrid() {
@@ -1162,7 +1148,6 @@
       if (!raw.startsWith('=')) return isNaN(Number(raw)) ? raw : Number(raw);
 
       let expr = raw.slice(1).toUpperCase();
-      // Expand SUM(A1:A5) and AVERAGE(A1:A5)
       expr = expr.replace(/(SUM|AVERAGE)\(([A-F])(\d+):([A-F])(\d+)\)/g, (_, fn, c1, r1, c2, r2) => {
         const startC = COLS.indexOf(c1), endC = COLS.indexOf(c2);
         const startR = parseInt(r1, 10), endR = parseInt(r2, 10);
@@ -1178,7 +1163,6 @@
         return fn === 'AVERAGE' ? total / vals.length : total;
       });
 
-      // Replace single cell references like B2
       expr = expr.replace(/\b([A-F])(\d+)\b/g, (_, c, r) => {
         const v = evalCell(c + r, new Set(visited));
         return typeof v === 'number' ? v : 0;
@@ -1286,7 +1270,6 @@
     function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])); }
     function escapeAttr(s) { return String(s).replace(/['"\\]/g, ''); }
 
-    // Boot spreadsheet on load
     initExcelGrid();
   </script>
 </body>
