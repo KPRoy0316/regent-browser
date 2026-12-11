@@ -22,26 +22,17 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif; }
     body { background: #041121; height: 100vh; overflow: hidden; display: flex; flex-direction: column; color: var(--navy); }
 
-    /* === 1. ANIMATED CROWN + FRONT-DOOR MENU PAGE === */
     .welcome-menu-screen {
       position: fixed; inset: 0; z-index: 10000;
-      background: radial-gradient(circle at 50% 25%, #ffffff 0%, #eef5fc 58%, #dce8f5 100%);
-      display: flex; align-items: center; justify-content: center; padding: 20px;
+      background: radial-gradient(circle at 50% 20%, #ffffff 0%, #eef5fc 55%, #d8e6f4 100%);
+      display: flex; align-items: center; justify-content: center; padding: 18px;
       overflow-y: auto; transition: opacity 0.45s ease, transform 0.45s ease;
     }
     .welcome-menu-screen.hidden { opacity: 0; transform: scale(1.02); pointer-events: none; }
+    .menu-stage { width: 100%; max-width: 560px; display: flex; flex-direction: column; align-items: center; }
 
-    .menu-stage {
-      width: 100%; max-width: 490px; display: flex; flex-direction: column; align-items: center;
-    }
-
-    .crown-hero {
-      display: flex; flex-direction: column; align-items: center; margin-bottom: 18px; text-align: center;
-    }
-    .splash-crown-wrap {
-      width: 118px; height: 82px; margin-bottom: 8px;
-      filter: drop-shadow(0 8px 18px rgba(37,165,247,0.24));
-    }
+    .crown-hero { display: flex; flex-direction: column; align-items: center; margin-bottom: 14px; text-align: center; }
+    .splash-crown-wrap { width: 104px; height: 72px; margin-bottom: 6px; filter: drop-shadow(0 8px 18px rgba(37,165,247,0.24)); }
     .splash-crown-svg path, .splash-crown-svg line {
       stroke-dasharray: 100; stroke-dashoffset: 100;
       animation: drawCrown 1s cubic-bezier(0.35, 0, 0.25, 1) forwards;
@@ -51,90 +42,54 @@
     @keyframes drawCrown { to { stroke-dashoffset: 0; } }
     @keyframes fadeUp { to { opacity: 1; transform: translateY(0); } }
 
-    .hero-kicker {
-      font-size: 10.5px; font-weight: 800; letter-spacing: 0.3em; color: var(--sky);
-      text-transform: uppercase; opacity: 0; transform: translateY(6px);
-      animation: fadeUp 0.4s ease 0.35s forwards;
-    }
-    .hero-brand {
-      font-size: 34px; font-weight: 900; letter-spacing: 0.08em; color: #06294d; line-height: 1.05;
-      opacity: 0; transform: translateY(8px); animation: fadeUp 0.45s ease 0.48s forwards;
-    }
-    .hero-sub {
-      font-size: 12.5px; font-weight: 700; letter-spacing: 0.32em; color: #64748b;
-      padding-left: 0.32em; margin-top: 2px;
-      opacity: 0; transform: translateY(8px); animation: fadeUp 0.45s ease 0.58s forwards;
-    }
+    .hero-kicker { font-size: 10px; font-weight: 800; letter-spacing: 0.3em; color: var(--sky); text-transform: uppercase; opacity: 0; transform: translateY(6px); animation: fadeUp 0.4s ease 0.3s forwards; }
+    .hero-brand { font-size: 30px; font-weight: 900; letter-spacing: 0.08em; color: #06294d; line-height: 1.05; opacity: 0; transform: translateY(8px); animation: fadeUp 0.45s ease 0.42s forwards; }
+    .hero-sub { font-size: 11.5px; font-weight: 700; letter-spacing: 0.32em; color: #64748b; padding-left: 0.32em; margin-top: 2px; opacity: 0; transform: translateY(8px); animation: fadeUp 0.45s ease 0.52s forwards; }
 
     .join-card {
-      width: 100%; background: #ffffff; border-radius: 20px; padding: 24px 28px;
+      width: 100%; background: #ffffff; border-radius: 20px; padding: 22px 26px;
       box-shadow: 0 22px 55px rgba(7, 30, 54, 0.14); border: 1px solid #dbe6f2;
-      opacity: 0; transform: translateY(14px); animation: fadeUp 0.5s ease 0.65s forwards;
+      opacity: 0; transform: translateY(14px); animation: fadeUp 0.5s ease 0.58s forwards;
     }
-    .join-card-top {
-      display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;
-      padding-bottom: 12px; border-bottom: 1px solid var(--border);
-    }
+    .join-card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; padding-bottom: 11px; border-bottom: 1px solid var(--border); gap: 8px; }
     .join-card-top h2 { font-size: 18px; font-weight: 800; color: var(--navy); }
     .join-card-top p { font-size: 12px; color: var(--slate); margin-top: 2px; }
-    .zdr-chip {
-      background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0;
-      font-size: 10.5px; font-weight: 800; padding: 4px 9px; border-radius: 999px; white-space: nowrap;
-    }
+    .zdr-chip { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; font-size: 10.5px; font-weight: 800; padding: 4px 9px; border-radius: 999px; white-space: nowrap; }
 
-    .quick-personas { margin-bottom: 13px; }
-    .quick-personas span {
-      display: block; font-size: 10.5px; font-weight: 700; color: var(--slate);
-      text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 6px;
-    }
+    .badge-studio { display: flex; align-items: center; gap: 16px; background: #f8fafc; border: 1.5px solid #dbe6f2; border-radius: 14px; padding: 12px 14px; margin-bottom: 14px; }
+    .cam-ring { width: 82px; height: 82px; border-radius: 50%; overflow: hidden; flex-shrink: 0; border: 3px solid var(--sky); background: #071e36; display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 16px rgba(37,165,247,0.22); }
+    .cam-ring video { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
+    .cam-ring img { width: 100%; height: 100%; object-fit: cover; }
+    .cam-fallback-initials { color: #7dd3fc; font-size: 24px; font-weight: 900; }
+    .badge-controls { flex: 1; }
+    .badge-controls strong { display: block; font-size: 13px; color: var(--navy); margin-bottom: 3px; }
+    .badge-controls p { font-size: 11.5px; color: var(--slate); line-height: 1.35; margin-bottom: 8px; }
+    .cam-btn-row { display: flex; gap: 7px; flex-wrap: wrap; }
+    .btn-cam { background: var(--navy); color: #fff; border: none; padding: 6px 12px; border-radius: 8px; font-size: 11.5px; font-weight: 700; cursor: pointer; }
+    .btn-cam:hover { background: var(--sky-dark); }
+    .btn-cam-secondary { background: #fff; color: var(--navy); border: 1px solid #cbd5e1; padding: 6px 10px; border-radius: 8px; font-size: 11.5px; font-weight: 700; cursor: pointer; }
+
+    .quick-personas { margin-bottom: 12px; }
+    .quick-personas span { display: block; font-size: 10.5px; font-weight: 700; color: var(--slate); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 6px; }
     .persona-row { display: flex; gap: 6px; flex-wrap: wrap; }
-    .persona-chip {
-      background: #f1f5f9; border: 1px solid #cbd5e1; color: var(--navy);
-      padding: 5px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; cursor: pointer;
-    }
+    .persona-chip { background: #f1f5f9; border: 1px solid #cbd5e1; color: var(--navy); padding: 5px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; cursor: pointer; }
     .persona-chip:hover { background: var(--sky-soft); border-color: var(--sky); color: var(--sky-dark); }
 
     .auth-row { display: grid; grid-template-columns: 1.2fr 1fr; gap: 10px; }
-    .auth-field { margin-bottom: 12px; }
-    .auth-field label {
-      display: block; font-size: 11px; font-weight: 700; color: #334155;
-      margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.04em;
-    }
-    .auth-field input, .auth-field select {
-      width: 100%; padding: 9px 11px; border: 1.5px solid #cbd5e1; border-radius: 9px;
-      font-size: 13.5px; color: var(--navy); outline: none; background: #fff;
-    }
+    .auth-field { margin-bottom: 11px; }
+    .auth-field label { display: block; font-size: 11px; font-weight: 700; color: #334155; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.04em; }
+    .auth-field input, .auth-field select { width: 100%; padding: 9px 11px; border: 1.5px solid #cbd5e1; border-radius: 9px; font-size: 13.5px; color: var(--navy); outline: none; background: #fff; }
     .auth-field input:focus, .auth-field select:focus { border-color: var(--sky); }
 
-    .code-box-wrap {
-      background: #f0f9ff; border: 1.5px dashed #38bdf8; border-radius: 11px;
-      padding: 10px 12px; margin-bottom: 14px;
-    }
-    .code-box-wrap label {
-      display: flex; justify-content: space-between; font-size: 11px; font-weight: 800;
-      color: #0369a1; text-transform: uppercase; margin-bottom: 5px;
-    }
-    .code-box-wrap input {
-      width: 100%; padding: 8px 10px; border: 1.5px solid #7dd3fc; border-radius: 8px;
-      font-size: 15px; font-weight: 800; letter-spacing: 0.08em; color: var(--navy);
-      text-transform: uppercase; background: #fff; outline: none;
-    }
-    .code-box-wrap small { display: block; font-size: 11.5px; color: #475569; margin-top: 5px; line-height: 1.35; }
+    .code-box-wrap { background: #f0f9ff; border: 1.5px dashed #38bdf8; border-radius: 11px; padding: 9px 12px; margin-bottom: 13px; }
+    .code-box-wrap label { display: flex; justify-content: space-between; font-size: 11px; font-weight: 800; color: #0369a1; text-transform: uppercase; margin-bottom: 4px; }
+    .code-box-wrap input { width: 100%; padding: 7px 10px; border: 1.5px solid #7dd3fc; border-radius: 8px; font-size: 14.5px; font-weight: 800; letter-spacing: 0.08em; color: var(--navy); text-transform: uppercase; background: #fff; outline: none; }
+    .code-box-wrap small { display: block; font-size: 11px; color: #475569; margin-top: 4px; }
 
-    .auth-submit {
-      width: 100%; background: linear-gradient(135deg, #25a5f7 0%, #0c82d1 100%);
-      color: #fff; border: none; padding: 12px; border-radius: 11px;
-      font-size: 14.5px; font-weight: 800; cursor: pointer;
-      box-shadow: 0 8px 20px rgba(37,165,247,0.3);
-    }
+    .auth-submit { width: 100%; background: linear-gradient(135deg, #25a5f7 0%, #0c82d1 100%); color: #fff; border: none; padding: 12px; border-radius: 11px; font-size: 14.5px; font-weight: 800; cursor: pointer; box-shadow: 0 8px 20px rgba(37,165,247,0.3); }
     .auth-submit:hover { filter: brightness(1.05); }
 
-    /* === 2. DAY-ZERO GUIDED TUTORIAL CARD === */
-    .tour-modal {
-      position: fixed; bottom: 22px; right: 22px; z-index: 9000;
-      width: 355px; background: #071e36; color: #fff; border: 2px solid var(--sky);
-      border-radius: 15px; padding: 16px 18px; box-shadow: 0 16px 40px rgba(0,0,0,0.32);
-    }
+    .tour-modal { position: fixed; bottom: 22px; right: 22px; z-index: 9000; width: 355px; background: #071e36; color: #fff; border: 2px solid var(--sky); border-radius: 15px; padding: 16px 18px; box-shadow: 0 16px 40px rgba(0,0,0,0.32); }
     .tour-modal.hidden { display: none; }
     .tour-step-tag { font-size: 10.5px; font-weight: 800; color: #7dd3fc; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 5px; }
     .tour-modal h4 { font-size: 15px; font-weight: 800; margin-bottom: 6px; }
@@ -143,33 +98,16 @@
     .tour-skip { background: transparent; border: none; color: #94a3b8; font-size: 12px; cursor: pointer; font-weight: 600; }
     .tour-next { background: var(--sky); color: #fff; border: none; padding: 7px 14px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; }
 
-    /* === 3. TOP BROWSER BAR & TAB CHOOSER === */
-    .browser-chrome {
-      background: linear-gradient(180deg, #09203a 0%, #07192e 100%);
-      color: #fff; padding: 10px 12px 0 82px; user-select: none;
-      border-bottom: 1px solid #163354; -webkit-app-region: drag;
-      display: flex; justify-content: space-between; align-items: flex-end; gap: 8px;
-    }
+    .browser-chrome { background: linear-gradient(180deg, #09203a 0%, #07192e 100%); color: #fff; padding: 10px 12px 0 82px; user-select: none; border-bottom: 1px solid #163354; -webkit-app-region: drag; display: flex; justify-content: space-between; align-items: flex-end; gap: 8px; }
     .tab-strip { display: flex; align-items: center; gap: 5px; overflow-x: auto; flex: 1; }
     .browser-tab, .new-tab-btn, .top-util-btn, button, input, select, textarea { -webkit-app-region: no-drag; }
-
-    .browser-tab {
-      display: flex; align-items: center; gap: 7px; padding: 8px 13px;
-      background: rgba(255,255,255,0.06); color: #cbd5e1;
-      border-radius: 10px 10px 0 0; font-size: 12px; font-weight: 600;
-      cursor: pointer; border: 1px solid transparent; border-bottom: none; white-space: nowrap;
-    }
+    .browser-tab { display: flex; align-items: center; gap: 7px; padding: 8px 13px; background: rgba(255,255,255,0.06); color: #cbd5e1; border-radius: 10px 10px 0 0; font-size: 12px; font-weight: 600; cursor: pointer; border: 1px solid transparent; border-bottom: none; white-space: nowrap; }
     .browser-tab:hover { background: rgba(255,255,255,0.12); color: #fff; }
     .browser-tab.active { background: #102a49; color: #fff; border-color: #1f446e; }
     .tab-icon { width: 16px; height: 16px; display: inline-flex; align-items: center; justify-content: center; border-radius: 4px; font-size: 10.5px; font-weight: 800; }
     .new-tab-btn { background: rgba(37,165,247,0.18); border: 1px solid rgba(37,165,247,0.35); color: #7dd3fc; font-size: 15px; font-weight: 800; width: 27px; height: 27px; border-radius: 7px; cursor: pointer; margin-bottom: 4px; }
-    .new-tab-btn:hover { background: var(--sky); color: #fff; }
-
     .top-right-utils { display: flex; gap: 6px; margin-bottom: 6px; }
-    .top-util-btn {
-      background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15);
-      color: #e2e8f0; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px; cursor: pointer; white-space: nowrap;
-    }
+    .top-util-btn { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15); color: #e2e8f0; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px; cursor: pointer; white-space: nowrap; }
     .top-util-btn:hover { background: var(--sky); border-color: var(--sky); color: #fff; }
 
     .nav-bar { background: #102a49; padding: 7px 14px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid #1b3d63; }
@@ -179,50 +117,33 @@
     .omnibox input { flex: 1; background: transparent; border: none; outline: none; color: #f8fafc; font-size: 12.5px; }
     .team-pill { background: rgba(16,185,129,0.15); color: #34d399; border: 1px solid rgba(52,211,153,0.35); padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; cursor: pointer; white-space: nowrap; }
 
-    /* === 4. BODY: CLEAN LEFT SIDEBAR + ACTIVE WORKSPACE === */
     .browser-body { flex: 1; display: flex; overflow: hidden; background: var(--bg); }
-    .sidebar {
-      width: 215px; background: #0a213b; color: #e2e8f0; padding: 14px 11px;
-      display: flex; flex-direction: column; justify-content: space-between;
-      border-right: 1px solid #17375c; flex-shrink: 0;
-    }
+    .sidebar { width: 220px; background: #0a213b; color: #e2e8f0; padding: 14px 11px; display: flex; flex-direction: column; justify-content: space-between; border-right: 1px solid #17375c; flex-shrink: 0; }
     .brand-lockup { display: flex; align-items: center; gap: 9px; padding: 2px 6px 13px; border-bottom: 1px solid rgba(255,255,255,0.08); margin-bottom: 8px; }
     .crown-logo { width: 32px; height: 24px; flex-shrink: 0; }
     .brand-title { font-size: 14px; font-weight: 800; letter-spacing: 0.07em; color: #fff; }
     .brand-sub { font-size: 9px; letter-spacing: 0.2em; color: #7dd3fc; font-weight: 600; }
-
     .side-label { font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.08em; color: #64748b; font-weight: 700; padding: 0 8px; margin: 10px 0 4px; }
     .side-nav { display: flex; flex-direction: column; gap: 3px; }
-    .side-item {
-      display: flex; align-items: center; justify-content: space-between; padding: 7px 9px;
-      border-radius: 8px; font-size: 12.5px; font-weight: 500; color: #cbd5e1;
-      cursor: pointer; border: 1px solid transparent; background: transparent; text-align: left; width: 100%;
-    }
+    .side-item { display: flex; align-items: center; justify-content: space-between; padding: 7px 9px; border-radius: 8px; font-size: 12.5px; font-weight: 500; color: #cbd5e1; cursor: pointer; border: 1px solid transparent; background: transparent; text-align: left; width: 100%; }
     .side-item:hover { background: rgba(255,255,255,0.07); color: #fff; }
     .side-item.active { background: rgba(37,165,247,0.2); color: #fff; font-weight: 600; border-color: rgba(37,165,247,0.35); }
     .count-chip { background: rgba(255,255,255,0.14); font-size: 10.5px; padding: 1px 7px; border-radius: 999px; font-weight: 700; }
 
-    .user-profile-box {
-      background: #0f2b4c; border: 1px solid #1f4775; border-radius: 11px; padding: 10px; font-size: 11.5px;
-    }
+    .user-profile-box { background: #0f2b4c; border: 1px solid #1f4775; border-radius: 12px; padding: 10px; font-size: 11.5px; }
+    .sidebar-user-row { display: flex; align-items: center; gap: 9px; }
+    .sidebar-avatar { width: 34px; height: 34px; border-radius: 50%; background: var(--sky); color: #fff; font-weight: 800; font-size: 13px; display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0; border: 2px solid #7dd3fc; }
+    .sidebar-avatar img { width: 100%; height: 100%; object-fit: cover; }
     .user-profile-box strong { color: #fff; display: block; font-size: 12.5px; }
-    .switch-team-btn {
-      margin-top: 7px; width: 100%; padding: 6px 8px; border-radius: 6px;
-      border: 1px solid rgba(255,255,255,0.16); background: rgba(255,255,255,0.07);
-      color: #cbd5e1; font-size: 11px; font-weight: 600; cursor: pointer;
-    }
+    .switch-team-btn { margin-top: 8px; width: 100%; padding: 6px 8px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.16); background: rgba(255,255,255,0.07); color: #cbd5e1; font-size: 11px; font-weight: 600; cursor: pointer; }
     .switch-team-btn:hover { background: var(--sky); color: #fff; }
 
     .viewport { flex: 1; display: flex; overflow: hidden; position: relative; }
     .tab-panel { display: none; width: 100%; height: 100%; overflow-y: auto; }
     .tab-panel.active { display: flex; }
 
-    /* === TAB 1: CLEAN EXECUTIVE COMMAND HUB & APP LAUNCHER === */
     #panel-home { flex-direction: column; padding: 24px 30px; gap: 20px; }
-    .home-header {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
-      padding: 20px 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;
-    }
+    .home-header { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 20px 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; }
     .home-header h1 { font-size: 21px; font-weight: 800; }
     .home-header p { font-size: 13px; color: var(--slate); margin-top: 3px; }
     .lens-switch { display: inline-flex; background: #eef2f6; padding: 3px; border-radius: 9px; border: 1px solid var(--border); }
@@ -238,10 +159,7 @@
 
     .app-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
     @media (max-width: 1100px) { .app-grid { grid-template-columns: repeat(3, 1fr); } }
-    .app-tile {
-      background: var(--surface); border: 1.5px solid var(--border); border-radius: 14px;
-      padding: 16px; cursor: pointer; transition: all 0.16s ease; display: flex; flex-direction: column; gap: 8px;
-    }
+    .app-tile { background: var(--surface); border: 1.5px solid var(--border); border-radius: 14px; padding: 16px; cursor: pointer; transition: all 0.16s ease; display: flex; flex-direction: column; gap: 8px; }
     .app-tile:hover { border-color: var(--sky); transform: translateY(-2px); box-shadow: 0 8px 20px rgba(7,30,54,0.06); }
     .tile-icon { width: 38px; height: 38px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 800; }
     .app-tile h3 { font-size: 14px; font-weight: 800; }
@@ -250,139 +168,79 @@
     .home-bottom-grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 18px; }
     .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; }
     .card h3 { font-size: 15px; font-weight: 800; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
-
     .task-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
-    .task-item {
-      border: 1px solid var(--border); border-radius: 10px; padding: 9px 12px;
-      display: flex; justify-content: space-between; align-items: center; font-size: 13px; background: #fcfdff; gap: 8px;
-    }
+    .task-item { border: 1px solid var(--border); border-radius: 10px; padding: 9px 12px; display: flex; justify-content: space-between; align-items: center; font-size: 13px; background: #fcfdff; gap: 8px; }
     .task-item.done span.t-label { text-decoration: line-through; color: #94a3b8; }
     .badge { font-size: 10.5px; font-weight: 700; padding: 3px 8px; border-radius: 6px; background: var(--sky-soft); color: #0369a1; white-space: nowrap; }
 
-    /* === TAB 2: REAL CONVERSATIONAL BUSINESS AI COPILOT === */
+    #panel-chat { padding: 18px 24px; justify-content: center; }
+    .chat-shell { width: 100%; max-width: 880px; background: #fff; border: 1px solid var(--border); border-radius: 15px; display: flex; flex-direction: column; height: 100%; overflow: hidden; }
+    .chat-top { padding: 14px 18px; border-bottom: 1px solid var(--border); background: #f8fafc; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .live-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--green); margin-right: 6px; }
+    .chat-stream { flex: 1; padding: 16px 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+    .chat-row { display: flex; align-items: flex-start; gap: 10px; max-width: 82%; }
+    .chat-row.mine { align-self: flex-end; flex-direction: row-reverse; }
+    .msg-avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--navy); color: #7dd3fc; font-weight: 800; font-size: 13px; display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0; border: 2px solid #cbd5e1; }
+    .chat-row.mine .msg-avatar { border-color: var(--sky); }
+    .msg-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .chat-msg { background: #f8fafc; border: 1px solid var(--border); border-radius: 13px; padding: 10px 14px; font-size: 13.5px; flex: 1; }
+    .chat-row.mine .chat-msg { background: #e0f2fe; border-color: #bae6fd; }
+    .chat-meta { font-size: 11px; font-weight: 700; color: #475569; margin-bottom: 3px; display: flex; justify-content: space-between; gap: 12px; }
+    .chat-bar { padding: 12px 16px; border-top: 1px solid var(--border); display: flex; gap: 8px; flex-wrap: wrap; }
+    .chat-bar input { flex: 1; min-width: 200px; padding: 10px 13px; border: 1.5px solid #cbd5e1; border-radius: 9px; font-size: 13.5px; outline: none; }
+    .chat-prompts { padding: 8px 16px; background: #f8fafc; border-top: 1px solid var(--border); display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .chat-prompts span { font-size: 11px; font-weight: 700; color: var(--slate); }
+
     #panel-ai { flex-direction: column; background: #fff; }
-    .ai-header {
-      padding: 14px 24px; border-bottom: 1px solid var(--border); background: #f8fafc;
-      display: flex; justify-content: space-between; align-items: center;
-    }
-    .ai-messages {
-      flex: 1; overflow-y: auto; padding: 22px 28px; display: flex; flex-direction: column; gap: 16px;
-      max-width: 920px; width: 100%; margin: 0 auto;
-    }
+    .ai-header { padding: 14px 24px; border-bottom: 1px solid var(--border); background: #f8fafc; display: flex; justify-content: space-between; align-items: center; }
+    .ai-messages { flex: 1; overflow-y: auto; padding: 22px 28px; display: flex; flex-direction: column; gap: 16px; max-width: 920px; width: 100%; margin: 0 auto; }
     .ai-msg { display: flex; gap: 12px; line-height: 1.55; font-size: 14px; }
     .ai-msg.user { flex-direction: row-reverse; }
-    .ai-avatar {
-      width: 32px; height: 32px; border-radius: 9px; display: flex; align-items: center; justify-content: center;
-      font-weight: 800; font-size: 13px; flex-shrink: 0;
-    }
+    .ai-avatar { width: 32px; height: 32px; border-radius: 9px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; flex-shrink: 0; }
     .ai-msg.assistant .ai-avatar { background: var(--navy); color: #38bdf8; }
     .ai-msg.user .ai-avatar { background: var(--sky); color: #fff; }
-    .ai-bubble {
-      background: #f8fafc; border: 1px solid var(--border); padding: 13px 16px;
-      border-radius: 14px; max-width: 82%; color: #1e293b;
-    }
+    .ai-bubble { background: #f8fafc; border: 1px solid var(--border); padding: 13px 16px; border-radius: 14px; max-width: 82%; color: #1e293b; }
     .ai-msg.user .ai-bubble { background: var(--navy); color: #fff; border-color: var(--navy); }
     .ai-bubble table { border-collapse: collapse; width: 100%; margin: 10px 0; font-size: 12.5px; }
     .ai-bubble th, .ai-bubble td { border: 1px solid #cbd5e1; padding: 6px 9px; text-align: left; }
     .ai-bubble th { background: #e2e8f0; }
-
     .ai-starter-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
-    .starter-pill {
-      background: #fff; border: 1px solid #cbd5e1; padding: 6px 11px; border-radius: 999px;
-      font-size: 12px; font-weight: 600; color: var(--navy); cursor: pointer;
-    }
-    .starter-pill:hover { border-color: var(--sky); color: var(--sky-dark); }
-
+    .starter-pill { background: #fff; border: 1px solid #cbd5e1; padding: 6px 11px; border-radius: 999px; font-size: 12px; font-weight: 600; color: var(--navy); cursor: pointer; }
     .ai-composer-wrap { border-top: 1px solid var(--border); padding: 14px 24px; background: #fff; }
-    .ai-composer {
-      max-width: 880px; margin: 0 auto; display: flex; gap: 10px;
-      border: 2px solid #cbd5e1; border-radius: 13px; padding: 8px 12px; align-items: center;
-    }
-    .ai-composer:focus-within { border-color: var(--sky); }
+    .ai-composer { max-width: 880px; margin: 0 auto; display: flex; gap: 10px; border: 2px solid #cbd5e1; border-radius: 13px; padding: 8px 12px; align-items: center; }
     .ai-composer input { flex: 1; border: none; outline: none; font-size: 14px; }
 
-    /* === TAB 3: REGENT SHEETS (WORKING EXCEL SPREADSHEET) === */
     #panel-sheets { flex-direction: column; background: #fff; overflow: hidden; }
-    .sheet-toolbar {
-      padding: 10px 16px; background: #f8fafc; border-bottom: 1px solid var(--border);
-      display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
-    }
-    .fx-bar {
-      flex: 1; display: flex; align-items: center; background: #fff; border: 1px solid #cbd5e1;
-      border-radius: 7px; overflow: hidden; min-width: 240px;
-    }
+    .sheet-toolbar { padding: 10px 16px; background: #f8fafc; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .fx-bar { flex: 1; display: flex; align-items: center; background: #fff; border: 1px solid #cbd5e1; border-radius: 7px; overflow: hidden; min-width: 240px; }
     .cell-ref { background: #eef2f6; padding: 6px 10px; font-size: 12px; font-weight: 800; border-right: 1px solid #cbd5e1; min-width: 48px; text-align: center; }
     .fx-label { padding: 0 8px; font-weight: 800; color: var(--slate); font-style: italic; font-size: 13px; }
     #formulaInput { flex: 1; border: none; outline: none; padding: 6px 8px; font-size: 13px; font-family: "SF Mono", Menlo, monospace; }
-
     .sheet-scroll { flex: 1; overflow: auto; }
     table.excel-grid { border-collapse: collapse; width: 100%; min-width: 780px; table-layout: fixed; }
-    table.excel-grid th {
-      background: #f1f5f9; border: 1px solid #cbd5e1; font-size: 11.5px; font-weight: 700;
-      color: #475569; padding: 6px; text-align: center; user-select: none; position: sticky; top: 0;
-    }
+    table.excel-grid th { background: #f1f5f9; border: 1px solid #cbd5e1; font-size: 11.5px; font-weight: 700; color: #475569; padding: 6px; text-align: center; position: sticky; top: 0; }
     table.excel-grid th.row-hdr { width: 42px; position: sticky; left: 0; z-index: 2; }
     table.excel-grid td { border: 1px solid #e2e8f0; height: 30px; padding: 0; }
     table.excel-grid td.selected { outline: 2px solid var(--sky); outline-offset: -2px; background: #f0f9ff; }
-    table.excel-grid td input {
-      width: 100%; height: 100%; border: none; outline: none; padding: 4px 8px;
-      font-size: 13px; background: transparent; color: var(--navy);
-    }
+    table.excel-grid td input { width: 100%; height: 100%; border: none; outline: none; padding: 4px 8px; font-size: 13px; background: transparent; color: var(--navy); }
 
-    /* === TAB 4: REAL MULTI-USER LIVE TEAM CHAT === */
-    #panel-chat { padding: 18px 24px; justify-content: center; }
-    .chat-shell {
-      width: 100%; max-width: 880px; background: #fff; border: 1px solid var(--border);
-      border-radius: 15px; display: flex; flex-direction: column; height: 100%; overflow: hidden;
-    }
-    .chat-top {
-      padding: 14px 18px; border-bottom: 1px solid var(--border); background: #f8fafc;
-      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
-    }
-    .live-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--green); margin-right: 6px; }
-    .chat-stream { flex: 1; padding: 16px 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
-    .chat-msg {
-      background: #f8fafc; border: 1px solid var(--border); border-radius: 12px;
-      padding: 10px 14px; max-width: 78%; font-size: 13.5px; position: relative;
-    }
-    .chat-msg.mine { align-self: flex-end; background: #e0f2fe; border-color: #bae6fd; }
-    .chat-meta { font-size: 11px; font-weight: 700; color: #475569; margin-bottom: 3px; display: flex; justify-content: space-between; gap: 12px; }
-    .chat-bar { padding: 12px 16px; border-top: 1px solid var(--border); display: flex; gap: 8px; flex-wrap: wrap; }
-    .chat-bar input { flex: 1; min-width: 200px; padding: 10px 13px; border: 1.5px solid #cbd5e1; border-radius: 9px; font-size: 13.5px; outline: none; }
-    .chat-bar input:focus { border-color: var(--sky); }
-
-    .chat-prompts { padding: 8px 16px; background: #f8fafc; border-top: 1px solid var(--border); display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
-    .chat-prompts span { font-size: 11px; font-weight: 700; color: var(--slate); }
-
-    /* === TAB 5: EXECUTIVE DOCS & TAB 6: LIVE GOOGLE WEB === */
     #panel-docs { padding: 20px 26px; justify-content: center; }
     .doc-container { width: 100%; max-width: 800px; background: #fff; border: 1px solid var(--border); border-radius: 15px; padding: 26px 32px; height: fit-content; }
     .doc-area { margin-top: 14px; min-height: 320px; border: 1px solid var(--border); border-radius: 10px; padding: 16px; font-size: 14px; line-height: 1.65; outline: none; background: #fcfdff; }
-
     #panel-web { flex-direction: column; width: 100%; height: 100%; }
     .web-bar { padding: 8px 16px; background: #fff; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; }
-    webview, iframe.fallback-web { flex: 1; width: 100%; height: 100%; border: none; background: #fff; }
+    webview { flex: 1; width: 100%; height: 100%; border: none; background: #fff; }
 
     .btn-primary { background: var(--sky); color: #fff; border: none; padding: 8px 15px; border-radius: 8px; font-size: 12.5px; font-weight: 700; cursor: pointer; }
-    .btn-primary:hover { background: var(--sky-dark); }
     .btn-soft { background: #f0f9ff; border: 1px solid #bae6fd; color: #0369a1; padding: 6px 11px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; }
-    .btn-soft:hover { background: var(--sky); color: #fff; }
-
-    .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(4,17,33,0.72); z-index: 9800;
-      display: none; align-items: center; justify-content: center; padding: 20px;
-    }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(4,17,33,0.72); z-index: 9800; display: none; align-items: center; justify-content: center; padding: 20px; }
     .modal-backdrop.open { display: flex; }
-    .modal-box {
-      background: #fff; width: 100%; max-width: 420px; border-radius: 18px;
-      padding: 24px 26px; box-shadow: 0 24px 60px rgba(0,0,0,0.35); text-align: center;
-    }
-    .toast-pop { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--navy); color: #fff; padding: 9px 16px; border-radius: 999px; font-size: 12.5px; font-weight: 600; display: none; z-index: 9999; box-shadow: 0 8px 24px rgba(0,0,0,0.25); }
+    .modal-box { background: #fff; width: 100%; max-width: 420px; border-radius: 18px; padding: 24px 26px; box-shadow: 0 24px 60px rgba(0,0,0,0.35); text-align: center; }
+    .toast-pop { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--navy); color: #fff; padding: 9px 16px; border-radius: 999px; font-size: 12.5px; font-weight: 600; display: none; z-index: 9999; }
   </style>
 </head>
 <body>
 
-  <!-- 1. COMBINED ANIMATED CROWN INTRO + FRONT-DOOR MENU PAGE -->
   <div id="welcomeMenuScreen" class="welcome-menu-screen">
     <div class="menu-stage">
       <div class="crown-hero">
@@ -401,14 +259,30 @@
       <div class="join-card">
         <div class="join-card-top">
           <div>
-            <h2>Join Live Team Workspace</h2>
-            <p>Step into a real startup team &amp; test live messaging</p>
+            <h2>Employee Check-In &amp; Team Chat</h2>
+            <p>Create your profile badge &amp; join the live workspace</p>
           </div>
           <span class="zdr-chip">🛡️ Zero Data Retention</span>
         </div>
 
+        <div class="badge-studio">
+          <div class="cam-ring">
+            <video id="badgeVideo" autoplay playsinline muted style="display:none;"></video>
+            <img id="badgePhotoImg" alt="Badge" style="display:none;" />
+            <span class="cam-fallback-initials" id="badgeInitials">KR</span>
+          </div>
+          <div class="badge-controls">
+            <strong id="camStatusTitle">📸 Employee Profile Avatar</strong>
+            <p id="camStatusDesc">Take a quick webcam avatar photo so your badge shows beside your messages.</p>
+            <div class="cam-btn-row">
+              <button type="button" class="btn-cam" id="snapBadgeBtn" onclick="handleCameraAction()">Enable Camera</button>
+              <button type="button" class="btn-cam-secondary" id="retakeBadgeBtn" style="display:none;" onclick="retakeBadgePhoto()">Retake</button>
+            </div>
+          </div>
+        </div>
+
         <div class="quick-personas">
-          <span>⚡ 1-Tap Quick-Join Demo Persona (Or Type Your Own Below):</span>
+          <span>⚡ Quick-Join Role Preset (Or Enter Your Name):</span>
           <div class="persona-row">
             <button type="button" class="persona-chip" onclick="fillPersona('Krish Roy', 'Founder')">♛ Krish (Founder)</button>
             <button type="button" class="persona-chip" onclick="fillPersona('Alex Rivera', 'Product')">🚀 Alex (Product)</button>
@@ -420,7 +294,7 @@
         <div class="auth-row">
           <div class="auth-field">
             <label>Your Name</label>
-            <input id="authName" type="text" placeholder="Enter your name..." value="Krish Roy" />
+            <input id="authName" type="text" placeholder="Type your name..." value="Krish Roy" oninput="updatePreviewInitials()" />
           </div>
           <div class="auth-field">
             <label>Team Role</label>
@@ -429,30 +303,26 @@
               <option value="Product">Product Lead</option>
               <option value="Growth">Marketing &amp; Growth</option>
               <option value="Finance">Finance &amp; Ops</option>
-              <option value="Guest">Booth Tester</option>
+              <option value="Guest">Booth Visitor</option>
             </select>
           </div>
         </div>
 
         <div class="code-box-wrap">
-          <label>
-            <span>🔑 Team Invite Code</span>
-            <span>Live Multi-Device Room</span>
-          </label>
-          <input id="authTeamCode" type="text" value="REGENT-FAIR" placeholder="REGENT-FAIR" />
-          <small>Anyone on a laptop or phone who enters <strong>REGENT-FAIR</strong> joins the exact same live company chat &amp; workspace.</small>
+          <label><span>🔑 Team Invite Code</span><span>Live Sync</span></label>
+          <input id="authTeamCode" type="text" value="REGENT-FAIR" />
+          <small>Anyone on a laptop or phone using <strong>REGENT-FAIR</strong> sees your avatar &amp; messages live.</small>
         </div>
 
-        <button class="auth-submit" onclick="completeLogin()">Enter Team Workspace →</button>
+        <button class="auth-submit" onclick="completeLogin()">Join Team Workspace &amp; Open Chat →</button>
       </div>
     </div>
   </div>
-
-  <!-- 2. DAY-ZERO GUIDED TUTORIAL CARD -->
+<!-- DAY-ZERO GUIDED TUTORIAL CARD -->
   <div id="tourModal" class="tour-modal hidden">
     <div class="tour-step-tag" id="tourStepTag">Day-Zero Quick Tour · Step 1 of 3</div>
-    <h4 id="tourTitle">All Your Business Apps in One Browser</h4>
-    <p id="tourBody">No more switching between Slack, Excel, ChatGPT, Docs, and Chrome. Choose any business tool from the top tabs or launcher cards.</p>
+    <h4 id="tourTitle">Live Multi-Employee Team Chat</h4>
+    <p id="tourBody">Anyone who enters your Team Invite Code on a laptop or phone joins this live company channel with their camera avatar.</p>
     <div class="tour-btns">
       <button class="tour-skip" onclick="closeTour()">Skip Tour</button>
       <button class="tour-next" id="tourNextBtn" onclick="nextTourStep()">Next Tip →</button>
@@ -463,7 +333,7 @@
   <div id="qrModal" class="modal-backdrop" onclick="if(event.target===this) this.classList.remove('open')">
     <div class="modal-box">
       <h3 style="font-size:18px;font-weight:800;margin-bottom:4px;">📱 Join Live on Your Phone</h3>
-      <p style="font-size:12.5px;color:var(--slate);margin-bottom:14px;">Scan with your phone camera, type your name, and enter Team Code:</p>
+      <p style="font-size:12.5px;color:var(--slate);margin-bottom:14px;">Scan with your phone camera, snap an avatar photo, and enter Team Code:</p>
       <img id="qrImage" alt="QR Code to Join Regent Browser" style="width:200px;height:200px;border:1px solid var(--border);border-radius:12px;padding:8px;background:#fff;" />
       <div style="margin:12px 0;background:#f0f9ff;border:1.5px dashed #38bdf8;padding:9px;border-radius:10px;font-size:18px;font-weight:900;letter-spacing:0.1em;color:var(--navy);" id="modalTeamCode">REGENT-FAIR</div>
       <p style="font-size:11.5px;color:var(--slate);margin-bottom:14px;">https://kproy0316.github.io/regent-browser/</p>
@@ -489,7 +359,7 @@
     </div>
   </div>
 
-  <!-- 3. TOP BROWSER WINDOW BAR & BUSINESS TABS -->
+  <!-- TOP BROWSER WINDOW BAR & BUSINESS TABS -->
   <div class="browser-chrome">
     <div class="tab-strip">
       <div class="browser-tab active" data-tab="home" onclick="switchTab('home')">
@@ -520,8 +390,8 @@
     </div>
 
     <div class="top-right-utils">
-      <button class="top-util-btn" onclick="openQrModal()">📱 Phone QR Join</button>
-      <button class="top-util-btn" onclick="resetForNextVisitor()">↻ Reset Intro Menu</button>
+      <button class="top-util-btn" onclick="openQrModal()">📱 Phone QR</button>
+      <button class="top-util-btn" onclick="resetForNextVisitor()">📸 New Visitor</button>
     </div>
   </div>
 
@@ -536,12 +406,12 @@
       <span class="lock-badge">🔒 Zero Data Retention</span>
       <input id="urlInput" type="text" value="regent://workspace/hub" onkeydown="handleUrlKey(event)" />
     </div>
-    <div class="team-pill" id="teamStatusPill" onclick="openTeamLogin()" title="Click to switch employee profile or team code">
+    <div class="team-pill" id="teamStatusPill" onclick="openTeamLogin()" title="Click to switch profile or team code">
       🟢 Team: REGENT-FAIR
     </div>
   </div>
 
-  <!-- 4. MAIN BODY -->
+  <!-- MAIN BODY -->
   <div class="browser-body">
     <aside class="sidebar">
       <div>
@@ -566,19 +436,24 @@
       </div>
 
       <div class="user-profile-box">
-        <strong id="sidebarUserName">Krish Roy</strong>
-        <span id="sidebarUserRole" style="color:#7dd3fc;">Founder · REGENT-FAIR</span>
-        <button class="switch-team-btn" onclick="openTeamLogin()">Switch Employee / Role</button>
+        <div class="sidebar-user-row">
+          <div class="sidebar-avatar" id="sidebarAvatar">KR</div>
+          <div>
+            <strong id="sidebarUserName">Krish Roy</strong>
+            <span id="sidebarUserRole" style="color:#7dd3fc;">Founder · REGENT-FAIR</span>
+          </div>
+        </div>
+        <button class="switch-team-btn" onclick="resetForNextVisitor()">📸 New Visitor Check-In</button>
       </div>
     </aside>
 
     <main class="viewport">
 
-      <!-- PANEL 1: CLEAN EXECUTIVE HUB & APP CHOOSER -->
+      <!-- PANEL 1: CLEAN EXECUTIVE HUB & APP LAUNCHER -->
       <section id="panel-home" class="tab-panel active">
         <div class="home-header">
           <div>
-            <h1 id="welcomeHeadline">Welcome back, Krish</h1>
+            <h1 id="welcomeHeadline">Welcome to the team, Krish</h1>
             <p>You're logged into live team room <strong id="inlineTeamCode">REGENT-FAIR</strong>. Message teammates, model SaaS financials, or run AI tasks.</p>
           </div>
           <div class="lens-switch">
@@ -598,7 +473,7 @@
           <div class="app-tile" onclick="switchTab('chat')">
             <div class="tile-icon" style="background:#fef3c7;color:#b45309;">💬</div>
             <h3>Live Team Chat</h3>
-            <p>Message employees in real time across devices using code <strong>REGENT-FAIR</strong>.</p>
+            <p>Message employees with live camera avatars across devices in <strong>REGENT-FAIR</strong>.</p>
           </div>
           <div class="app-tile" onclick="switchTab('ai')">
             <div class="tile-icon" style="background:#ede9fe;color:#6d28d9;">✦</div>
@@ -661,7 +536,7 @@
             </div>
             <div style="display:flex;gap:7px;">
               <button class="btn-soft" onclick="openQrModal()">📱 Phone QR</button>
-              <button class="btn-soft" onclick="openTeamLogin()">Switch Employee</button>
+              <button class="btn-primary" onclick="resetForNextVisitor()">📸 New Visitor Avatar</button>
             </div>
           </div>
 
@@ -675,7 +550,7 @@
           </div>
 
           <div class="chat-bar">
-            <input id="liveChatInput" type="text" placeholder="Message the team as an employee (syncs live across devices)..." onkeydown="if(event.key==='Enter') sendLiveTeamMessage()" />
+            <input id="liveChatInput" type="text" placeholder="Message the team as an employee (your camera avatar appears next to your message)..." onkeydown="if(event.key==='Enter') sendLiveTeamMessage()" />
             <button class="btn-primary" onclick="sendLiveTeamMessage()">Send Message</button>
           </div>
         </div>
@@ -769,16 +644,15 @@
   <div id="toastPop" class="toast-pop"></div>
 
   <script>
-    /* =====================================================================
-       STATE & USER / TEAM PROFILE
-       ===================================================================== */
     let currentUser = {
       name: localStorage.getItem('regent_user_name') || 'Krish Roy',
       role: localStorage.getItem('regent_user_role') || 'Founder',
-      teamCode: (localStorage.getItem('regent_team_code') || 'REGENT-FAIR').toUpperCase()
+      teamCode: (localStorage.getItem('regent_team_code') || 'REGENT-FAIR').toUpperCase(),
+      avatar: localStorage.getItem('regent_user_avatar') || ''
     };
     let geminiApiKey = localStorage.getItem('regent_gemini_key') || '';
     let mqttClient = null;
+    let cameraStream = null;
     const seenMessageIds = new Set();
 
     const tabUrls = {
@@ -790,42 +664,135 @@
       web: 'https://www.google.com'
     };
 
-    /* =====================================================================
-       1. FRONT-DOOR ANIMATED MENU -> TEAM JOIN -> WORKSPACE
-       ===================================================================== */
+    async function startBadgeCamera() {
+      const video = document.getElementById('badgeVideo');
+      const img = document.getElementById('badgePhotoImg');
+      const initials = document.getElementById('badgeInitials');
+      const btn = document.getElementById('snapBadgeBtn');
+      const retakeBtn = document.getElementById('retakeBadgeBtn');
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        document.getElementById('camStatusDesc').textContent = 'Camera unavailable — using initials avatar.';
+        return;
+      }
+
+      try {
+        stopBadgeCamera();
+        cameraStream = await navigator.mediaDevices.getUserMedia({ video: { width: 240, height: 240, facingMode: 'user' }, audio: false });
+        video.srcObject = cameraStream;
+        video.style.display = 'block';
+        img.style.display = 'none';
+        initials.style.display = 'none';
+        btn.textContent = '📸 Snap Avatar Photo';
+        retakeBtn.style.display = 'none';
+        document.getElementById('camStatusTitle').textContent = '🟢 Camera Live — Ready for Visitor';
+        document.getElementById('camStatusDesc').textContent = 'Click "Snap Avatar Photo" to capture their employee profile picture.';
+      } catch (err) {
+        document.getElementById('camStatusDesc').textContent = 'Click "Enable Camera" to allow webcam access, or join with initials.';
+      }
+    }
+
+    function stopBadgeCamera() {
+      if (cameraStream) {
+        cameraStream.getTracks().forEach(t => t.stop());
+        cameraStream = null;
+      }
+    }
+
+    function handleCameraAction() {
+      const video = document.getElementById('badgeVideo');
+      if (!cameraStream || video.style.display === 'none') {
+        startBadgeCamera();
+        return;
+      }
+      const canvas = document.createElement('canvas');
+      canvas.width = 96;
+      canvas.height = 96;
+      const ctx = canvas.getContext('2d');
+      ctx.translate(96, 0);
+      ctx.scale(-1, 1);
+      const vw = video.videoWidth || 240;
+      const vh = video.videoHeight || 240;
+      const side = Math.min(vw, vh);
+      ctx.drawImage(video, (vw - side) / 2, (vh - side) / 2, side, side, 0, 0, 96, 96);
+
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.65);
+      currentUser.avatar = dataUrl;
+
+      const img = document.getElementById('badgePhotoImg');
+      img.src = dataUrl;
+      img.style.display = 'block';
+      video.style.display = 'none';
+      stopBadgeCamera();
+
+      document.getElementById('snapBadgeBtn').textContent = '✓ Avatar Captured';
+      document.getElementById('retakeBadgeBtn').style.display = 'inline-block';
+      document.getElementById('camStatusTitle').textContent = '✅ Profile Avatar Ready!';
+      document.getElementById('camStatusDesc').textContent = 'Your photo will appear beside every message in Live Team Chat.';
+    }
+
+    function retakeBadgePhoto() {
+      currentUser.avatar = '';
+      startBadgeCamera();
+    }
+
+    function getInitials(name) {
+      return (name || 'U').trim().split(/\s+/).map(p => p[0]).join('').slice(0, 2).toUpperCase();
+    }
+
+    function updatePreviewInitials() {
+      const val = document.getElementById('authName').value.trim();
+      document.getElementById('badgeInitials').textContent = getInitials(val || 'KR');
+    }
+
     function fillPersona(name, role) {
       document.getElementById('authName').value = name;
       document.getElementById('authRole').value = role;
+      updatePreviewInitials();
     }
 
     function openTeamLogin() {
       document.getElementById('authName').value = currentUser.name;
       document.getElementById('authRole').value = currentUser.role;
       document.getElementById('authTeamCode').value = currentUser.teamCode;
+      updatePreviewInitials();
       document.getElementById('welcomeMenuScreen').classList.remove('hidden');
+      if (!currentUser.avatar) startBadgeCamera();
     }
 
     function resetForNextVisitor() {
-      // Re-triggers the crown stroke draw animation for the next booth visitor
       const screen = document.getElementById('welcomeMenuScreen');
       const wrap = screen.querySelector('.splash-crown-wrap');
       wrap.innerHTML = wrap.innerHTML;
+      currentUser.avatar = '';
+      document.getElementById('badgePhotoImg').style.display = 'none';
+      document.getElementById('badgeInitials').style.display = 'block';
+      document.getElementById('badgeInitials').textContent = 'NEW';
+      document.getElementById('retakeBadgeBtn').style.display = 'none';
       document.getElementById('authName').value = '';
       document.getElementById('authRole').value = 'Guest';
       document.getElementById('authTeamCode').value = currentUser.teamCode;
       screen.classList.remove('hidden');
+      startBadgeCamera();
       setTimeout(() => document.getElementById('authName').focus(), 200);
     }
 
     function completeLogin() {
+      const video = document.getElementById('badgeVideo');
+      if (cameraStream && video.style.display !== 'none') {
+        handleCameraAction();
+      }
+      stopBadgeCamera();
+
       const nameVal = document.getElementById('authName').value.trim() || 'Booth Visitor';
       const roleVal = document.getElementById('authRole').value || 'Guest';
       const codeVal = (document.getElementById('authTeamCode').value.trim() || 'REGENT-FAIR').toUpperCase().replace(/[^A-Z0-9_-]/g, '');
 
-      currentUser = { name: nameVal, role: roleVal, teamCode: codeVal };
+      currentUser = { name: nameVal, role: roleVal, teamCode: codeVal, avatar: currentUser.avatar || '' };
       localStorage.setItem('regent_user_name', nameVal);
       localStorage.setItem('regent_user_role', roleVal);
       localStorage.setItem('regent_team_code', codeVal);
+      localStorage.setItem('regent_user_avatar', currentUser.avatar);
 
       document.getElementById('welcomeMenuScreen').classList.add('hidden');
       applyProfileToUI();
@@ -842,6 +809,13 @@
       document.getElementById('homeTeamCodeDisplay').textContent = currentUser.teamCode;
       document.getElementById('inlineTeamCode').textContent = currentUser.teamCode;
       document.getElementById('chatRoomSubtitle').textContent = `Connected to room ${currentUser.teamCode} · Real-time cross-device sync`;
+
+      const sideAv = document.getElementById('sidebarAvatar');
+      if (currentUser.avatar) {
+        sideAv.innerHTML = `<img src="${currentUser.avatar}" alt="${escapeAttr(currentUser.name)}" />`;
+      } else {
+        sideAv.textContent = getInitials(currentUser.name);
+      }
     }
 
     function openQrModal() {
@@ -851,36 +825,13 @@
       document.getElementById('qrModal').classList.add('open');
     }
 
-    /* =====================================================================
-       2. DAY-ZERO GUIDED TUTORIAL
-       ===================================================================== */
     const tourSteps = [
-      {
-        tag: 'Day-Zero Quick Tour · Step 1 of 3',
-        title: 'Live Multi-Employee Team Chat',
-        body: 'Anyone who enters your Team Invite Code on a laptop or phone joins this live company channel immediately.',
-        tab: 'chat'
-      },
-      {
-        tag: 'Day-Zero Quick Tour · Step 2 of 3',
-        title: 'Conversational AI + Working Excel',
-        body: 'Ask Regent AI to analyze SaaS margins, draft sales outreach, or automatically populate live =SUM formulas inside Regent Sheets.',
-        tab: 'ai'
-      },
-      {
-        tag: 'Day-Zero Quick Tour · Step 3 of 3',
-        title: 'Zero-Clutter Command Hub',
-        body: 'Switch between Employee View and Founder View without juggling 40 browser tabs.',
-        tab: 'home'
-      }
+      { tag: 'Day-Zero Quick Tour · Step 1 of 3', title: 'Live Multi-Employee Team Chat', body: 'Anyone who enters your Team Invite Code on a laptop or phone joins this live company channel with their camera avatar.', tab: 'chat' },
+      { tag: 'Day-Zero Quick Tour · Step 2 of 3', title: 'Conversational AI + Working Excel', body: 'Ask Regent AI to analyze SaaS margins, draft sales outreach, or automatically populate live =SUM formulas inside Regent Sheets.', tab: 'ai' },
+      { tag: 'Day-Zero Quick Tour · Step 3 of 3', title: 'Zero-Clutter Command Hub', body: 'Switch between Employee View and Founder View without juggling 40 browser tabs.', tab: 'home' }
     ];
     let tourIdx = 0;
-
-    function startTour() {
-      tourIdx = 0;
-      renderTourStep();
-      document.getElementById('tourModal').classList.remove('hidden');
-    }
+    function startTour() { tourIdx = 0; renderTourStep(); document.getElementById('tourModal').classList.remove('hidden'); }
     function renderTourStep() {
       const s = tourSteps[tourIdx];
       document.getElementById('tourStepTag').textContent = s.tag;
@@ -889,50 +840,18 @@
       document.getElementById('tourNextBtn').textContent = tourIdx === tourSteps.length - 1 ? 'Finish Tour ✓' : 'Next Tip →';
       switchTab(s.tab);
     }
-    function nextTourStep() {
-      if (tourIdx < tourSteps.length - 1) {
-        tourIdx++;
-        renderTourStep();
-      } else {
-        closeTour();
-        switchTab('home');
-      }
-    }
-    function closeTour() {
-      document.getElementById('tourModal').classList.add('hidden');
-    }
+    function nextTourStep() { if (tourIdx < tourSteps.length - 1) { tourIdx++; renderTourStep(); } else { closeTour(); switchTab('home'); } }
+    function closeTour() { document.getElementById('tourModal').classList.add('hidden'); }
 
-    /* =====================================================================
-       3. REAL MULTI-DEVICE TEAM CHAT (MQTT OVER WEBSOCKETS + SEEDED BUSINESS CONTEXT)
-       ===================================================================== */
     function connectLiveTeamChannel(announceJoin = false) {
       const stream = document.getElementById('liveChatStream');
       stream.innerHTML = '';
       seenMessageIds.clear();
 
-      // Realistic starter startup thread so walk-up visitors immediately feel part of an active company
       const starterThread = [
-        {
-          id: 'seed-1',
-          sender: 'Krish Roy',
-          role: 'Founder',
-          text: 'Morning team! Welcome to our Q1 launch room. New hires and visitors can test live messaging, Excel forecasting, and AI right here.',
-          time: '9:40 AM'
-        },
-        {
-          id: 'seed-2',
-          sender: 'Alex Rivera',
-          role: 'Product',
-          text: '1-click Chrome bookmark import is live—new employees are onboarding in under 4 minutes with Zero Data Retention enabled.',
-          time: '9:42 AM'
-        },
-        {
-          id: 'seed-3',
-          sender: 'Taylor Kim',
-          role: 'Finance',
-          text: 'Updated our SaaS model in Regent Sheets: $14/mo Pro tier hits ~86% gross margin by Q2. Take a look and drop feedback!',
-          time: '9:45 AM'
-        }
+        { id: 'seed-1', sender: 'Krish Roy', role: 'Founder', text: 'Morning team! Welcome to our Q1 launch room. New visitors can snap a camera avatar and test live messaging, Excel forecasting, and AI right here.', time: '9:40 AM' },
+        { id: 'seed-2', sender: 'Alex Rivera', role: 'Product', text: '1-click Chrome bookmark import is live—new employees are onboarding in under 4 minutes with Zero Data Retention enabled.', time: '9:42 AM' },
+        { id: 'seed-3', sender: 'Taylor Kim', role: 'Finance', text: 'Updated our SaaS model in Regent Sheets: $14/mo Pro tier hits ~86% gross margin by Q2. Drop your thoughts below!', time: '9:45 AM' }
       ];
       starterThread.forEach(m => appendChatBubble(m));
 
@@ -956,7 +875,8 @@
                 id: 'join-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
                 sender: currentUser.name,
                 role: currentUser.role,
-                text: `👋 Joined ${currentUser.teamCode} workspace!`,
+                avatar: currentUser.avatar || '',
+                text: `👋 Checked in with profile avatar to ${currentUser.teamCode}!`,
                 time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
               };
               appendChatBubble(joinNotice);
@@ -996,6 +916,7 @@
         id: Date.now() + '-' + Math.random().toString(36).slice(2, 7),
         sender: currentUser.name,
         role: currentUser.role,
+        avatar: currentUser.avatar || '',
         text: text,
         time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
       };
@@ -1015,17 +936,25 @@
 
       const stream = document.getElementById('liveChatStream');
       const isMine = msg.sender === currentUser.name && !msg.isSystem;
-      const div = document.createElement('div');
-      div.className = 'chat-msg' + (isMine ? ' mine' : '');
-      div.innerHTML = `
-        <div class="chat-meta">
-          <span>${escapeHtml(msg.sender)} (${escapeHtml(msg.role)})</span>
-          <span>${escapeHtml(msg.time)}</span>
+      const row = document.createElement('div');
+      row.className = 'chat-row' + (isMine ? ' mine' : '');
+
+      const avatarHtml = (msg.avatar && msg.avatar.startsWith('data:image/'))
+        ? `<img src="${msg.avatar}" alt="${escapeAttr(msg.sender)}" />`
+        : escapeHtml(getInitials(msg.sender));
+
+      row.innerHTML = `
+        <div class="msg-avatar">${avatarHtml}</div>
+        <div class="chat-msg">
+          <div class="chat-meta">
+            <span>${escapeHtml(msg.sender)} · ${escapeHtml(msg.role)}</span>
+            <span>${escapeHtml(msg.time)}</span>
+          </div>
+          <div>${escapeHtml(msg.text)}</div>
+          ${!msg.isSystem ? `<div style="margin-top:6px;"><button class="btn-soft" style="padding:2px 7px;font-size:10.5px;" onclick="addHomeTask('${escapeAttr(msg.sender)}: ${escapeAttr(msg.text)}', 'Team'); notify('Added message to Workspace Priorities!')">+ Track as Priority</button></div>` : ''}
         </div>
-        <div>${escapeHtml(msg.text)}</div>
-        ${!msg.isSystem ? `<div style="margin-top:6px;"><button class="btn-soft" style="padding:2px 7px;font-size:10.5px;" onclick="addHomeTask('${escapeAttr(msg.sender)}: ${escapeAttr(msg.text)}', 'Team'); notify('Added message to Workspace Priorities!')">+ Track as Priority</button></div>` : ''}
       `;
-      stream.appendChild(div);
+      stream.appendChild(row);
       stream.scrollTop = stream.scrollHeight;
     }
 
@@ -1035,32 +964,19 @@
       const list = JSON.parse(localStorage.getItem(key) || '[]');
       if (!list.some(x => x.id === msg.id)) {
         list.push(msg);
-        localStorage.setItem(key, JSON.stringify(list.slice(-40)));
+        localStorage.setItem(key, JSON.stringify(list.slice(-35)));
       }
     }
 
-    /* =====================================================================
-       4. REAL CONVERSATIONAL BUSINESS AI COPILOT
-       ===================================================================== */
-    function openApiModal() {
-      document.getElementById('geminiKeyInput').value = geminiApiKey;
-      document.getElementById('apiModal').classList.add('open');
-    }
-
+    function openApiModal() { document.getElementById('geminiKeyInput').value = geminiApiKey; document.getElementById('apiModal').classList.add('open'); }
     function saveApiKey() {
       geminiApiKey = document.getElementById('geminiKeyInput').value.trim();
       localStorage.setItem('regent_gemini_key', geminiApiKey);
       document.getElementById('apiModal').classList.remove('open');
-      document.getElementById('aiModeLabel').textContent = geminiApiKey
-        ? '● Live Gemini Cloud LLM + Local Actions Connected'
-        : '● Hybrid Executive Engine (Zero Data Retention)';
+      document.getElementById('aiModeLabel').textContent = geminiApiKey ? '● Live Gemini Cloud LLM + Local Actions Connected' : '● Hybrid Executive Engine (Zero Data Retention)';
       notify(geminiApiKey ? '🔑 Connected live Gemini API key locally!' : 'Cleared API key — using built-in AI engine.');
     }
-
-    function askPreset(q) {
-      document.getElementById('aiChatInput').value = q;
-      sendAiQuestion();
-    }
+    function askPreset(q) { document.getElementById('aiChatInput').value = q; sendAiQuestion(); }
 
     async function sendAiQuestion() {
       const inp = document.getElementById('aiChatInput');
@@ -1076,127 +992,54 @@
           const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(geminiApiKey)}`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              contents: [{ parts: [{ text: `You are Regent Browser's executive business AI copilot. Answer concisely with structured business insights, tables, or actionable steps. User prompt: ${prompt}` }] }]
-            })
+            body: JSON.stringify({ contents: [{ parts: [{ text: `You are Regent Browser's executive business AI copilot. Answer concisely with structured business insights, tables, or actionable steps. User prompt: ${prompt}` }] }] })
           });
           const data = await res.json();
           const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-          if (reply) {
-            thinkingEl.innerHTML = formatMarkdownLite(reply);
-            return;
-          }
+          if (reply) { thinkingEl.innerHTML = formatMarkdownLite(reply); return; }
         } catch (e) {}
       }
 
-      setTimeout(() => {
-        thinkingEl.innerHTML = runExecutiveAiBrain(prompt);
-      }, 360);
+      setTimeout(() => { thinkingEl.innerHTML = runExecutiveAiBrain(prompt); }, 360);
     }
 
     function runExecutiveAiBrain(prompt) {
       const l = prompt.toLowerCase();
-
       if (l.includes('excel') || l.includes('sheet') || l.includes('forecast') || l.includes('p&l') || l.includes('financial')) {
         loadSaasTemplate();
-        return `
-          <strong>📊 Built 4-Quarter SaaS Financial Model in Regent Sheets</strong>
-          <p style="margin-top:5px;">I populated your live spreadsheet with projected Pro subscriptions ($14/mo), gross revenue, cloud/API COGS, and dynamic <code>=SUM</code> &amp; net profit formulas:</p>
-          <table>
-            <tr><th>Metric</th><th>Q1</th><th>Q2</th><th>Q3</th><th>Q4</th></tr>
-            <tr><td>Paid Pro Seats</td><td>120</td><td>310</td><td>640</td><td>1,150</td></tr>
-            <tr><td>Quarterly Revenue</td><td>$5,040</td><td>$13,020</td><td>$26,880</td><td>$48,300</td></tr>
-            <tr><td>Net Operating Profit</td><td>$3,590</td><td>$10,670</td><td>$23,280</td><td>$43,100</td></tr>
-          </table>
-          <button class="btn-primary" style="margin-top:6px;" onclick="switchTab('sheets')">Open Live Excel Grid →</button>
-        `;
+        return `<strong>📊 Built 4-Quarter SaaS Financial Model in Regent Sheets</strong><p style="margin-top:5px;">Populated live Pro subscriptions ($14/mo), gross revenue, COGS, and dynamic <code>=SUM</code> formulas:</p><table><tr><th>Metric</th><th>Q1</th><th>Q2</th><th>Q3</th><th>Q4</th></tr><tr><td>Paid Pro Seats</td><td>120</td><td>310</td><td>640</td><td>1,150</td></tr><tr><td>Quarterly Revenue</td><td>$5,040</td><td>$13,020</td><td>$26,880</td><td>$48,300</td></tr><tr><td>Net Operating Profit</td><td>$3,590</td><td>$10,670</td><td>$23,280</td><td>$43,100</td></tr></table><button class="btn-primary" style="margin-top:6px;" onclick="switchTab('sheets')">Open Live Excel Grid →</button>`;
       }
-
       if (l.includes('unit economic') || l.includes('ltv') || l.includes('cac') || l.includes('pricing') || l.includes('margin')) {
-        return `
-          <strong>📈 SaaS Unit Economics Breakdown ($14/mo Pro Tier)</strong>
-          <ul style="margin:8px 0 8px 18px;">
-            <li><strong>ARPU (Monthly):</strong> $14.00 / user (~$70/mo for an average 5-person micro-team).</li>
-            <li><strong>Gross Margin:</strong> ~86% (lightweight Chromium shell + on-device task parsing keeps cloud inference costs under $1.90/user/mo).</li>
-            <li><strong>Est. LTV (18-mo retention):</strong> ~$252 / seat (~$1,260 per 5-person team).</li>
-            <li><strong>Target CAC (Organic + Peer Referral):</strong> ~$38 / team → <strong>~33x LTV:CAC</strong> driven by your Free Forever viral tier.</li>
-          </ul>
-          <button class="btn-soft" onclick="switchTab('sheets')">Inspect Model in Regent Sheets</button>
-        `;
+        return `<strong>📈 SaaS Unit Economics Breakdown ($14/mo Pro Tier)</strong><ul style="margin:8px 0 8px 18px;"><li><strong>ARPU:</strong> $14.00/user (~$70/mo per 5-person team).</li><li><strong>Gross Margin:</strong> ~86% (local task parsing keeps cloud inference under $1.90/user/mo).</li><li><strong>Est. LTV (18-mo):</strong> ~$252/seat (~$1,260 per 5-person team).</li><li><strong>Target CAC:</strong> ~$38/team → <strong>~33x LTV:CAC</strong> via organic team invite codes.</li></ul><button class="btn-soft" onclick="switchTab('sheets')">Inspect Model in Regent Sheets</button>`;
       }
-
       if (l.includes('email') || l.includes('draft') || l.includes('outreach') || l.includes('memo') || l.includes('pitch')) {
-        const emailHtml = `
-          <p><strong>Subject:</strong> Stop losing 70% of your team's meeting decisions within 24 hours</p><br/>
-          <p>Hi [Founder Name],</p><br/>
-          <p>Most 5-person startups juggle Chrome tabs, Slack threads, Google Docs, and a separate AI note-taker—yet over two-thirds of verbal decisions still slip through the cracks by the next morning.</p><br/>
-          <p>We built <strong>Regent Browser</strong> to unify live web research, team chat, spreadsheets, and an executive AI copilot in one fast workspace—with 1-click Chrome import and strict <strong>Zero Data Retention</strong>.</p><br/>
-          <p>Want to test our Free Forever tier with your team today?</p>
-        `;
+        const emailHtml = `<p><strong>Subject:</strong> Stop losing 70% of your team's meeting decisions within 24 hours</p><br/><p>Hi [Founder Name],</p><br/><p>Most 5-person startups juggle Chrome tabs, Slack threads, Google Docs, and a separate AI note-taker—yet over two-thirds of verbal decisions still slip through the cracks by the next morning.</p><br/><p>We built <strong>Regent Browser</strong> to unify live web research, team chat, spreadsheets, and an executive AI copilot in one fast workspace—with 1-click Chrome import and strict <strong>Zero Data Retention</strong>.</p><br/><p>Want to test our Free Forever tier with your team today?</p>`;
         document.getElementById('execDocTitle').textContent = '📄 Founder Cold Outreach Sequence';
         document.getElementById('execDocArea').innerHTML = emailHtml;
-        return `
-          <strong>✉️ Drafted Outbound Sales Copy &amp; Saved to Executive Docs</strong>
-          <p style="margin-top:5px;">I structured this around your highest-converting pain hook (<em>70% 24-hour meeting memory loss</em>) and zero-friction Chrome import:</p>
-          <div style="background:#fff;border:1px solid #cbd5e1;padding:10px 12px;border-radius:9px;margin:8px 0;font-size:13px;">${emailHtml}</div>
-          <button class="btn-primary" onclick="switchTab('docs')">Edit in Executive Docs →</button>
-        `;
+        return `<strong>✉️ Drafted Outbound Sales Copy &amp; Saved to Executive Docs</strong><div style="background:#fff;border:1px solid #cbd5e1;padding:10px 12px;border-radius:9px;margin:8px 0;font-size:13px;">${emailHtml}</div><button class="btn-primary" onclick="switchTab('docs')">Edit in Executive Docs →</button>`;
       }
-
       if (l.includes('sprint') || l.includes('plan') || l.includes('task') || l.includes('priorit')) {
         addHomeTask('Deploy Zero Data Retention trust badge on landing page', 'Product');
         addHomeTask('Run 10-founder onboarding speed benchmark (< 4 mins)', 'Ops');
         addHomeTask('Publish comparison battlecard vs. Slack + Otter + Notion', 'Growth');
-        return `
-          <strong>✅ Generated 3-Point Q1 Execution Plan &amp; Synced to Hub</strong>
-          <p style="margin-top:5px;">I added three high-leverage priorities directly to your <strong>Workspace Hub</strong>:</p>
-          <ul style="margin:8px 0 8px 18px;">
-            <li><strong>[Product]</strong> Deploy Zero Data Retention trust badge on landing page</li>
-            <li><strong>[Ops]</strong> Run 10-founder onboarding speed benchmark (&lt; 4 mins)</li>
-            <li><strong>[Growth]</strong> Publish comparison battlecard vs. Slack + Otter + Notion</li>
-          </ul>
-          <button class="btn-primary" onclick="switchTab('home')">View Updated Priorities →</button>
-        `;
+        return `<strong>✅ Generated 3-Point Q1 Execution Plan &amp; Synced to Hub</strong><ul style="margin:8px 0 8px 18px;"><li><strong>[Product]</strong> Deploy Zero Data Retention trust badge on landing page</li><li><strong>[Ops]</strong> Run 10-founder onboarding speed benchmark (&lt; 4 mins)</li><li><strong>[Growth]</strong> Publish comparison battlecard vs. Slack + Otter + Notion</li></ul><button class="btn-primary" onclick="switchTab('home')">View Updated Priorities →</button>`;
       }
-
       addHomeTask(`Action follow-up: ${prompt.slice(0, 58)}`, 'Strategy');
-      return `
-        <strong>✦ Strategic Recommendation on "${escapeHtml(prompt)}"</strong>
-        <p style="margin-top:5px;">For a lean 2–15 person startup team, execute this in three concrete steps:</p>
-        <ol style="margin:8px 0 8px 18px;">
-          <li><strong>Validate with Zero-Friction Proof:</strong> Lead with measurable time saved (eliminating 4 separate SaaS tabs) rather than generic AI buzzwords.</li>
-          <li><strong>Protect Trust Upfront:</strong> Highlight Regent's <em>Zero Data Retention</em> guarantee so founders feel safe moving proprietary docs and spreadsheets inside.</li>
-          <li><strong>Track Execution:</strong> I've logged this topic to your <strong>Active Team Priorities</strong> so your team stays aligned.</li>
-        </ol>
-        <div style="display:flex;gap:8px;margin-top:6px;">
-          <button class="btn-soft" onclick="switchTab('sheets')">Model Numbers in Excel</button>
-          <button class="btn-soft" onclick="switchTab('chat')">Share with Team Chat</button>
-        </div>
-      `;
+      return `<strong>✦ Strategic Recommendation on "${escapeHtml(prompt)}"</strong><ol style="margin:8px 0 8px 18px;"><li><strong>Validate with Zero-Friction Proof:</strong> Lead with measurable time saved across 4 separate SaaS tabs.</li><li><strong>Protect Trust Upfront:</strong> Highlight Regent's <em>Zero Data Retention</em> guarantee.</li><li><strong>Track Execution:</strong> Logged to your <strong>Active Team Priorities</strong>.</li></ol>`;
     }
 
     function appendAiMsg(role, html) {
       const box = document.getElementById('aiMessages');
       const row = document.createElement('div');
       row.className = `ai-msg ${role}`;
-      row.innerHTML = `
-        <div class="ai-avatar">${role === 'assistant' ? '♛' : escapeHtml(currentUser.name[0] || 'U')}</div>
-        <div class="ai-bubble">${html}</div>
-      `;
+      row.innerHTML = `<div class="ai-avatar">${role === 'assistant' ? '♛' : escapeHtml(currentUser.name[0] || 'U')}</div><div class="ai-bubble">${html}</div>`;
       box.appendChild(row);
       box.scrollTop = box.scrollHeight;
       return row.querySelector('.ai-bubble');
     }
 
-    function formatMarkdownLite(text) {
-      return escapeHtml(text)
-        .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
-        .replace(/\n/g, '<br/>');
-    }
+    function formatMarkdownLite(text) { return escapeHtml(text).replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br/>'); }
 
-    /* =====================================================================
-       5. REGENT SHEETS — WORKING EXCEL ENGINE WITH LIVE FORMULAS
-       ===================================================================== */
     const COLS = ['A', 'B', 'C', 'D', 'E', 'F'];
     const ROWS = 14;
     const sheetData = {};
@@ -1220,15 +1063,14 @@
 
     function loadSaasTemplate() {
       Object.keys(sheetData).forEach(k => delete sheetData[k]);
-      const preset = {
+      Object.assign(sheetData, {
         A1: 'SaaS Financial Line Item', B1: 'Q1', C1: 'Q2', D1: 'Q3', E1: 'Q4', F1: 'Annual Total',
         A2: 'Active Pro Seats ($14/mo)', B2: '120', C2: '310', D2: '640', E2: '1150', F2: '=SUM(B2:E2)',
         A3: 'Gross Subscription Revenue', B3: '=B2*42', C3: '=C2*42', D3: '=D2*42', E3: '=E2*42', F3: '=SUM(B3:E3)',
         A4: 'Cloud & AI Inference COGS', B4: '750', C4: '1450', D4: '2600', E4: '4200', F4: '=SUM(B4:E4)',
         A5: 'Customer Acquisition (CAC)', B5: '700', C5: '900', D5: '1000', E5: '1000', F5: '=SUM(B5:E5)',
         A6: 'Net Operating Profit', B6: '=B3-B4-B5', C6: '=C3-C4-C5', D6: '=D3-D4-D5', E6: '=E3-E4-E5', F6: '=SUM(B6:E6)'
-      };
-      Object.assign(sheetData, preset);
+      });
       recalcSheet();
       selectCell('F6');
     }
@@ -1245,29 +1087,9 @@
       if (inp) inp.value = raw;
     }
 
-    function onCellInput(ref, val) {
-      sheetData[ref] = val;
-      if (ref === selectedCell) document.getElementById('formulaInput').value = val;
-    }
-
-    function handleFormulaKey(e) {
-      if (e.key === 'Enter') {
-        sheetData[selectedCell] = e.target.value;
-        recalcSheet();
-        const inp = document.getElementById('cell-' + selectedCell);
-        if (inp) inp.focus();
-      }
-    }
-
-    function handleCellKey(e, ref) {
-      if (e.key === 'Enter') {
-        recalcSheet();
-        const col = ref[0];
-        const row = Math.min(ROWS, parseInt(ref.slice(1), 10) + 1);
-        const next = document.getElementById('cell-' + col + row);
-        if (next) next.focus();
-      }
-    }
+    function onCellInput(ref, val) { sheetData[ref] = val; if (ref === selectedCell) document.getElementById('formulaInput').value = val; }
+    function handleFormulaKey(e) { if (e.key === 'Enter') { sheetData[selectedCell] = e.target.value; recalcSheet(); const inp = document.getElementById('cell-' + selectedCell); if (inp) inp.focus(); } }
+    function handleCellKey(e, ref) { if (e.key === 'Enter') { recalcSheet(); const next = document.getElementById('cell-' + ref[0] + Math.min(ROWS, parseInt(ref.slice(1), 10) + 1)); if (next) next.focus(); } }
 
     function evalCell(ref, visited = new Set()) {
       if (visited.has(ref)) return '#ERR';
@@ -1275,12 +1097,8 @@
       const raw = (sheetData[ref] || '').trim();
       if (!raw) return '';
       if (!raw.startsWith('=')) return isNaN(Number(raw)) ? raw : Number(raw);
-
-      let expr = raw.slice(1).toUpperCase();
-      expr = expr.replace(/(SUM|AVERAGE)\(([A-F])(\d+):([A-F])(\d+)\)/g, (_, fn, c1, r1, c2, r2) => {
-        const startC = COLS.indexOf(c1), endC = COLS.indexOf(c2);
-        const startR = parseInt(r1, 10), endR = parseInt(r2, 10);
-        const vals = [];
+      let expr = raw.slice(1).toUpperCase().replace(/(SUM|AVERAGE)\(([A-F])(\d+):([A-F])(\d+)\)/g, (_, fn, c1, r1, c2, r2) => {
+        const startC = COLS.indexOf(c1), endC = COLS.indexOf(c2), startR = parseInt(r1, 10), endR = parseInt(r2, 10), vals = [];
         for (let ci = Math.min(startC, endC); ci <= Math.max(startC, endC); ci++) {
           for (let ri = Math.min(startR, endR); ri <= Math.max(startR, endR); ri++) {
             const v = evalCell(COLS[ci] + ri, new Set(visited));
@@ -1290,27 +1108,21 @@
         if (!vals.length) return 0;
         const total = vals.reduce((a, b) => a + b, 0);
         return fn === 'AVERAGE' ? total / vals.length : total;
-      });
-
-      expr = expr.replace(/\b([A-F])(\d+)\b/g, (_, c, r) => {
+      }).replace(/\b([A-F])(\d+)\b/g, (_, c, r) => {
         const v = evalCell(c + r, new Set(visited));
         return typeof v === 'number' ? v : 0;
       });
-
       try {
         if (!/^[0-9+\-*/().\s]+$/.test(expr)) return '#ERR';
         const res = Function('"use strict"; return (' + expr + ')')();
         return Number.isFinite(res) ? Math.round(res * 100) / 100 : '#ERR';
-      } catch {
-        return '#ERR';
-      }
+      } catch { return '#ERR'; }
     }
 
     function recalcSheet() {
       for (let r = 1; r <= ROWS; r++) {
         for (const c of COLS) {
-          const ref = c + r;
-          const inp = document.getElementById('cell-' + ref);
+          const ref = c + r, inp = document.getElementById('cell-' + ref);
           if (!inp) continue;
           const val = evalCell(ref);
           inp.value = val;
@@ -1326,23 +1138,18 @@
         const rowVals = COLS.map(c => `"${String(evalCell(c + r)).replace(/"/g, '""')}"`);
         if (rowVals.some(v => v !== '""')) csv.push(rowVals.join(','));
       }
-      const blob = new Blob([csv.join('\n')], { type: 'text/csv' });
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
+      a.href = URL.createObjectURL(new Blob([csv.join('\n')], { type: 'text/csv' }));
       a.download = 'Regent-SaaS-Model.csv';
       a.click();
       notify('📊 Exported spreadsheet as Regent-SaaS-Model.csv');
     }
 
-    /* =====================================================================
-       6. SHARED NAVIGATION, TASKS, DOCS & WEBVIEW HELPERS
-       ===================================================================== */
     function switchTab(tabId) {
       document.querySelectorAll('.browser-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tabId));
       document.querySelectorAll('.side-nav .side-item').forEach(s => s.classList.remove('active'));
       const sBtn = document.getElementById('side-' + tabId);
       if (sBtn) sBtn.classList.add('active');
-
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
       document.getElementById('panel-' + tabId).classList.add('active');
       document.getElementById('urlInput').value = tabUrls[tabId] || 'regent://workspace';
@@ -1364,10 +1171,8 @@
     }
 
     function downloadDocTxt() {
-      const text = document.getElementById('execDocArea').innerText;
-      const blob = new Blob([text], { type: 'text/plain' });
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
+      a.href = URL.createObjectURL(new Blob([document.getElementById('execDocArea').innerText], { type: 'text/plain' }));
       a.download = 'Regent-Executive-Brief.txt';
       a.click();
     }
@@ -1377,9 +1182,7 @@
       if (e.key !== 'Enter') return;
       let v = e.target.value.trim();
       if (!v || v.startsWith('regent://')) { switchTab('home'); return; }
-      const url = (v.includes('.') && !v.includes(' '))
-        ? (/^https?:\/\//i.test(v) ? v : 'https://' + v)
-        : 'https://www.google.com/search?q=' + encodeURIComponent(v);
+      const url = (v.includes('.') && !v.includes(' ')) ? (/^https?:\/\//i.test(v) ? v : 'https://' + v) : 'https://www.google.com/search?q=' + encodeURIComponent(v);
       switchTab('web');
       if (wv && wv.loadURL) wv.loadURL(url);
     }
@@ -1400,6 +1203,7 @@
     function escapeAttr(s) { return String(s).replace(/['"\\]/g, ''); }
 
     initExcelGrid();
+    startBadgeCamera();
   </script>
 </body>
 </html>
