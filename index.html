@@ -170,8 +170,8 @@
     }
     .home-header h1 { font-size: 21px; font-weight: 800; }
     .home-header p { font-size: 13px; color: var(--slate); margin-top: 3px; }
-    .lens-switch { display: inline-flex; background: #eef2f6; padding: 3px; border-radius: 9px; border: 1px solid var(--border); }
-    .lens-opt { border: none; background: transparent; padding: 7px 13px; border-radius: 7px; font-size: 12px; font-weight: 700; color: var(--slate); cursor: pointer; }
+    .lens-switch { display: inline-flex; background: #eef2f6; padding: 3px; border-radius: 999px; border: 1px solid var(--border); }
+    .lens-opt { border: none; background: transparent; padding: 7px 13px; border-radius: 999px; font-size: 12px; font-weight: 700; color: var(--slate); cursor: pointer; }
     .lens-opt.active { background: var(--navy); color: #fff; }
 
     .founder-kpis { display: none; grid-template-columns: repeat(4, 1fr); gap: 12px; }
@@ -422,7 +422,7 @@
         <span id="topChatTab">Live Team Chat</span>
       </div>
       <div class="browser-tab" data-tab="docs" onclick="switchTab('docs')">
-        <span class="tab-icon" style="background:#3b82f6;color:#fff;">📄</span>
+        <span class="tab-icon" style="background:#border;color:#fff;">📄</span>
         <span>Executive Docs</span>
       </div>
       <div class="browser-tab" data-tab="web" onclick="switchTab('web')">
