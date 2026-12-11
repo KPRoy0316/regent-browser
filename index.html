@@ -319,7 +319,7 @@
 </head>
 <body>
 <!-- 0. FULL-SCREEN ANIMATED CROWN SPLASH (CLICK TO CONTINUE) -->
-  <div id="splashScreen" class="splash-overlay" onclick="enterCheckInMenu()">
+  <div id="splashScreen" class="splash-overlay" onclick="this.classList.add('hidden'); if(typeof enterCheckInMenu==='function') enterCheckInMenu();">
     <div class="splash-big-wrap">
       <svg class="splash-crown-svg" viewBox="0 0 200 135" fill="none">
         <path pathLength="100" d="M54 96 L100 14 L146 96" stroke="#25A5F7" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
