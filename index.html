@@ -457,7 +457,8 @@
         <span class="tab-icon" style="background:#fff;color:#ea4335;">G</span>
         <span>Google Web</span>
       </div>
-      <button class="new-tab-btn" title="New Minimalist AI & Search Tab" onclick="openZenNewTab()">+</button>
+      <div id="dynamicTabStrip" style="display:flex;align-items:center;gap:5px;"></div>
+      <button class="new-tab-btn" title="Open New Zen Canvas Tab" onclick="openZenNewTab()">+</button>
     </div>
 
     <div class="top-right-utils">
@@ -735,6 +736,7 @@
       sheets: 'regent://workspace/sheets/saas-model',
       docs: 'regent://workspace/executive-docs',
       web: 'https://www.google.com'
+      zen: 'regent://zen-canvas'   
     };
 
     async function startBadgeCamera() {
