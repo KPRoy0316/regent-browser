@@ -7,7 +7,7 @@
   <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/hyperformula/dist/hyperformula.full.min.js"></script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
-  <style>  <style>
+  <style>
     :root {
       --sky: #25a5f7;
       --sky-dark: #0c82d1;
@@ -762,8 +762,8 @@
       <section id="panel-web" class="tab-panel">
         <div class="web-bar" style="gap:8px;flex-wrap:wrap;">
           <span>🌐 <strong>Live Web Browser:</strong></span>
-          <input id="webPanelSearch" type="text" placeholder="Search the web or enter a URL (e.g., wikipedia.org)..." style="flex:1;min-width:220px;padding:6px 10px;border:1.5px solid #cbd5e1;border-radius:8px;font-size:12.5px;" onkeydown="if(event.key==='Enter') navigateWeb(this.value)" />
-          <button class="btn-primary" onclick="navigateWeb(document.getElementById('webPanelSearch').value)">Go</button>
+          <input id="webPanelSearch" type="text" placeholder="Search the web or enter a URL (e.g., wikipedia.org)..." style="flex:1;min-width:220px;padding:6px 10px;border:1.5px solid #cbd5e1;border-radius:8px;font-size:12.5px;" onkeydown="if(event.key==='Enter') openRealWebTab(this.value)" />
+          <button class="btn-primary" onclick="openRealWebTab(document.getElementById('webPanelSearch').value)">Go</button>
           <button class="btn-soft" onclick="addHomeTask('Review web research from browser tab', 'Growth'); notify('Added research task to Workspace Hub!')">+ Save Task</button>
         </div>
         <div id="webContainer" style="flex:1;width:100%;height:100%;display:flex;background:#fff;"></div>
@@ -1334,11 +1334,6 @@ function enterCheckInMenu() {
 
     function formatMarkdownLite(text) { return escapeHtml(text).replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br/>'); }
 
-    const COLS = ['A', 'B', 'C', 'D', 'E', 'F'];
-    const ROWS = 14;
-    const sheetData = {};
-    let selectedCell = 'A1';
-
     // =========================================================================
     // 1. REAL EXCEL ENGINE (HYPERFORMULA + SHEETJS .XLSX)
     // =========================================================================
@@ -1536,7 +1531,24 @@ function enterCheckInMenu() {
         dynStrip.appendChild(pill);
         document.getElementById('urlInput').value = info.url;
       } else {
-        // Fallback when running outside Electron (e.g., GitHub Pages)
+        // Browser / GitHub Pages fallback (uses iframe-friendly live search + external launch button)
+        switchTab('web');
+        const queryMatch = targetUrl.match(/[?&]q=([^&]+)/);
+        const embedUrl = queryMatch
+          ? `https://en.wikipedia.org/w/index.php?search=${queryMatch[1]}`
+          : (targetUrl.includes('google.com') ? 'https://en.wikipedia.org/wiki/Special:Search' : targetUrl);
+
+        document.getElementById('webContainer').innerHTML = `
+          <div style="display:flex;flex-direction:column;width:100%;height:100%;">
+            <div style="background:#f0f9ff;border-bottom:1px solid #bae6fd;padding:7px 16px;font-size:12px;color:#0369a1;display:flex;justify-content:space-between;align-items:center;">
+              <span>🌐 <strong>Web Preview Mode:</strong> Showing live embedded research (native Google Chromium runs inside the Mac desktop app).</span>
+              <a href="${escapeAttr(targetUrl)}" target="_blank" rel="noopener" style="background:var(--sky);color:#fff;padding:4px 10px;border-radius:6px;text-decoration:none;font-weight:700;">Open Google Directly ↗</a>
+            </div>
+            <iframe src="${embedUrl}" style="flex:1;width:100%;border:none;background:#fff;"></iframe>
+          </div>
+        `;
+      }
+    }
         switchTab('web');
         const embedUrl = targetUrl.includes('google.com/search?q=')
           ? targetUrl.replace('https://www.google.com/search?q=', 'https://duckduckgo.com/?q=')
@@ -1614,7 +1626,29 @@ function enterCheckInMenu() {
       if (!tabs || !tabs.length) return '';
       return tabs.map((t, i) => `Tab ${i + 1} (${t.title} - ${t.url}):\n${t.content.slice(0, 2200)}`).join('\n\n---\n\n');
     }
-        
+
+    function setLens(mode) {
+      const f = mode === 'founder';
+      document.body.classList.toggle('founder-lens', f);
+      document.getElementById('lensEmp').classList.toggle('active', !f);
+      document.getElementById('lensFnd').classList.toggle('active', f);
+    }
+
+    function addHomeTask(label, tag = 'Team') {
+      const ul = document.getElementById('homeTaskList');
+      const li = document.createElement('li');
+      li.className = 'task-item';
+      li.innerHTML = `<label style="display:flex;gap:8px;align-items:center;"><input type="checkbox" onchange="this.closest('.task-item').classList.toggle('done',this.checked)"/><span class="t-label">${escapeHtml(label)}</span></label><span class="badge">${escapeHtml(tag)}</span>`;
+      ul.prepend(li);
+    }
+
+    function downloadDocTxt() {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([document.getElementById('execDocArea').innerText], { type: 'text/plain' }));
+      a.download = 'Regent-Executive-Brief.txt';
+      a.click();
+    }
+    
     let toastTimer;
     function notify(msg) {
       const el = document.getElementById('toastPop');
