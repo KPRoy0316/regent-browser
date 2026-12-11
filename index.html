@@ -796,10 +796,26 @@
       if (!currentUser.avatar) startBadgeCamera();
     }
 
+function enterCheckInMenu() {
+      document.getElementById('splashScreen').classList.add('hidden');
+      document.getElementById('authName').value = '';
+      document.getElementById('badgeInitials').textContent = 'NEW';
+      startBadgeCamera();
+      setTimeout(() => document.getElementById('authName').focus(), 180);
+    }
+
+    function clearChatHistory() {
+      localStorage.removeItem('regent_chat_' + currentUser.teamCode);
+      connectLiveTeamChannel(false);
+      notify('🗑️ Cleared chat history for ' + currentUser.teamCode);
+    }
+
     function resetForNextVisitor() {
-      const screen = document.getElementById('welcomeMenuScreen');
-      const wrap = screen.querySelector('.splash-crown-wrap');
-      wrap.innerHTML = wrap.innerHTML;
+      const splash = document.getElementById('splashScreen');
+      const bigWrap = splash.querySelector('.splash-big-wrap');
+      bigWrap.innerHTML = bigWrap.innerHTML;
+      splash.classList.remove('hidden');
+
       currentUser.avatar = '';
       document.getElementById('badgePhotoImg').style.display = 'none';
       document.getElementById('badgeInitials').style.display = 'block';
@@ -808,9 +824,7 @@
       document.getElementById('authName').value = '';
       document.getElementById('authRole').value = 'Guest';
       document.getElementById('authTeamCode').value = currentUser.teamCode;
-      screen.classList.remove('hidden');
-      startBadgeCamera();
-      setTimeout(() => document.getElementById('authName').focus(), 200);
+      document.getElementById('welcomeMenuScreen').classList.remove('hidden');
     }
 
     function completeLogin() {
