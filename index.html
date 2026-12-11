@@ -5,7 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Regent Browser — Executive AI Workspace</title>
   <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
-  <style>
+  <script src="https://cdn.jsdelivr.net/npm/hyperformula/dist/hyperformula.full.min.js"></script>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <style>  <style>
     :root {
       --sky: #25a5f7;
       --sky-dark: #0c82d1;
@@ -723,7 +725,11 @@
             <input id="formulaInput" type="text" placeholder="Enter value or formula like =SUM(B2:B5) or =B2-B3" onkeydown="handleFormulaKey(event)" />
           </div>
           <button class="btn-soft" onclick="loadSaasTemplate()">Reset SaaS P&amp;L</button>
-          <button class="btn-primary" onclick="exportSheetCsv()">Export .CSV</button>
+          <label class="btn-soft" style="cursor:pointer;">
+            📂 Import .XLSX
+            <input type="file" accept=".xlsx,.xls,.csv" style="display:none;" onchange="importExcelFile(event)" />
+          </label>
+          <button class="btn-primary" onclick="exportSheetXlsx()">Export .XLSX</button>
         </div>
 
         <div class="sheet-scroll">
@@ -1333,7 +1339,26 @@ function enterCheckInMenu() {
     const sheetData = {};
     let selectedCell = 'A1';
 
+    // =========================================================================
+    // 1. REAL EXCEL ENGINE (HYPERFORMULA + SHEETJS .XLSX)
+    // =========================================================================
+    const COLS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
+    const ROWS = 18;
+    const rawGrid = Array.from({ length: ROWS }, () => Array(COLS.length).fill(''));
+    let hfInstance = null;
+    let selectedCell = 'A1';
+
+    function refToCoords(ref) {
+      const col = COLS.indexOf(ref[0].toUpperCase());
+      const row = parseInt(ref.slice(1), 10) - 1;
+      return { col, row };
+    }
+
     function initExcelGrid() {
+      if (typeof HyperFormula !== 'undefined') {
+        hfInstance = HyperFormula.buildEmpty({ licenseKey: 'gpl-v3' });
+        hfInstance.addSheet('SaaS_Model');
+      }
       const table = document.getElementById('excelGrid');
       let thead = '<tr><th class="row-hdr"></th>' + COLS.map(c => `<th>${c}</th>`).join('') + '</tr>';
       let tbody = '';
@@ -1349,17 +1374,29 @@ function enterCheckInMenu() {
       loadSaasTemplate();
     }
 
-    function loadSaasTemplate() {
-      Object.keys(sheetData).forEach(k => delete sheetData[k]);
-      Object.assign(sheetData, {
-        A1: 'SaaS Financial Line Item', B1: 'Q1', C1: 'Q2', D1: 'Q3', E1: 'Q4', F1: 'Annual Total',
-        A2: 'Active Pro Seats ($14/mo)', B2: '120', C2: '310', D2: '640', E2: '1150', F2: '=SUM(B2:E2)',
-        A3: 'Gross Subscription Revenue', B3: '=B2*42', C3: '=C2*42', D3: '=D2*42', E3: '=E2*42', F3: '=SUM(B3:E3)',
-        A4: 'Cloud & AI Inference COGS', B4: '750', C4: '1450', D4: '2600', E4: '4200', F4: '=SUM(B4:E4)',
-        A5: 'Customer Acquisition (CAC)', B5: '700', C5: '900', D5: '1000', E5: '1000', F5: '=SUM(B5:E5)',
-        A6: 'Net Operating Profit', B6: '=B3-B4-B5', C6: '=C3-C4-C5', D6: '=D3-D4-D5', E6: '=E3-E4-E5', F6: '=SUM(B6:E6)'
-      });
+    function setSheetMatrix(matrix2D) {
+      for (let r = 0; r < ROWS; r++) {
+        for (let c = 0; c < COLS.length; c++) {
+          const val = (matrix2D[r] && matrix2D[r][c] !== undefined) ? matrix2D[r][c] : '';
+          rawGrid[r][c] = val;
+        }
+      }
+      if (hfInstance) {
+        hfInstance.setSheetContent(0, rawGrid);
+      }
       recalcSheet();
+    }
+
+    function loadSaasTemplate() {
+      const template = [
+        ['SaaS Financial Line Item', 'Q1', 'Q2', 'Q3', 'Q4', 'Annual Total', 'YoY Target', 'Status'],
+        ['Active Pro Seats ($14/mo)', 120, 310, 640, 1150, '=SUM(B2:E2)', '=F2*1.4', '=IF(F2>2000,"On Track","Scaling")'],
+        ['Gross Subscription Revenue', '=B2*42', '=C2*42', '=D2*42', '=E2*42', '=SUM(B3:E3)', '=F3*1.4', 'Recurring'],
+        ['Cloud & AI Inference COGS', 750, 1450, 2600, 4200, '=SUM(B4:E4)', '=F4*1.2', 'ZDR Proxy'],
+        ['Customer Acquisition (CAC)', 700, 900, 1000, 1000, '=SUM(B5:E5)', '=F5*1.1', 'Organic'],
+        ['Net Operating Profit', '=B3-B4-B5', '=C3-C4-C5', '=D3-D4-D5', '=E3-E4-E5', '=SUM(B6:E6)', '=F6*1.45', '=IF(F6>50000,"Profitable","Growing")']
+      ];
+      setSheetMatrix(template);
       selectCell('F6');
     }
 
@@ -1369,155 +1406,215 @@ function enterCheckInMenu() {
       if (td) td.classList.add('selected');
       selectedCell = ref;
       document.getElementById('activeCellRef').textContent = ref;
-      const raw = sheetData[ref] || '';
+      const { col, row } = refToCoords(ref);
+      const raw = (rawGrid[row] && rawGrid[row][col] !== undefined) ? String(rawGrid[row][col]) : '';
       document.getElementById('formulaInput').value = raw;
       const inp = document.getElementById('cell-' + ref);
       if (inp) inp.value = raw;
     }
 
-    function onCellInput(ref, val) { sheetData[ref] = val; if (ref === selectedCell) document.getElementById('formulaInput').value = val; }
-    function handleFormulaKey(e) { if (e.key === 'Enter') { sheetData[selectedCell] = e.target.value; recalcSheet(); const inp = document.getElementById('cell-' + selectedCell); if (inp) inp.focus(); } }
-    function handleCellKey(e, ref) { if (e.key === 'Enter') { recalcSheet(); const next = document.getElementById('cell-' + ref[0] + Math.min(ROWS, parseInt(ref.slice(1), 10) + 1)); if (next) next.focus(); } }
+    function onCellInput(ref, val) {
+      const { col, row } = refToCoords(ref);
+      const parsed = (val !== '' && !String(val).startsWith('=') && !isNaN(Number(val))) ? Number(val) : val;
+      rawGrid[row][col] = parsed;
+      if (hfInstance) hfInstance.setCellContents({ sheet: 0, col, row }, [[parsed]]);
+      if (ref === selectedCell) document.getElementById('formulaInput').value = val;
+    }
 
-    function evalCell(ref, visited = new Set()) {
-      if (visited.has(ref)) return '#ERR';
-      visited.add(ref);
-      const raw = (sheetData[ref] || '').trim();
-      if (!raw) return '';
-      if (!raw.startsWith('=')) return isNaN(Number(raw)) ? raw : Number(raw);
-      let expr = raw.slice(1).toUpperCase().replace(/(SUM|AVERAGE)\(([A-F])(\d+):([A-F])(\d+)\)/g, (_, fn, c1, r1, c2, r2) => {
-        const startC = COLS.indexOf(c1), endC = COLS.indexOf(c2), startR = parseInt(r1, 10), endR = parseInt(r2, 10), vals = [];
-        for (let ci = Math.min(startC, endC); ci <= Math.max(startC, endC); ci++) {
-          for (let ri = Math.min(startR, endR); ri <= Math.max(startR, endR); ri++) {
-            const v = evalCell(COLS[ci] + ri, new Set(visited));
-            if (typeof v === 'number') vals.push(v);
-          }
-        }
-        if (!vals.length) return 0;
-        const total = vals.reduce((a, b) => a + b, 0);
-        return fn === 'AVERAGE' ? total / vals.length : total;
-      }).replace(/\b([A-F])(\d+)\b/g, (_, c, r) => {
-        const v = evalCell(c + r, new Set(visited));
-        return typeof v === 'number' ? v : 0;
-      });
-      try {
-        if (!/^[0-9+\-*/().\s]+$/.test(expr)) return '#ERR';
-        const res = Function('"use strict"; return (' + expr + ')')();
-        return Number.isFinite(res) ? Math.round(res * 100) / 100 : '#ERR';
-      } catch { return '#ERR'; }
+    function handleFormulaKey(e) {
+      if (e.key === 'Enter') {
+        onCellInput(selectedCell, e.target.value);
+        recalcSheet();
+        const inp = document.getElementById('cell-' + selectedCell);
+        if (inp) inp.focus();
+      }
+    }
+
+    function handleCellKey(e, ref) {
+      if (e.key === 'Enter') {
+        recalcSheet();
+        const next = document.getElementById('cell-' + ref[0] + Math.min(ROWS, parseInt(ref.slice(1), 10) + 1));
+        if (next) next.focus();
+      }
     }
 
     function recalcSheet() {
-      for (let r = 1; r <= ROWS; r++) {
-        for (const c of COLS) {
-          const ref = c + r, inp = document.getElementById('cell-' + ref);
+      for (let r = 0; r < ROWS; r++) {
+        for (let c = 0; c < COLS.length; c++) {
+          const ref = COLS[c] + (r + 1);
+          const inp = document.getElementById('cell-' + ref);
           if (!inp) continue;
-          const val = evalCell(ref);
-          inp.value = val;
-          inp.style.fontWeight = (r === 1 || r === 6 || c === 'F') ? '700' : '400';
-          inp.style.color = (r === 6 && typeof val === 'number') ? '#047857' : '#071e36';
+          let displayVal = rawGrid[r][c];
+          if (hfInstance) {
+            const evaluated = hfInstance.getCellValue({ sheet: 0, col: c, row: r });
+            displayVal = (evaluated !== null && evaluated !== undefined) ? evaluated : '';
+            if (typeof displayVal === 'number') displayVal = Math.round(displayVal * 100) / 100;
+          }
+          inp.value = displayVal;
+          inp.style.fontWeight = (r === 0 || r === 5 || COLS[c] === 'F') ? '700' : '400';
+          inp.style.color = (r === 5 && typeof displayVal === 'number') ? '#047857' : '#071e36';
         }
       }
     }
 
-    function exportSheetCsv() {
-      let csv = [];
-      for (let r = 1; r <= ROWS; r++) {
-        const rowVals = COLS.map(c => `"${String(evalCell(c + r)).replace(/"/g, '""')}"`);
-        if (rowVals.some(v => v !== '""')) csv.push(rowVals.join(','));
+    function importExcelFile(event) {
+      const file = event.target.files[0];
+      if (!file || typeof XLSX === 'undefined') return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const wb = XLSX.read(e.target.result, { type: 'array' });
+        const ws = wb.Sheets[wb.SheetNames[0]];
+        const rows = XLSX.utils.sheet_to_json(ws, { header: 1 });
+        setSheetMatrix(rows);
+        notify(`📂 Imported "${file.name}" into Regent Sheets`);
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    function exportSheetXlsx() {
+      if (typeof XLSX === 'undefined') return;
+      const outMatrix = [];
+      for (let r = 0; r < ROWS; r++) {
+        const rowArr = [];
+        for (let c = 0; c < COLS.length; c++) {
+          const val = hfInstance ? hfInstance.getCellValue({ sheet: 0, col: c, row: r }) : rawGrid[r][c];
+          rowArr.push(val ?? '');
+        }
+        if (rowArr.some(v => v !== '')) outMatrix.push(rowArr);
       }
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([csv.join('\n')], { type: 'text/csv' }));
-      a.download = 'Regent-SaaS-Model.csv';
-      a.click();
-      notify('📊 Exported spreadsheet as Regent-SaaS-Model.csv');
+      const ws = XLSX.utils.aoa_to_sheet(outMatrix);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Regent_Model');
+      XLSX.writeFile(wb, 'Regent-SaaS-Model.xlsx');
+      notify('📊 Exported real Excel workbook (.xlsx)');
+    }
+
+    // =========================================================================
+    // 2. REAL MULTI-TAB CHROMIUM MANAGER (WEBCONTENTSVIEW + FALLBACK)
+    // =========================================================================
+    let activeNativeWebTabId = null;
+
+    if (window.regentEngine) {
+      window.regentEngine.onTabUpdated((data) => {
+        if (data.openNewUrl) {
+          openRealWebTab(data.openNewUrl);
+          return;
+        }
+        const tabPill = document.getElementById('tab-pill-' + data.tabId);
+        if (tabPill && data.title) {
+          const titleSpan = tabPill.querySelector('.web-tab-title');
+          if (titleSpan) titleSpan.textContent = data.title.slice(0, 22);
+        }
+        if (activeNativeWebTabId === data.tabId && data.url) {
+          document.getElementById('urlInput').value = data.url;
+        }
+      });
+    }
+
+    async function openRealWebTab(rawUrl) {
+      const targetUrl = rawUrl || 'https://www.google.com';
+
+      if (window.regentEngine) {
+        const info = await window.regentEngine.createWebTab(targetUrl);
+        if (!info) return;
+        activeNativeWebTabId = info.tabId;
+
+        document.querySelectorAll('.browser-tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.side-nav .side-item').forEach(s => s.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+
+        const dynStrip = document.getElementById('dynamicTabStrip');
+        const pill = document.createElement('div');
+        pill.className = 'browser-tab active';
+        pill.id = 'tab-pill-' + info.tabId;
+        pill.innerHTML = `
+          <span class="tab-icon" style="background:#fff;color:#071e36;">🌐</span>
+          <span class="web-tab-title">Loading...</span>
+          <span onclick="closeRealWebTab(event, '${info.tabId}')" style="margin-left:4px;opacity:0.7;font-weight:800;padding:0 3px;">×</span>
+        `;
+        pill.onclick = () => focusRealWebTab(info.tabId);
+        dynStrip.appendChild(pill);
+        document.getElementById('urlInput').value = info.url;
+      } else {
+        // Fallback when running outside Electron (e.g., GitHub Pages)
+        switchTab('web');
+        const embedUrl = targetUrl.includes('google.com/search?q=')
+          ? targetUrl.replace('https://www.google.com/search?q=', 'https://duckduckgo.com/?q=')
+          : (targetUrl === 'https://www.google.com' ? 'https://www.wikipedia.org' : targetUrl);
+        document.getElementById('webContainer').innerHTML = `<iframe src="${embedUrl}" style="width:100%;height:100%;border:none;background:#fff;"></iframe>`;
+      }
+    }
+
+    async function focusRealWebTab(tabId) {
+      if (!window.regentEngine) return;
+      const info = await window.regentEngine.switchWebTab(tabId);
+      activeNativeWebTabId = tabId;
+      document.querySelectorAll('.browser-tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      const pill = document.getElementById('tab-pill-' + tabId);
+      if (pill) pill.classList.add('active');
+      if (info && info.url) document.getElementById('urlInput').value = info.url;
+    }
+
+    async function closeRealWebTab(e, tabId) {
+      e.stopPropagation();
+      if (window.regentEngine) await window.regentEngine.closeWebTab(tabId);
+      const pill = document.getElementById('tab-pill-' + tabId);
+      if (pill) pill.remove();
+      if (activeNativeWebTabId === tabId) {
+        activeNativeWebTabId = null;
+        switchTab('home');
+      }
     }
 
     function switchTab(tabId) {
+      if (tabId === 'web' && window.regentEngine) {
+        openRealWebTab('https://www.google.com');
+        return;
+      }
+      // Hide native WebContentsView overlay so internal Regent panels & modals appear cleanly
+      if (window.regentEngine && activeNativeWebTabId) {
+        window.regentEngine.hideAllWebTabs();
+        activeNativeWebTabId = null;
+      }
       document.querySelectorAll('.browser-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tabId));
       document.querySelectorAll('.side-nav .side-item').forEach(s => s.classList.remove('active'));
       const sBtn = document.getElementById('side-' + tabId);
       if (sBtn) sBtn.classList.add('active');
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
-      document.getElementById('panel-' + tabId).classList.add('active');
+      const panel = document.getElementById('panel-' + tabId);
+      if (panel) panel.classList.add('active');
       document.getElementById('urlInput').value = tabUrls[tabId] || 'regent://workspace';
     }
 
-    function setLens(mode) {
-      const f = mode === 'founder';
-      document.body.classList.toggle('founder-lens', f);
-      document.getElementById('lensEmp').classList.toggle('active', !f);
-      document.getElementById('lensFnd').classList.toggle('active', f);
-    }
-
-    function addHomeTask(label, tag = 'Team') {
-      const ul = document.getElementById('homeTaskList');
-      const li = document.createElement('li');
-      li.className = 'task-item';
-      li.innerHTML = `<label style="display:flex;gap:8px;align-items:center;"><input type="checkbox" onchange="this.closest('.task-item').classList.toggle('done',this.checked)"/><span class="t-label">${escapeHtml(label)}</span></label><span class="badge">${escapeHtml(tag)}</span>`;
-      ul.prepend(li);
-    }
-
-    function downloadDocTxt() {
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([document.getElementById('execDocArea').innerText], { type: 'text/plain' }));
-      a.download = 'Regent-Executive-Brief.txt';
-      a.click();
-    }
-
-    const isElectronApp = navigator.userAgent.toLowerCase().includes('electron');
-
-    function mountWebFrame(targetUrl) {
-      const container = document.getElementById('webContainer');
-      if (!container) return;
-      if (isElectronApp) {
-        container.innerHTML = `<webview id="liveWebView" src="${targetUrl}" style="width:100%;height:100%;border:none;"></webview>`;
-      } else {
-        // GitHub Pages / standard browser fallback so it never shows a blank white screen
-        const embedUrl = targetUrl.includes('google.com/search?q=')
-          ? targetUrl.replace('https://www.google.com/search?q=', 'https://duckduckgo.com/?q=')
-          : (targetUrl === 'https://www.google.com' ? 'https://www.wikipedia.org' : targetUrl);
-        container.innerHTML = `<iframe id="liveWebFrame" src="${embedUrl}" style="width:100%;height:100%;border:none;background:#fff;"></iframe>`;
-      }
-    }
-
-    function navigateWeb(rawInput) {
-      let v = (rawInput || '').trim();
-      if (!v || v.startsWith('regent://')) { switchTab('home'); return; }
-      const url = (v.includes('.') && !v.includes(' '))
-        ? (/^https?:\/\//i.test(v) ? v : 'https://' + v)
-        : 'https://www.google.com/search?q=' + encodeURIComponent(v);
-      document.getElementById('urlInput').value = url;
-      const box = document.getElementById('webPanelSearch');
-      if (box) box.value = url;
-      switchTab('web');
-      mountWebFrame(url);
-    }
-
     function handleUrlKey(e) {
-      if (e.key === 'Enter') navigateWeb(e.target.value);
-    }
-
-    function webBack() {
-      const wv = document.getElementById('liveWebView');
-      if (wv && wv.canGoBack && wv.canGoBack()) wv.goBack();
-    }
-    function webForward() {
-      const wv = document.getElementById('liveWebView');
-      if (wv && wv.canGoForward && wv.canGoForward()) wv.goForward();
-    }
-    function webReload() {
-      const wv = document.getElementById('liveWebView');
-      if (wv && document.getElementById('panel-web').classList.contains('active')) {
-        wv.reload();
-      } else if (document.getElementById('panel-web').classList.contains('active')) {
-        mountWebFrame(document.getElementById('urlInput').value || 'https://www.google.com');
+      if (e.key !== 'Enter') return;
+      const val = e.target.value.trim();
+      if (!val || val.startsWith('regent://')) { switchTab('home'); return; }
+      if (window.regentEngine && activeNativeWebTabId) {
+        window.regentEngine.navigateWebTab(activeNativeWebTabId, val);
       } else {
-        notify('Workspace synced');
+        openRealWebTab(val);
       }
     }
-    mountWebFrame('https://www.google.com');
-    
+
+    function webBack() { if (window.regentEngine && activeNativeWebTabId) window.regentEngine.goBack(activeNativeWebTabId); }
+    function webForward() { if (window.regentEngine && activeNativeWebTabId) window.regentEngine.goForward(activeNativeWebTabId); }
+    function webReload() {
+      if (window.regentEngine && activeNativeWebTabId) window.regentEngine.reloadTab(activeNativeWebTabId);
+      else notify('Workspace synced');
+    }
+
+    // =========================================================================
+    // 3. CROSS-TAB AI VISION (READS ALL OPEN TABS & POPULATES SHEETS)
+    // =========================================================================
+    async function gatherOpenTabsContext() {
+      if (!window.regentEngine) return '';
+      const tabs = await window.regentEngine.getAllTabsContext();
+      if (!tabs || !tabs.length) return '';
+      return tabs.map((t, i) => `Tab ${i + 1} (${t.title} - ${t.url}):\n${t.content.slice(0, 2200)}`).join('\n\n---\n\n');
+    }
+        
     let toastTimer;
     function notify(msg) {
       const el = document.getElementById('toastPop');
