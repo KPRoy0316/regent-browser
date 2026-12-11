@@ -1644,6 +1644,8 @@ function enterCheckInMenu() {
       if (tabId === 'web' && window.regentEngine) {
         openRealWebTab('https://www.google.com');
     function switchTab(tabId) {
+      if (tabId === 'web' && window.regentEngine) {
+        openRealWebTab('https://www.google.com');
         return;
       }
       // Hide native WebContentsView overlay so internal Regent panels & modals appear cleanly
@@ -1663,7 +1665,6 @@ function enterCheckInMenu() {
       }
       document.getElementById('urlInput').value = tabUrls[tabId] || 'regent://workspace';
     }
-
     function handleUrlKey(e) {
       if (e.key !== 'Enter') return;
       const val = e.target.value.trim();
