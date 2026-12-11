@@ -393,40 +393,39 @@
           </div>
         </div>
 
-        <div class="quick-personas">
-          <span>⚡ Quick-Join Role Preset (Or Enter Your Name):</span>
-          <div class="persona-row">
-            <button type="button" class="persona-chip" onclick="fillPersona('Krish Roy', 'Founder')">♛ Krish (Founder)</button>
-            <button type="button" class="persona-chip" onclick="fillPersona('Alex Rivera', 'Product')">🚀 Alex (Product)</button>
-            <button type="button" class="persona-chip" onclick="fillPersona('Jordan Lee', 'Growth')">📈 Jordan (Growth)</button>
-            <button type="button" class="persona-chip" onclick="fillPersona('Taylor Kim', 'Finance')">💰 Taylor (Finance)</button>
+        <!-- SAVED VISITOR & TEAM BADGES (1-CLICK SWITCHING, NO PIN) -->
+        <div class="quick-personas" id="savedVaultSection">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <span style="margin:0;">🪪 Saved Badges &amp; Startup Roles (1-Click Join):</span>
+            <button type="button" onclick="clearSavedProfiles()" style="background:none;border:none;color:#94a3b8;font-size:10.5px;font-weight:700;cursor:pointer;">Reset Booth</button>
           </div>
+          <div class="persona-row" id="savedProfilesRow"></div>
         </div>
 
         <div class="auth-row">
           <div class="auth-field">
             <label>Your Name</label>
-            <input id="authName" type="text" placeholder="Type your name..." value="" autocomplete="off" oninput="updatePreviewInitials()" />
+            <input id="authName" type="text" placeholder="Enter your name..." value="" autocomplete="off" oninput="updatePreviewInitials()" onkeydown="if(event.key==='Enter') completeLogin()" />
           </div>
           <div class="auth-field">
-            <label>Team Role</label>
+            <label>Startup Role</label>
             <select id="authRole">
               <option value="Founder">Founder / CEO</option>
               <option value="Product">Product Lead</option>
               <option value="Growth">Marketing &amp; Growth</option>
               <option value="Finance">Finance &amp; Ops</option>
-              <option value="Guest">Booth Visitor</option>
+              <option value="Investor">Angel Investor / Guest</option>
             </select>
           </div>
         </div>
 
         <div class="code-box-wrap">
-          <label><span>🔑 Team Invite Code</span><span>Live Sync</span></label>
+          <label><span>🔑 Live Booth Room Code</span><span>Auto-Sync</span></label>
           <input id="authTeamCode" type="text" value="REGENT-FAIR" />
-          <small>Anyone on a laptop or phone using <strong>REGENT-FAIR</strong> sees your avatar &amp; messages live.</small>
+          <small>Your name, role &amp; camera photo save automatically so you can switch roles anytime.</small>
         </div>
 
-        <button class="auth-submit" onclick="completeLogin()">Join Team Workspace &amp; Open Chat →</button>
+        <button class="auth-submit" onclick="completeLogin()">Save Badge &amp; Enter Startup Chat →</button>
       </div>
     </div>
   </div>
@@ -657,10 +656,11 @@
           <div class="chat-stream" id="liveChatStream"></div>
 
           <div class="chat-prompts">
-            <span>Quick Business Reply:</span>
-            <button class="persona-chip" onclick="sendQuickChat('Approved! Let’s lock $14/mo Pro pricing and ship today.')">👍 Approve $14/mo Pro Tier</button>
-            <button class="persona-chip" onclick="sendQuickChat('Updated Q4 revenue forecast in Regent Sheets—margins look strong.')">📊 Share Q4 Forecast Update</button>
-            <button class="persona-chip" onclick="sendQuickChat('Zero Data Retention is live—zero customer data used for training.')">🛡️ Confirm Privacy Guarantee</button>
+            <span>Try a Startup Action:</span>
+            <button class="persona-chip" onclick="sendQuickChat('Launch Idea: Let’s offer a 14-day interactive startup sprint template for new teams!')"> Pitch Product Feature</button>
+            <button class="persona-chip" onclick="sendQuickChat('Pricing Decision: Locking $14/mo Pro tier — 86% gross margin confirmed in Regent Sheets.')"> Lock $14/mo Pricing</button>
+            <button class="persona-chip" onclick="sendQuickChat('Growth Campaign: Posting our 45-sec Chrome-to-Regent migration demo on Product Hunt today.')"> Ship Growth Campaign</button>
+            <button class="persona-chip" onclick="sendQuickChat('Enterprise Deal: Closed a 12-person startup because of our Zero Data Retention guarantee!')"> Close Customer Deal</button>
           </div>
 
           <div class="chat-bar">
@@ -900,23 +900,108 @@
       document.getElementById('badgeInitials').textContent = getInitials(val || 'KR');
     }
 
-    function fillPersona(name, role) {
+    // =========================================================================
+    // PERSISTENT BOOTH BADGE VAULT (SAVES NAME, ROLE & PHOTO — ZERO PIN)
+    // =========================================================================
+    const VAULT_STORAGE_KEY = 'regent_booth_badges_v1';
+
+    function getSavedVault() {
+      try {
+        const list = JSON.parse(localStorage.getItem(VAULT_STORAGE_KEY) || '[]');
+        return Array.isArray(list) ? list : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveProfileToVault(profileRecord) {
+      const vault = getSavedVault().filter(
+        p => p.name.toLowerCase() !== profileRecord.name.toLowerCase()
+      );
+      vault.unshift(profileRecord);
+      // Keep up to 10 visitor/employee badges saved locally on the booth laptop
+      localStorage.setItem(VAULT_STORAGE_KEY, JSON.stringify(vault.slice(0, 10)));
+      renderSavedProfiles();
+    }
+
+    function clearSavedProfiles() {
+      localStorage.removeItem(VAULT_STORAGE_KEY);
+      renderSavedProfiles();
+      notify('Cleared saved booth badges.');
+    }
+
+    function renderSavedProfiles() {
+      const row = document.getElementById('savedProfilesRow');
+      if (!row) return;
+      const vault = getSavedVault();
+
+      const presets = [
+        { name: 'Krish Roy', role: 'Founder', teamCode: 'REGENT-FAIR', avatar: '' },
+        { name: 'Alex Rivera', role: 'Product', teamCode: 'REGENT-FAIR', avatar: '' },
+        { name: 'Jordan Lee', role: 'Growth', teamCode: 'REGENT-FAIR', avatar: '' },
+        { name: 'Taylor Kim', role: 'Finance', teamCode: 'REGENT-FAIR', avatar: '' }
+      ];
+
+      // Merge saved visitor badges with default startup roles (avoiding duplicates)
+      const combined = [...vault];
+      presets.forEach(pr => {
+        if (!combined.some(v => v.name.toLowerCase() === pr.name.toLowerCase())) {
+          combined.push(pr);
+        }
+      });
+
+      row.innerHTML = combined.slice(0, 8).map(p => {
+        const thumb = (p.avatar && p.avatar.startsWith('data:image/'))
+          ? `<img src="${p.avatar}" style="width:18px;height:18px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:5px;" />`
+          : '';
+        return `<button type="button" class="persona-chip" onclick="selectSavedBoothBadge('${escapeAttr(p.name)}', '${escapeAttr(p.role)}', '${escapeAttr(p.teamCode || 'REGENT-FAIR')}')">${thumb}${escapeHtml(p.name)} (${escapeHtml(p.role)})</button>`;
+      }).join('');
+    }
+
+    function selectSavedBoothBadge(name, role, code) {
+      const saved = getSavedVault().find(p => p.name.toLowerCase() === name.toLowerCase());
+      const avatar = saved ? saved.avatar : '';
+
       document.getElementById('authName').value = name;
       document.getElementById('authRole').value = role;
+      document.getElementById('authTeamCode').value = code || 'REGENT-FAIR';
       updatePreviewInitials();
+
+      const img = document.getElementById('badgePhotoImg');
+      const initials = document.getElementById('badgeInitials');
+      const video = document.getElementById('badgeVideo');
+
+      if (avatar && avatar.startsWith('data:image/')) {
+        stopBadgeCamera();
+        currentUser.avatar = avatar;
+        img.src = avatar;
+        img.style.display = 'block';
+        video.style.display = 'none';
+        initials.style.display = 'none';
+        document.getElementById('snapBadgeBtn').textContent = '✓ Saved Photo Loaded';
+        document.getElementById('retakeBadgeBtn').style.display = 'inline-block';
+        document.getElementById('camStatusTitle').textContent = '✅ Saved Badge Loaded!';
+        document.getElementById('camStatusDesc').textContent = 'Click "Save Badge & Enter Startup Chat" below to jump in.';
+      } else {
+        currentUser.avatar = '';
+        img.style.display = 'none';
+        initials.style.display = 'block';
+        document.getElementById('retakeBadgeBtn').style.display = 'none';
+        document.getElementById('snapBadgeBtn').textContent = 'Enable Camera';
+        document.getElementById('camStatusTitle').textContent = '📸 Employee Profile Avatar';
+        document.getElementById('camStatusDesc').textContent = 'Snap a quick webcam photo so your badge shows beside your messages.';
+      }
     }
 
     function openTeamLogin() {
-      document.getElementById('authName').value = currentUser.name;
-      document.getElementById('authRole').value = currentUser.role;
-      document.getElementById('authTeamCode').value = currentUser.teamCode;
-      updatePreviewInitials();
+      renderSavedProfiles();
+      selectSavedBoothBadge(currentUser.name, currentUser.role, currentUser.teamCode);
       document.getElementById('welcomeMenuScreen').classList.remove('hidden');
-      if (!currentUser.avatar) startBadgeCamera();
     }
 
-function enterCheckInMenu() {
+    function enterCheckInMenu() {
       document.getElementById('splashScreen').classList.add('hidden');
+      renderSavedProfiles();
       document.getElementById('authName').value = '';
       document.getElementById('badgeInitials').textContent = 'NEW';
       startBadgeCamera();
@@ -940,9 +1025,11 @@ function enterCheckInMenu() {
       document.getElementById('badgeInitials').style.display = 'block';
       document.getElementById('badgeInitials').textContent = 'NEW';
       document.getElementById('retakeBadgeBtn').style.display = 'none';
+      document.getElementById('snapBadgeBtn').textContent = 'Enable Camera';
       document.getElementById('authName').value = '';
-      document.getElementById('authRole').value = 'Guest';
+      document.getElementById('authRole').value = 'Investor';
       document.getElementById('authTeamCode').value = currentUser.teamCode;
+      renderSavedProfiles();
       document.getElementById('welcomeMenuScreen').classList.remove('hidden');
     }
 
@@ -954,19 +1041,33 @@ function enterCheckInMenu() {
       stopBadgeCamera();
 
       const nameVal = document.getElementById('authName').value.trim() || 'Booth Visitor';
-      const roleVal = document.getElementById('authRole').value || 'Guest';
+      const roleVal = document.getElementById('authRole').value || 'Investor';
       const codeVal = (document.getElementById('authTeamCode').value.trim() || 'REGENT-FAIR').toUpperCase().replace(/[^A-Z0-9_-]/g, '');
 
-      currentUser = { name: nameVal, role: roleVal, teamCode: codeVal, avatar: currentUser.avatar || '' };
+      const existing = getSavedVault().find(p => p.name.toLowerCase() === nameVal.toLowerCase());
+      const finalAvatar = currentUser.avatar || (existing ? existing.avatar : '') || '';
+
+      currentUser = { name: nameVal, role: roleVal, teamCode: codeVal, avatar: finalAvatar };
+
+      // Save badge + webcam photo persistently so it stays available all fair long
+      saveProfileToVault({
+        name: nameVal,
+        role: roleVal,
+        teamCode: codeVal,
+        avatar: finalAvatar,
+        lastSeen: Date.now()
+      });
+
       localStorage.setItem('regent_user_name', nameVal);
       localStorage.setItem('regent_user_role', roleVal);
       localStorage.setItem('regent_team_code', codeVal);
-      localStorage.setItem('regent_user_avatar', currentUser.avatar);
+      localStorage.setItem('regent_user_avatar', finalAvatar);
 
       document.getElementById('welcomeMenuScreen').classList.add('hidden');
       applyProfileToUI();
       connectLiveTeamChannel(true);
       switchTab('chat');
+      notify(`✅ Saved ${nameVal}'s badge & joined ${codeVal}!`);
     }
 
     function applyProfileToUI() {
@@ -1925,7 +2026,8 @@ function enterCheckInMenu() {
     function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])); }
     function escapeAttr(s) { return String(s).replace(/['"\\]/g, ''); }
 
-    window.addEventListener('DOMContentLoaded', () => { initExcelGrid(); });
+    renderSavedProfiles();
+    window.addEventListener('DOMContentLoaded', () => { renderSavedProfiles(); initExcelGrid(); });
     initExcelGrid();
   </script>
 </body>
