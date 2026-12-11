@@ -297,7 +297,7 @@
     .sheet-scroll { flex: 1; overflow: auto; }
     table.excel-grid { border-collapse: collapse; width: 100%; min-width: 780px; table-layout: fixed; }
     table.excel-grid th { background: #f1f5f9; border: 1px solid #cbd5e1; font-size: 11.5px; font-weight: 700; color: #475569; padding: 6px; text-align: center; position: sticky; top: 0; }
-    table.excel-grid th.row-hdr { width: 42px; position: sticky; left: 0; z-index: 2; }
+    table.excel-grid th:nth-child(2), table.excel-grid td:nth-child(2) { width: 215px; }
     table.excel-grid td { border: 1px solid #e2e8f0; height: 30px; padding: 0; }
     table.excel-grid td.selected { outline: 2px solid var(--sky); outline-offset: -2px; background: #f0f9ff; }
     table.excel-grid td input { width: 100%; height: 100%; border: none; outline: none; padding: 4px 8px; font-size: 13px; background: transparent; color: var(--navy); }
@@ -1409,24 +1409,64 @@ function enterCheckInMenu() {
       selectCell('F6');
     }
 
-    function fallbackEvalCell(r, c) {
-      const val = rawGrid[r][c];
+    function fallbackEvalCell(r, c, visited = new Set()) {
+      const key = `${r},${c}`;
+      if (visited.has(key)) return 0;
+      visited.add(key);
+
+      const val = rawGrid[r] ? rawGrid[r][c] : '';
       if (typeof val !== 'string' || !val.startsWith('=')) return val;
-      // Lightweight fallback if HyperFormula CDN is blocked
-      const expr = val.slice(1).toUpperCase();
-      const sumMatch = expr.match(/^SUM\(([A-H])(\d+):([A-H])(\d+)\)$/);
-      if (sumMatch) {
-        const c1 = COLS.indexOf(sumMatch[1]), r1 = parseInt(sumMatch[2], 10) - 1;
-        const c2 = COLS.indexOf(sumMatch[3]), r2 = parseInt(sumMatch[4], 10) - 1;
+
+      const expr = val.slice(1).trim();
+
+      // 1. Handle =IF(cond, trueVal, falseVal)
+      const ifMatch = expr.match(/^IF\(\s*([A-H]\d+)\s*([><=]+)\s*([0-9.]+)\s*,\s*"([^"]*)"\s*,\s*"([^"]*)"\s*\)$/i);
+      if (ifMatch) {
+        const col = COLS.indexOf(ifMatch[1][0].toUpperCase());
+        const row = parseInt(ifMatch[1].slice(1), 10) - 1;
+        const leftVal = Number(fallbackEvalCell(row, col, new Set(visited))) || 0;
+        const op = ifMatch[2];
+        const rightVal = Number(ifMatch[3]);
+        const cond = op === '>' ? leftVal > rightVal
+                   : op === '<' ? leftVal < rightVal
+                   : op === '>=' ? leftVal >= rightVal
+                   : op === '<=' ? leftVal <= rightVal
+                   : leftVal === rightVal;
+        return cond ? ifMatch[4] : ifMatch[5];
+      }
+
+      // 2. Replace SUM(A1:B2) ranges with their summed numeric value
+      let resolved = expr.replace(/SUM\(\s*([A-H])(\d+)\s*:\s*([A-H])(\d+)\s*\)/gi, (_, c1s, r1s, c2s, r2s) => {
+        const c1 = COLS.indexOf(c1s.toUpperCase()), r1 = parseInt(r1s, 10) - 1;
+        const c2 = COLS.indexOf(c2s.toUpperCase()), r2 = parseInt(r2s, 10) - 1;
         let sum = 0;
         for (let rr = r1; rr <= r2; rr++) {
           for (let cc = c1; cc <= c2; cc++) {
-            const v = Number(fallbackEvalCell(rr, cc));
+            const v = Number(fallbackEvalCell(rr, cc, new Set(visited)));
             if (!isNaN(v)) sum += v;
           }
         }
-        return sum;
+        return String(sum);
+      });
+
+      // 3. Replace individual cell references (e.g., B2, F3) with their evaluated numbers
+      resolved = resolved.replace(/\b([A-H])(\d+)\b/gi, (_, colChar, rowStr) => {
+        const col = COLS.indexOf(colChar.toUpperCase());
+        const row = parseInt(rowStr, 10) - 1;
+        const v = Number(fallbackEvalCell(row, col, new Set(visited)));
+        return isNaN(v) ? '0' : String(v);
+      });
+
+      // 4. Safely evaluate arithmetic (+, -, *, /, parentheses)
+      if (/^[0-9+\-*/().\s]+$/.test(resolved)) {
+        try {
+          const result = Function(`"use strict"; return (${resolved});`)();
+          return (typeof result === 'number' && isFinite(result)) ? result : 0;
+        } catch (e) {
+          return 0;
+        }
       }
+
       return val;
     }
 
