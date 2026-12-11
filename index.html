@@ -180,7 +180,7 @@
     .kpi-card strong { display: block; font-size: 21px; font-weight: 800; margin: 3px 0 2px; }
     .kpi-card small { font-size: 11.5px; color: var(--green); font-weight: 600; }
 
-    .app-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+    .app-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
     @media (max-width: 1100px) { .app-grid { grid-template-columns: repeat(3, 1fr); } }
     .app-tile { background: var(--surface); border: 1.5px solid var(--border); border-radius: 14px; padding: 16px; cursor: pointer; transition: all 0.16s ease; display: flex; flex-direction: column; gap: 8px; }
     .app-tile:hover { border-color: var(--sky); transform: translateY(-2px); box-shadow: 0 8px 20px rgba(7,30,54,0.06); }
@@ -496,6 +496,10 @@
       <div class="browser-tab" data-tab="web" onclick="switchTab('web')">
         <span class="tab-icon" style="background:#fff;color:#ea4335;">G</span>
         <span>Google Web</span>
+        <div class="browser-tab" data-tab="transcribe" onclick="switchTab('transcribe')">
+     <span class="tab-icon" style="background:#ef4444;color:#fff;">🎙️</span>
+     <span>Meeting Transcriber</span>
+   </div>
       </div>
       <div id="dynamicTabStrip" style="display:flex;align-items:center;gap:5px;"></div>
       <button class="new-tab-btn" title="Open New Zen Canvas Tab" onclick="openZenNewTab()">+</button>
@@ -544,6 +548,7 @@
           <button class="side-item" id="side-sheets" onclick="switchTab('sheets')"><span>📊 Regent Sheets</span></button>
           <button class="side-item" id="side-docs" onclick="switchTab('docs')"><span>📄 Executive Docs</span></button>
           <button class="side-item" id="side-web" onclick="switchTab('web')"><span>🌐 Google Research</span></button>
+          <button class="side-item" id="side-transcribe" onclick="switchTab('transcribe')"><span>🎙️ Meeting Transcriber</span><span class="count-chip" id="micStatusChip">Ready</span></button>
         </div>
       </div>
 
@@ -597,18 +602,18 @@
             <h3>Regent Sheets</h3>
             <p>Working Excel grid with live <code>=SUM</code> &amp; financial P&amp;L formulas.</p>
           </div>
-          <div class="app-tile" onclick="switchTab('docs')">
-            <div class="tile-icon" style="background:#dbeafe;color:#1d4ed8;">📄</div>
-            <h3>Executive Docs</h3>
-            <p>Write investor memos, SOPs, and meeting briefs with 1-click export.</p>
-          </div>
           <div class="app-tile" onclick="switchTab('web')">
             <div class="tile-icon" style="background:#fee2e2;color:#b91c1c;">G</div>
             <h3>Google &amp; Web</h3>
             <p>Browse live websites inside Regent without 40-tab Chrome clutter.</p>
           </div>
+          <div class="app-tile" onclick="switchTab('transcribe')">
+            <div class="tile-icon" style="background:#fee2e2;color:#dc2626;">🎙️</div>
+            <h3>Meeting Transcriber</h3>
+            <p>Test real-time voice-to-text transcription &amp; auto-extract startup action items.</p>
+          </div>
         </div>
-
+        
         <div class="home-bottom-grid">
           <div class="card">
             <h3>
@@ -781,6 +786,47 @@
         </div>
       </section>
 
+      <!-- PANEL 8: LIVE MEETING TRANSCRIPTION TESTER -->
+      <section id="panel-transcribe" class="tab-panel" style="padding:20px 26px;justify-content:center;">
+        <div style="width:100%;max-width:880px;background:#fff;border:1px solid var(--border);border-radius:16px;display:flex;flex-direction:column;height:100%;overflow:hidden;">
+          <div style="padding:14px 20px;border-bottom:1px solid var(--border);background:#f8fafc;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+            <div>
+              <strong style="font-size:15px;">🎙️ Live Meeting Transcription Tester</strong>
+              <span id="transcribeStatusText" style="font-size:12px;color:var(--slate);margin-left:8px;">● Ready · Zero Data Retention (Audio processed locally)</span>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn-primary" id="toggleMicBtn" onclick="toggleMeetingTranscriber()">🎙️ Start Live Mic</button>
+              <button type="button" class="btn-soft" onclick="simulateStartupMeeting()">▶️ Simulate Startup Standup</button>
+              <button type="button" class="btn-soft" onclick="clearTranscriptFeed()">Clear</button>
+            </div>
+          </div>
+
+          <!-- LIVE INTERIM CAPTION BAR -->
+          <div style="padding:10px 20px;background:#f0f9ff;border-bottom:1px solid #bae6fd;font-size:13px;color:#0369a1;display:flex;align-items:center;gap:8px;">
+            <span style="font-weight:800;white-space:nowrap;">LIVE CAPTION:</span>
+            <span id="liveInterimCaption" style="font-style:italic;color:#334155;">Click "Start Live Mic" and speak, or click "Simulate Startup Standup" to test...</span>
+          </div>
+
+          <!-- TRANSCRIPT STREAM -->
+          <div id="transcriptStream" style="flex:1;padding:18px 22px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;background:#fcfdff;">
+            <div style="background:#f8fafc;border:1px solid var(--border);border-radius:11px;padding:11px 14px;font-size:13px;">
+              <div style="font-size:11px;font-weight:700;color:var(--slate);margin-bottom:3px;">SYSTEM · READY FOR DEMO</div>
+              <div>Speak into your microphone to test live speech-to-text, then click <strong>Extract Tasks &amp; Summary</strong> below to turn verbal decisions into tracked priorities before they are forgotten.</div>
+            </div>
+          </div>
+
+          <!-- BOTTOM ACTION BAR -->
+          <div style="padding:12px 18px;border-top:1px solid var(--border);background:#f8fafc;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+            <span style="font-size:12px;color:var(--slate);">70% of verbal meeting decisions are forgotten within 24h—convert transcript instantly:</span>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn-soft" onclick="sendTranscriptToDocs()">📄 Save to Executive Docs</button>
+              <button type="button" class="btn-soft" onclick="pinTranscriptToZen()">✦ Pin to Zen Canvas</button>
+              <button type="button" class="btn-primary" onclick="extractActionsFromTranscript()">✅ Extract Tasks &amp; Summary</button>
+            </div>
+          </div>
+        </div>
+      </section>
+      
       <!-- PANEL 6: LIVE WEB BROWSER (WORKS IN ELECTRON .APP & WEB) -->
       <section id="panel-web" class="tab-panel">
         <div class="web-bar" style="gap:8px;flex-wrap:wrap;">
@@ -816,7 +862,8 @@
       sheets: 'regent://workspace/sheets/saas-model',
       docs: 'regent://workspace/executive-docs',
       web: 'https://www.google.com',
-      zen: 'regent://zen-canvas'   
+      zen: 'regent://zen-canvas',
+      transcribe: 'regent://workspace/meeting-transcriber'
     };
 
     async function startBadgeCamera() {
@@ -2023,6 +2070,192 @@
       toastTimer = setTimeout(() => { el.style.display = 'none'; }, 2800);
     }
 
+// =========================================================================
+    // 4. LIVE MEETING TRANSCRIPTION TESTER (WEB SPEECH API + STANDUP SIMULATOR)
+    // =========================================================================
+    let speechRecognizer = null;
+    let isTranscribing = false;
+    let transcriptLines = [];
+    let simTimer = null;
+
+    function toggleMeetingTranscriber() {
+      if (isTranscribing) {
+        stopMeetingTranscriber();
+        return;
+      }
+
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        notify('Browser speech API unavailable here — running Startup Standup Simulator!');
+        simulateStartupMeeting();
+        return;
+      }
+
+      try {
+        speechRecognizer = new SpeechRecognition();
+        speechRecognizer.continuous = true;
+        speechRecognizer.interimResults = true;
+        speechRecognizer.lang = 'en-US';
+
+        speechRecognizer.onstart = () => {
+          isTranscribing = true;
+          document.getElementById('toggleMicBtn').textContent = '⏹️ Stop Mic';
+          document.getElementById('toggleMicBtn').style.background = '#dc2626';
+          document.getElementById('micStatusChip').textContent = 'REC';
+          document.getElementById('transcribeStatusText').textContent = '🔴 Listening live via microphone...';
+          document.getElementById('liveInterimCaption').textContent = 'Listening... start speaking now.';
+        };
+
+        speechRecognizer.onresult = (event) => {
+          let interim = '';
+          for (let i = event.resultIndex; i < event.results.length; i++) {
+            const text = event.results[i][0].transcript;
+            if (event.results[i].isFinal) {
+              appendTranscriptLine(currentUser.name, currentUser.role, text.trim());
+              document.getElementById('liveInterimCaption').textContent = 'Listening...';
+            } else {
+              interim += text;
+            }
+          }
+          if (interim) {
+            document.getElementById('liveInterimCaption').textContent = interim;
+          }
+        };
+
+        speechRecognizer.onerror = (e) => {
+          stopMeetingTranscriber();
+          notify('Mic permission blocked or unavailable — try "Simulate Startup Standup"!');
+        };
+
+        speechRecognizer.onend = () => {
+          if (isTranscribing) {
+            try { speechRecognizer.start(); } catch (e) { stopMeetingTranscriber(); }
+          }
+        };
+
+        speechRecognizer.start();
+      } catch (err) {
+        simulateStartupMeeting();
+      }
+    }
+
+    function stopMeetingTranscriber() {
+      isTranscribing = false;
+      if (speechRecognizer) {
+        try { speechRecognizer.stop(); } catch (e) {}
+        speechRecognizer = null;
+      }
+      const btn = document.getElementById('toggleMicBtn');
+      if (btn) {
+        btn.textContent = '🎙️ Start Live Mic';
+        btn.style.background = 'var(--sky)';
+      }
+      const chip = document.getElementById('micStatusChip');
+      if (chip) chip.textContent = 'Ready';
+      const st = document.getElementById('transcribeStatusText');
+      if (st) st.textContent = '● Stopped · Transcript ready for action extraction';
+    }
+
+    function appendTranscriptLine(speaker, role, text) {
+      if (!text) return;
+      const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      transcriptLines.push({ speaker, role, text, time });
+
+      const stream = document.getElementById('transcriptStream');
+      const card = document.createElement('div');
+      card.style.cssText = 'background:#fff;border:1px solid #dbe6f2;border-radius:11px;padding:10px 14px;font-size:13.5px;box-shadow:0 2px 6px rgba(7,30,54,0.03);';
+      card.innerHTML = `
+        <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;color:#0369a1;margin-bottom:3px;">
+          <span>🎙️ ${escapeHtml(speaker)} · ${escapeHtml(role)}</span>
+          <span style="color:#94a3b8;">${time}</span>
+        </div>
+        <div style="color:var(--navy);line-height:1.45;">${escapeHtml(text)}</div>
+      `;
+      stream.appendChild(card);
+      stream.scrollTop = stream.scrollHeight;
+    }
+
+    function clearTranscriptFeed() {
+      clearInterval(simTimer);
+      stopMeetingTranscriber();
+      transcriptLines = [];
+      document.getElementById('transcriptStream').innerHTML = '';
+      document.getElementById('liveInterimCaption').textContent = 'Transcript cleared. Ready to record or simulate.';
+    }
+
+    function simulateStartupMeeting() {
+      clearInterval(simTimer);
+      const demoScript = [
+        { speaker: 'Krish Roy', role: 'Founder', text: 'Let’s lock our Pro plan at $14 per user per month so early startups can onboard in under 4 minutes.' },
+        { speaker: 'Alex Rivera', role: 'Product', text: 'Agreed. I will finalize the 1-click Chrome bookmark importer and Zero Data Retention badge before Friday.' },
+        { speaker: 'Taylor Kim', role: 'Finance', text: 'At $14/mo, Regent Sheets projects 86% gross margin and $93,240 in Year-1 subscription revenue.' },
+        { speaker: 'Jordan Lee', role: 'Growth', text: 'Action item for me: launch our 45-second startup demo video and send follow-up invites to everyone from today’s fair.' }
+      ];
+
+      let idx = 0;
+      document.getElementById('transcribeStatusText').textContent = '🟢 Simulating live 4-person startup standup...';
+      document.getElementById('liveInterimCaption').textContent = 'Transcribing speaker audio...';
+
+      appendTranscriptLine(demoScript[0].speaker, demoScript[0].role, demoScript[0].text);
+      idx = 1;
+
+      simTimer = setInterval(() => {
+        if (idx >= demoScript.length) {
+          clearInterval(simTimer);
+          document.getElementById('transcribeStatusText').textContent = '✅ Standup transcribed · Ready to extract tasks';
+          document.getElementById('liveInterimCaption').textContent = 'Standup complete! Click "Extract Tasks & Summary" below.';
+          return;
+        }
+        const line = demoScript[idx++];
+        appendTranscriptLine(line.speaker, line.role, line.text);
+      }, 1400);
+    }
+
+    function extractActionsFromTranscript() {
+      if (transcriptLines.length === 0) {
+        notify('Record a few words or click "Simulate Startup Standup" first!');
+        return;
+      }
+      const bullets = transcriptLines.slice(-4).map(l => `${l.speaker}: ${l.text.slice(0, 72)}`);
+      bullets.forEach(b => addHomeTask(b, 'Transcript'));
+
+      const stream = document.getElementById('transcriptStream');
+      const summaryCard = document.createElement('div');
+      summaryCard.style.cssText = 'background:#ecfdf5;border:1.5px solid #6ee7b7;border-radius:12px;padding:12px 15px;font-size:13px;color:#065f46;';
+      summaryCard.innerHTML = `
+        <strong>✅ Extracted ${bullets.length} Action Items &amp; Synced to Workspace Priorities:</strong>
+        <ul style="margin:6px 0 6px 18px;">${bullets.map(b => `<li>${escapeHtml(b)}</li>`).join('')}</ul>
+        <button type="button" class="btn-primary" style="margin-top:4px;" onclick="switchTab('home')">View in Workspace Hub →</button>
+      `;
+      stream.appendChild(summaryCard);
+      stream.scrollTop = stream.scrollHeight;
+      notify(`✅ Synced ${bullets.length} meeting action items to Workspace Hub!`);
+    }
+
+    function sendTranscriptToDocs() {
+      if (transcriptLines.length === 0) {
+        notify('No transcript lines yet—start the mic or run the simulator first!');
+        return;
+      }
+      const formatted = transcriptLines.map(l => `<p><strong>[${l.time}] ${escapeHtml(l.speaker)} (${escapeHtml(l.role)}):</strong> ${escapeHtml(l.text)}</p>`).join('<br/>');
+      document.getElementById('execDocTitle').textContent = '📄 Live Meeting Transcript & Decisions';
+      document.getElementById('execDocArea').innerHTML = formatted;
+      switchTab('docs');
+      notify('📄 Exported transcript to Executive Docs!');
+    }
+
+    function pinTranscriptToZen() {
+      if (transcriptLines.length === 0) {
+        notify('No transcript lines yet—start the mic or run the simulator first!');
+        return;
+      }
+      const combined = transcriptLines.map(l => `${l.speaker}: ${l.text}`).join(' | ');
+      openZenNewTab();
+      lastClickPos = { x: 110, y: 110 };
+      document.getElementById('zenCursorInput').value = 'Meeting notes: ' + combined.slice(0, 140);
+      runZenIdea();
+    }
+    
     function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])); }
     function escapeAttr(s) { return String(s).replace(/['"\\]/g, ''); }
 
