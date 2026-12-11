@@ -265,16 +265,36 @@
     }
     .zen-mini-chip:hover { background: var(--sky-soft); border-color: var(--sky); color: var(--sky-dark); }
 
-    .zen-idea-card {
-      position: absolute; z-index: 20; width: 320px; background: #ffffff;
-      border: 1px solid #dbe6f2; border-radius: 14px; padding: 14px 16px;
-      box-shadow: 0 10px 28px rgba(7, 30, 54, 0.08); cursor: default;
-      font-size: 12.5px; line-height: 1.5; animation: fadeUp 0.25s ease forwards;
-    }
-    .zen-card-head {
-      display: flex; justify-content: space-between; align-items: center;
-      margin-bottom: 6px; padding-bottom: 6px; border-bottom: 1px solid #f1f5f9;
-    }
+    .zen-wires-svg {
+   position: absolute; inset: 0; width: 100%; height: 100%;
+   pointer-events: none; z-index: 10;
+ }
+ .zen-idea-card {
+   position: absolute; z-index: 20; width: 300px; background: #ffffff;
+   border: 1.5px solid #cbd5e1; border-radius: 15px; padding: 12px 14px;
+   box-shadow: 0 12px 30px rgba(7, 30, 54, 0.1); cursor: default;
+   font-size: 12.5px; line-height: 1.48; transition: border-color 0.15s, box-shadow 0.15s;
+ }
+ .zen-idea-card.selected-pin {
+   border-color: var(--sky);
+   box-shadow: 0 0 0 3px rgba(37, 165, 247, 0.22), 0 14px 34px rgba(7, 30, 54, 0.14);
+ }
+ .zen-card-head {
+   display: flex; justify-content: space-between; align-items: center; gap: 6px;
+   margin-bottom: 7px; padding-bottom: 6px; border-bottom: 1px solid #f1f5f9;
+   cursor: grab; user-select: none;
+ }
+ .zen-card-head:active { cursor: grabbing; }
+ .zen-pin-actions {
+   display: flex; gap: 5px; margin-top: 9px; padding-top: 7px;
+   border-top: 1px solid #f1f5f9; flex-wrap: wrap;
+ }
+ .zen-pin-btn {
+   background: #f8fafc; border: 1px solid #cbd5e1; color: #0f172a;
+   font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 7px; cursor: pointer;
+ }
+ .zen-pin-btn:hover { background: var(--sky-soft); border-color: var(--sky); color: var(--sky-dark); }
+ .zen-pin-btn.done-state { background: #ecfdf5; border-color: #6ee7b7; color: #047857; }
     .zen-folder-tag {
       background: #e0f2fe; color: #0369a1; font-size: 10.5px; font-weight: 800;
       padding: 2px 8px; border-radius: 999px;
@@ -686,10 +706,13 @@
 
       <!-- PANEL 7: CLICK-ANYWHERE MINIMALIST ZEN CANVAS (SUB-TABS) -->
       <section id="panel-zen" class="tab-panel" onclick="spawnZenCursorBox(event)">
-        <div class="zen-top-bar" onclick="event.stopPropagation()">
-          <button type="button" class="zen-pill" onclick="transcribeMeetingToFolders()">🎙️ Auto-Log Team Chat → Folders</button>
-          <button type="button" class="zen-pill" onclick="clearZenCanvas()">Clear Canvas</button>
-        </div>
+     <svg id="zenWiresSvg" class="zen-wires-svg"></svg>
+     <div class="zen-top-bar" onclick="event.stopPropagation()">
+       <button type="button" class="zen-pill" id="zenConnectHintBtn" onclick="cancelPinConnect()">🔗 Click "Link" on any 2 pins to connect</button>
+       <button type="button" class="zen-pill" onclick="synthesizeConnectedPins()">✦ Synthesize Linked Pins</button>
+       <button type="button" class="zen-pill" onclick="transcribeMeetingToFolders()">🎙️ Auto-Log Team Chat → Folders</button>
+       <button type="button" class="zen-pill" onclick="clearZenCanvas()">Clear Canvas</button>
+     </div>
 
         <div class="zen-empty-hint" id="zenEmptyHint">
           <svg width="42" height="28" viewBox="0 0 200 135" fill="none">
