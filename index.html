@@ -1350,11 +1350,18 @@ function enterCheckInMenu() {
     }
 
     function initExcelGrid() {
-      if (typeof HyperFormula !== 'undefined') {
-        hfInstance = HyperFormula.buildEmpty({ licenseKey: 'gpl-v3' });
-        hfInstance.addSheet('SaaS_Model');
-      }
       const table = document.getElementById('excelGrid');
+      if (!table) return;
+
+      if (typeof HyperFormula !== 'undefined' && !hfInstance) {
+        try {
+          hfInstance = HyperFormula.buildEmpty({ licenseKey: 'gpl-v3' });
+          hfInstance.addSheet('SaaS_Model');
+        } catch (e) {
+          hfInstance = null;
+        }
+      }
+
       let thead = '<tr><th class="row-hdr"></th>' + COLS.map(c => `<th>${c}</th>`).join('') + '</tr>';
       let tbody = '';
       for (let r = 1; r <= ROWS; r++) {
@@ -1377,24 +1384,86 @@ function enterCheckInMenu() {
         }
       }
       if (hfInstance) {
-        hfInstance.setSheetContent(0, rawGrid);
+        try {
+          hfInstance.setSheetContent(0, rawGrid);
+        } catch (e) {}
       }
       recalcSheet();
     }
 
     function loadSaasTemplate() {
+      if (!document.getElementById('cell-A1')) {
+        initExcelGrid();
+        return;
+      }
       const template = [
-        ['SaaS Financial Line Item', 'Q1', 'Q2', 'Q3', 'Q4', 'Annual Total', 'YoY Target', 'Status'],
+        ['SaaS Financial Model ($ USD)', 'Q1 2026', 'Q2 2026', 'Q3 2026', 'Q4 2026', 'Annual Total', 'YoY Target', 'Status'],
         ['Active Pro Seats ($14/mo)', 120, 310, 640, 1150, '=SUM(B2:E2)', '=F2*1.4', '=IF(F2>2000,"On Track","Scaling")'],
         ['Gross Subscription Revenue', '=B2*42', '=C2*42', '=D2*42', '=E2*42', '=SUM(B3:E3)', '=F3*1.4', 'Recurring'],
-        ['Cloud & AI Inference COGS', 750, 1450, 2600, 4200, '=SUM(B4:E4)', '=F4*1.2', 'ZDR Proxy'],
-        ['Customer Acquisition (CAC)', 700, 900, 1000, 1000, '=SUM(B5:E5)', '=F5*1.1', 'Organic'],
-        ['Net Operating Profit', '=B3-B4-B5', '=C3-C4-C5', '=D3-D4-D5', '=E3-E4-E5', '=SUM(B6:E6)', '=F6*1.45', '=IF(F6>50000,"Profitable","Growing")']
+        ['Cloud & AI Inference COGS', 750, 1450, 2600, 4200, '=SUM(B4:E4)', '=F4*1.2', 'Zero Retention'],
+        ['Customer Acquisition (CAC)', 700, 900, 1000, 1000, '=SUM(B5:E5)', '=F5*1.1', 'Organic Viral'],
+        ['Net Operating Profit', '=B3-B4-B5', '=C3-C4-C5', '=D3-D4-D5', '=E3-E4-E5', '=SUM(B6:E6)', '=F6*1.45', '=IF(F6>50000,"Profitable","Growing")'],
+        ['Gross Margin (%)', '=(B3-B4)/B3', '=(C3-C4)/C3', '=(D3-D4)/D3', '=(E3-E4)/E3', '=(F3-F4)/F3', 0.88, 'Healthy']
       ];
       setSheetMatrix(template);
       selectCell('F6');
     }
 
+    function fallbackEvalCell(r, c) {
+      const val = rawGrid[r][c];
+      if (typeof val !== 'string' || !val.startsWith('=')) return val;
+      // Lightweight fallback if HyperFormula CDN is blocked
+      const expr = val.slice(1).toUpperCase();
+      const sumMatch = expr.match(/^SUM\(([A-H])(\d+):([A-H])(\d+)\)$/);
+      if (sumMatch) {
+        const c1 = COLS.indexOf(sumMatch[1]), r1 = parseInt(sumMatch[2], 10) - 1;
+        const c2 = COLS.indexOf(sumMatch[3]), r2 = parseInt(sumMatch[4], 10) - 1;
+        let sum = 0;
+        for (let rr = r1; rr <= r2; rr++) {
+          for (let cc = c1; cc <= c2; cc++) {
+            const v = Number(fallbackEvalCell(rr, cc));
+            if (!isNaN(v)) sum += v;
+          }
+        }
+        return sum;
+      }
+      return val;
+    }
+
+    function recalcSheet() {
+      for (let r = 0; r < ROWS; r++) {
+        for (let c = 0; c < COLS.length; c++) {
+          const ref = COLS[c] + (r + 1);
+          const inp = document.getElementById('cell-' + ref);
+          if (!inp) continue;
+          let displayVal = rawGrid[r][c];
+          if (hfInstance) {
+            try {
+              const evaluated = hfInstance.getCellValue({ sheet: 0, col: c, row: r });
+              displayVal = (evaluated !== null && evaluated !== undefined && typeof evaluated !== 'object') ? evaluated : fallbackEvalCell(r, c);
+            } catch (e) {
+              displayVal = fallbackEvalCell(r, c);
+            }
+          } else {
+            displayVal = fallbackEvalCell(r, c);
+          }
+
+          if (typeof displayVal === 'number') {
+            if (r === 6) {
+              displayVal = (displayVal * 100).toFixed(1) + '%';
+            } else {
+              displayVal = Math.round(displayVal * 100) / 100;
+            }
+          }
+
+          inp.value = displayVal;
+          inp.style.fontWeight = (r === 0 || r === 5 || COLS[c] === 'F') ? '700' : '400';
+          inp.style.background = (r === 0) ? '#f1f5f9' : (r === 5 ? '#ecfdf5' : 'transparent');
+          inp.style.color = (r === 5) ? '#047857' : '#071e36';
+        }
+      }
+    }
+    
     function selectCell(ref) {
       document.querySelectorAll('table.excel-grid td').forEach(td => td.classList.remove('selected'));
       const td = document.getElementById('td-' + ref);
@@ -1572,9 +1641,9 @@ function enterCheckInMenu() {
       }
     }
 
-    function switchTab(tabId) {
       if (tabId === 'web' && window.regentEngine) {
         openRealWebTab('https://www.google.com');
+    function switchTab(tabId) {
         return;
       }
       // Hide native WebContentsView overlay so internal Regent panels & modals appear cleanly
@@ -1589,6 +1658,9 @@ function enterCheckInMenu() {
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
       const panel = document.getElementById('panel-' + tabId);
       if (panel) panel.classList.add('active');
+      if (tabId === 'sheets' && !document.getElementById('cell-A1')) {
+        initExcelGrid();
+      }
       document.getElementById('urlInput').value = tabUrls[tabId] || 'regent://workspace';
     }
 
@@ -1654,6 +1726,7 @@ function enterCheckInMenu() {
     function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])); }
     function escapeAttr(s) { return String(s).replace(/['"\\]/g, ''); }
 
+    window.addEventListener('DOMContentLoaded', () => { initExcelGrid(); });
     initExcelGrid();
   </script>
 </body>
