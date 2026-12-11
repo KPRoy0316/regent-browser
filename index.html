@@ -1501,26 +1501,7 @@ function enterCheckInMenu() {
         if (next) next.focus();
       }
     }
-
-    function recalcSheet() {
-      for (let r = 0; r < ROWS; r++) {
-        for (let c = 0; c < COLS.length; c++) {
-          const ref = COLS[c] + (r + 1);
-          const inp = document.getElementById('cell-' + ref);
-          if (!inp) continue;
-          let displayVal = rawGrid[r][c];
-          if (hfInstance) {
-            const evaluated = hfInstance.getCellValue({ sheet: 0, col: c, row: r });
-            displayVal = (evaluated !== null && evaluated !== undefined) ? evaluated : '';
-            if (typeof displayVal === 'number') displayVal = Math.round(displayVal * 100) / 100;
-          }
-          inp.value = displayVal;
-          inp.style.fontWeight = (r === 0 || r === 5 || COLS[c] === 'F') ? '700' : '400';
-          inp.style.color = (r === 5 && typeof displayVal === 'number') ? '#047857' : '#071e36';
-        }
-      }
-    }
-
+    
     function importExcelFile(event) {
       const file = event.target.files[0];
       if (!file || typeof XLSX === 'undefined') return;
@@ -1641,8 +1622,6 @@ function enterCheckInMenu() {
       }
     }
 
-      if (tabId === 'web' && window.regentEngine) {
-        openRealWebTab('https://www.google.com');
     function switchTab(tabId) {
       if (tabId === 'web' && window.regentEngine) {
         openRealWebTab('https://www.google.com');
