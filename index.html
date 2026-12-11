@@ -1246,12 +1246,151 @@ function enterCheckInMenu() {
       inp.focus();
     }
 
+    let zenPinCounter = 0;
+    let pendingLinkFromId = null;
+    let zenConnections = []; // [{ from: 'zen-pin-1', to: 'zen-pin-2' }]
+    let zenTopZ = 25;
+
     function clearZenCanvas() {
       document.querySelectorAll('.zen-idea-card').forEach(c => c.remove());
+      zenConnections = [];
+      pendingLinkFromId = null;
+      redrawZenWires();
       const box = document.getElementById('zenCursorPrompt');
       if (box) box.classList.remove('open');
       const hint = document.getElementById('zenEmptyHint');
       if (hint) hint.classList.remove('faded');
+    }
+
+    function cancelPinConnect() {
+      pendingLinkFromId = null;
+      document.querySelectorAll('.zen-idea-card').forEach(c => c.classList.remove('selected-pin'));
+      const btn = document.getElementById('zenConnectHintBtn');
+      if (btn) btn.textContent = '🔗 Click "Link" on any 2 pins to connect';
+    }
+
+    function startOrCompletePinLink(pinId) {
+      const btn = document.getElementById('zenConnectHintBtn');
+      if (!pendingLinkFromId) {
+        pendingLinkFromId = pinId;
+        const card = document.getElementById(pinId);
+        if (card) card.classList.add('selected-pin');
+        if (btn) btn.textContent = '🟡 Now click "Link" on a 2nd pin (or click here to cancel)';
+        notify('Select a second pin to draw a connection line!');
+        return;
+      }
+
+      if (pendingLinkFromId === pinId) {
+        cancelPinConnect();
+        return;
+      }
+
+      const exists = zenConnections.some(
+        c => (c.from === pendingLinkFromId && c.to === pinId) || (c.from === pinId && c.to === pendingLinkFromId)
+      );
+      if (!exists) {
+        zenConnections.push({ from: pendingLinkFromId, to: pinId });
+        redrawZenWires();
+        notify('🔗 Connected ideas on Zen Canvas!');
+      }
+      cancelPinConnect();
+    }
+
+    function redrawZenWires() {
+      const svg = document.getElementById('zenWiresSvg');
+      const panel = document.getElementById('panel-zen');
+      if (!svg || !panel) return;
+
+      // Keep only connections whose cards still exist
+      zenConnections = zenConnections.filter(
+        conn => document.getElementById(conn.from) && document.getElementById(conn.to)
+      );
+
+      const panelRect = panel.getBoundingClientRect();
+      svg.innerHTML = zenConnections.map(conn => {
+        const elA = document.getElementById(conn.from);
+        const elB = document.getElementById(conn.to);
+        const rA = elA.getBoundingClientRect();
+        const rB = elB.getBoundingClientRect();
+
+        const x1 = rA.left - panelRect.left + rA.width / 2;
+        const y1 = rA.top - panelRect.top + rA.height / 2;
+        const x2 = rB.left - panelRect.left + rB.width / 2;
+        const y2 = rB.top - panelRect.top + rB.height / 2;
+        const dx = Math.abs(x2 - x1) * 0.4;
+
+        return `
+          <path d="M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}"
+                fill="none" stroke="#25a5f7" stroke-width="2.5" stroke-dasharray="6 4" />
+          <circle cx="${x1}" cy="${y1}" r="4.5" fill="#0c82d1" />
+          <circle cx="${x2}" cy="${y2}" r="4.5" fill="#0c82d1" />
+        `;
+      }).join('');
+    }
+
+    function makePinDraggable(cardEl) {
+      const handle = cardEl.querySelector('.zen-card-head');
+      if (!handle) return;
+
+      handle.addEventListener('mousedown', (e) => {
+        if (e.target.closest('.zen-close-x')) return;
+        e.stopPropagation();
+        zenTopZ++;
+        cardEl.style.zIndex = zenTopZ;
+
+        const panel = document.getElementById('panel-zen');
+        const panelRect = panel.getBoundingClientRect();
+        const cardRect = cardEl.getBoundingClientRect();
+        const offsetX = e.clientX - cardRect.left;
+        const offsetY = e.clientY - cardRect.top;
+
+        function onMove(ev) {
+          const newLeft = Math.min(Math.max(10, ev.clientX - panelRect.left - offsetX), panelRect.width - cardEl.offsetWidth - 10);
+          const newTop = Math.min(Math.max(52, ev.clientY - panelRect.top - offsetY), panelRect.height - cardEl.offsetHeight - 10);
+          cardEl.style.left = newLeft + 'px';
+          cardEl.style.top = newTop + 'px';
+          redrawZenWires();
+        }
+
+        function onUp() {
+          window.removeEventListener('mousemove', onMove);
+          window.removeEventListener('mouseup', onUp);
+        }
+
+        window.addEventListener('mousemove', onMove);
+        window.addEventListener('mouseup', onUp);
+      });
+    }
+
+    function togglePinTaskDone(btn, taskTitle) {
+      const isDone = btn.classList.toggle('done-state');
+      btn.textContent = isDone ? '✓ Done' : '☐ Mark Done';
+      const card = btn.closest('.zen-idea-card');
+      if (card) card.style.opacity = isDone ? '0.72' : '1';
+      if (isDone) notify(`Completed task: ${taskTitle}`);
+    }
+
+    function removeZenPin(pinId) {
+      const el = document.getElementById(pinId);
+      if (el) el.remove();
+      redrawZenWires();
+    }
+
+    function synthesizeConnectedPins() {
+      if (zenConnections.length === 0) {
+        notify('Link at least 2 pins first so Regent AI can synthesize them!');
+        return;
+      }
+      const uniqueIds = new Set();
+      zenConnections.forEach(c => { uniqueIds.add(c.from); uniqueIds.add(c.to); });
+      const topics = Array.from(uniqueIds).map(id => {
+        const el = document.getElementById(id);
+        return el ? (el.dataset.prompt || '') : '';
+      }).filter(Boolean);
+
+      lastClickPos = { x: 120 + Math.floor(Math.random() * 140), y: 95 + Math.floor(Math.random() * 80) };
+      document.getElementById('zenCursorInput').value = `Synthesize connected ideas into an execution plan: ${topics.join(' + ').slice(0, 120)}`;
+      runZenIdea();
     }
 
     function quickZenPrompt(text) {
@@ -1283,27 +1422,42 @@ function enterCheckInMenu() {
       document.getElementById('zenEmptyHint').classList.add('faded');
 
       if (/^(https?:\/\/|www\.|search:)/i.test(prompt)) {
-        navigateWeb(prompt.replace(/^search:\s*/i, ''));
+        openRealWebTab(prompt.replace(/^search:\s*/i, ''));
         return;
       }
 
+      zenPinCounter++;
+      zenTopZ++;
+      const pinId = 'zen-pin-' + zenPinCounter;
       const folder = detectProjectFolder(prompt);
       const panel = document.getElementById('panel-zen');
       const card = document.createElement('div');
       card.className = 'zen-idea-card';
+      card.id = pinId;
+      card.dataset.prompt = prompt;
       card.style.left = lastClickPos.x + 'px';
       card.style.top = lastClickPos.y + 'px';
+      card.style.zIndex = zenTopZ;
       card.onclick = (e) => e.stopPropagation();
 
       card.innerHTML = `
-        <div class="zen-card-head">
-          <span class="zen-folder-tag">${folder}</span>
-          <span style="cursor:pointer;color:#94a3b8;font-weight:800;" onclick="this.closest('.zen-idea-card').remove()">×</span>
+        <div class="zen-card-head" title="Drag header to move pin anywhere">
+          <div style="display:flex;align-items:center;gap:5px;">
+            <span style="color:#94a3b8;font-size:12px;">⋮⋮</span>
+            <span class="zen-folder-tag">${folder}</span>
+          </div>
+          <span class="zen-close-x" style="cursor:pointer;color:#94a3b8;font-weight:800;padding:0 4px;" onclick="removeZenPin('${pinId}')">×</span>
         </div>
         <div style="font-weight:700;color:var(--navy);margin-bottom:5px;">"${escapeHtml(prompt)}"</div>
-        <div class="zen-card-body" style="color:#334155;"><em>Transcribing &amp; filing action items...</em></div>
+        <div class="zen-card-body" style="color:#334155;"><em>Generating action items...</em></div>
+        <div class="zen-pin-actions">
+          <button type="button" class="zen-pin-btn" onclick="startOrCompletePinLink('${pinId}')">🔗 Link Pin</button>
+          <button type="button" class="zen-pin-btn" onclick="togglePinTaskDone(this, '${escapeAttr(prompt.slice(0, 36))}')">☐ Mark Done</button>
+          <button type="button" class="zen-pin-btn" onclick="addHomeTask('${escapeAttr(prompt.slice(0, 58))}', '${escapeAttr(folder.replace('📁 ', ''))}'); notify('Pinned to Workspace Hub!')">+ Hub Task</button>
+        </div>
       `;
       panel.appendChild(card);
+      makePinDraggable(card);
 
       addHomeTask(`[${folder.replace('📁 ', '')}] ${prompt.slice(0, 62)}`, folder.replace('📁 ', ''));
 
@@ -1313,13 +1467,14 @@ function enterCheckInMenu() {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
-              contents: [{ parts: [{ text: `You are Regent Browser's AI transcriber & backlog organizer. Turn this note into 2-3 ultra-concise bullet action items categorized for ${folder}: ${prompt}` }] }]
+              contents: [{ parts: [{ text: `You are Regent Browser's AI canvas assistant. Turn this pinned thought into 2-3 concise bullet action items for ${folder}: ${prompt}` }] }]
             })
           });
           const data = await res.json();
           const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text;
           if (reply) {
             card.querySelector('.zen-card-body').innerHTML = formatMarkdownLite(reply);
+            redrawZenWires();
             return;
           }
         } catch (e) {}
@@ -1327,9 +1482,10 @@ function enterCheckInMenu() {
 
       setTimeout(() => {
         card.querySelector('.zen-card-body').innerHTML = runExecutiveAiBrain(prompt);
+        redrawZenWires();
       }, 240);
     }
-
+    
     function runExecutiveAiBrain(prompt) {
       const l = prompt.toLowerCase();
       if (l.includes('excel') || l.includes('sheet') || l.includes('forecast') || l.includes('p&l') || l.includes('financial')) {
