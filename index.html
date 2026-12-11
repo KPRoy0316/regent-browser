@@ -8,695 +8,330 @@
     :root {
       --sky: #25a5f7;
       --sky-dark: #0d84d4;
-      --sky-glow: rgba(37, 165, 247, 0.22);
+      --sky-glow: rgba(37, 165, 247, 0.24);
       --navy: #07223f;
       --navy-deep: #041325;
       --slate: #64748b;
       --bg: #f3f6fa;
       --surface: #ffffff;
-      --border: #e2e8f0;
+      --border: #dce4ee;
       --green: #10b981;
       --green-bg: rgba(16, 185, 129, 0.14);
+      --amber: #f59e0b;
+      --purple: #8b5cf6;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif; }
-    body {
-      background: var(--navy-deep);
-      height: 100vh;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      color: var(--navy);
-    }
+    body { background: var(--navy-deep); height: 100vh; overflow: hidden; display: flex; flex-direction: column; color: var(--navy); }
 
-    /* =====================================================
-       1. ANIMATED LOGO WELCOME SPLASH SCREEN
-       ===================================================== */
+    /* === 1. ANIMATED CROWN SPLASH SCREEN === */
     .splash-overlay {
-      position: fixed;
-      inset: 0;
-      z-index: 9999;
+      position: fixed; inset: 0; z-index: 9999;
       background: radial-gradient(circle at 50% 38%, #ffffff 0%, #f1f5f9 65%, #e2eaf3 100%);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
-      cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      transition: opacity 0.6s ease, transform 0.6s ease; cursor: pointer;
     }
-    .splash-overlay.hidden {
-      opacity: 0;
-      transform: scale(1.04);
-      pointer-events: none;
+    .splash-overlay.hidden { opacity: 0; transform: scale(1.04); pointer-events: none; }
+    .splash-crown-wrap { width: 168px; height: 116px; margin-bottom: 16px; filter: drop-shadow(0 12px 24px rgba(37,165,247,0.22)); }
+    .splash-crown-svg path, .splash-crown-svg line {
+      stroke-dasharray: 100; stroke-dashoffset: 100;
+      animation: drawCrown 1.2s cubic-bezier(0.35, 0, 0.25, 1) forwards;
     }
+    .splash-crown-svg .d2 { animation-delay: 0.22s; }
+    .splash-crown-svg .d3 { animation-delay: 0.45s; }
+    @keyframes drawCrown { to { stroke-dashoffset: 0; } }
+    @keyframes fadeUp { to { opacity: 1; transform: translateY(0); } }
+    @keyframes fillBar { to { width: 100%; } }
 
-    .splash-crown-wrap {
-      position: relative;
-      width: 170px;
-      height: 118px;
-      margin-bottom: 18px;
-      filter: drop-shadow(0 12px 26px rgba(37, 165, 247, 0.22));
-    }
-    .splash-crown-svg path,
-    .splash-crown-svg line {
-      stroke-dasharray: 100;
-      stroke-dashoffset: 100;
-      animation: drawCrown 1.25s cubic-bezier(0.35, 0, 0.25, 1) forwards;
-    }
-    .splash-crown-svg .delay-2 { animation-delay: 0.25s; }
-    .splash-crown-svg .delay-3 { animation-delay: 0.5s; }
+    .splash-kicker { font-size: 11.5px; font-weight: 800; letter-spacing: 0.32em; color: var(--sky); text-transform: uppercase; opacity: 0; transform: translateY(8px); animation: fadeUp 0.5s ease 0.5s forwards; margin-bottom: 6px; }
+    .splash-brand { font-size: 46px; font-weight: 900; letter-spacing: 0.08em; color: #06294d; line-height: 1; opacity: 0; transform: translateY(10px); animation: fadeUp 0.55s ease 0.65s forwards; }
+    .splash-subbrand { font-size: 18px; font-weight: 600; letter-spacing: 0.34em; color: #6c7e90; margin-top: 5px; padding-left: 0.34em; opacity: 0; transform: translateY(10px); animation: fadeUp 0.55s ease 0.8s forwards; }
+    .splash-tagline { margin-top: 16px; font-size: 13px; color: #475569; font-weight: 500; opacity: 0; animation: fadeUp 0.5s ease 0.95s forwards; }
+    .splash-loader { margin-top: 20px; width: 220px; height: 4px; background: #dbe5f0; border-radius: 999px; overflow: hidden; opacity: 0; animation: fadeUp 0.4s ease 1s forwards; }
+    .splash-loader-bar { height: 100%; width: 0%; background: linear-gradient(90deg, #25a5f7, #06294d); animation: fillBar 1.6s ease 1s forwards; }
+    .splash-hint { margin-top: 12px; font-size: 11px; color: #94a3b8; font-weight: 600; opacity: 0; animation: fadeUp 0.4s ease 1.15s forwards; }
 
-    @keyframes drawCrown {
-      to { stroke-dashoffset: 0; }
-    }
-
-    .splash-kicker {
-      font-size: 11.5px;
-      font-weight: 800;
-      letter-spacing: 0.32em;
-      color: var(--sky);
-      text-transform: uppercase;
-      opacity: 0;
-      transform: translateY(8px);
-      animation: fadeUp 0.55s ease 0.55s forwards;
-      margin-bottom: 6px;
-    }
-    .splash-brand {
-      font-size: 46px;
-      font-weight: 900;
-      letter-spacing: 0.08em;
-      color: #06294d;
-      line-height: 1.02;
-      opacity: 0;
-      transform: translateY(10px);
-      animation: fadeUp 0.6s ease 0.72s forwards;
-    }
-    .splash-subbrand {
-      font-size: 19px;
-      font-weight: 600;
-      letter-spacing: 0.34em;
-      color: #6c7e90;
-      margin-top: 4px;
-      padding-left: 0.34em;
-      opacity: 0;
-      transform: translateY(10px);
-      animation: fadeUp 0.6s ease 0.88s forwards;
-    }
-    .splash-tagline {
-      margin-top: 18px;
-      font-size: 13.5px;
-      color: #475569;
-      font-weight: 500;
-      opacity: 0;
-      animation: fadeUp 0.6s ease 1.05s forwards;
-    }
-    .splash-loader {
-      margin-top: 22px;
-      width: 220px;
-      height: 4px;
-      background: #dbe5f0;
-      border-radius: 999px;
-      overflow: hidden;
-      opacity: 0;
-      animation: fadeUp 0.4s ease 1.1s forwards;
-    }
-    .splash-loader-bar {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, #25a5f7, #06294d);
-      border-radius: 999px;
-      animation: fillBar 1.8s cubic-bezier(0.22, 1, 0.36, 1) 1.1s forwards;
-    }
-    .splash-enter-hint {
-      margin-top: 14px;
-      font-size: 11.5px;
-      color: #94a3b8;
-      font-weight: 600;
-      opacity: 0;
-      animation: fadeUp 0.4s ease 1.3s forwards;
-    }
-
-    @keyframes fadeUp {
-      to { opacity: 1; transform: translateY(0); }
-    }
-    @keyframes fillBar {
-      to { width: 100%; }
-    }
-
-    /* =====================================================
-       2. TOP NATIVE BROWSER CHROME & NAVIGATION
-       ===================================================== */
+    /* === 2. TOP BROWSER BAR & DYNAMIC TABS === */
     .browser-chrome {
       background: linear-gradient(180deg, #09203a 0%, #07192e 100%);
-      color: #fff;
-      padding: 10px 12px 0 82px;
-      user-select: none;
-      border-bottom: 1px solid #163354;
-      -webkit-app-region: drag;
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-end;
+      color: #fff; padding: 10px 12px 0 82px; user-select: none;
+      border-bottom: 1px solid #163354; -webkit-app-region: drag;
+      display: flex; justify-content: space-between; align-items: flex-end; gap: 10px;
     }
-    .tab-strip { display: flex; align-items: center; gap: 6px; overflow-x: auto; }
+    .tab-strip { display: flex; align-items: center; gap: 5px; overflow-x: auto; flex: 1; }
     .browser-tab, .new-tab-btn, .replay-btn, button, input, textarea { -webkit-app-region: no-drag; }
 
     .browser-tab {
-      display: flex; align-items: center; gap: 8px; padding: 8px 14px;
+      display: flex; align-items: center; gap: 7px; padding: 7px 13px;
       background: rgba(255, 255, 255, 0.06); color: #cbd5e1;
-      border-radius: 10px 10px 0 0; font-size: 12.5px; font-weight: 600;
+      border-radius: 10px 10px 0 0; font-size: 12px; font-weight: 600;
       cursor: pointer; border: 1px solid transparent; border-bottom: none; white-space: nowrap;
-      transition: background 0.15s;
     }
     .browser-tab:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
     .browser-tab.active { background: #102a49; color: #fff; border-color: #1f446e; }
-    .tab-icon {
-      width: 16px; height: 16px; display: inline-flex; align-items: center;
-      justify-content: center; border-radius: 4px; font-size: 11px; font-weight: 800;
-    }
-    .new-tab-btn {
-      background: transparent; border: none; color: #94a3b8; font-size: 18px;
-      width: 28px; height: 28px; border-radius: 6px; cursor: pointer; margin-bottom: 4px;
-    }
+    .tab-icon { width: 16px; height: 16px; display: inline-flex; align-items: center; justify-content: center; border-radius: 4px; font-size: 10.5px; font-weight: 800; }
+    .tab-x { margin-left: 4px; opacity: 0.6; font-size: 13px; padding: 0 4px; border-radius: 4px; }
+    .tab-x:hover { opacity: 1; background: rgba(255,255,255,0.16); }
+    .new-tab-btn { background: transparent; border: none; color: #94a3b8; font-size: 18px; width: 26px; height: 26px; border-radius: 6px; cursor: pointer; margin-bottom: 4px; }
     .new-tab-btn:hover { background: rgba(255,255,255,0.1); color: #fff; }
 
     .replay-btn {
-      margin-bottom: 6px;
-      background: rgba(37, 165, 247, 0.16);
-      border: 1px solid rgba(37, 165, 247, 0.38);
-      color: #7dd3fc;
-      font-size: 11.5px;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 999px;
-      cursor: pointer;
-      white-space: nowrap;
+      margin-bottom: 6px; background: rgba(37,165,247,0.16); border: 1px solid rgba(37,165,247,0.38);
+      color: #7dd3fc; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px; cursor: pointer; white-space: nowrap;
     }
     .replay-btn:hover { background: var(--sky); color: #fff; }
 
-    .nav-bar {
-      background: #102a49; padding: 7px 14px; display: flex; align-items: center;
-      gap: 10px; border-bottom: 1px solid #1b3d63;
-    }
+    .nav-bar { background: #102a49; padding: 7px 14px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid #1b3d63; }
     .nav-btns { display: flex; gap: 4px; }
-    .icon-btn {
-      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.08);
-      color: #cbd5e1; width: 28px; height: 28px; border-radius: 7px; cursor: pointer; font-size: 13px;
-    }
-    .icon-btn:hover { background: rgba(255,255,255,0.14); color: #fff; }
-
-    .omnibox {
-      flex: 1; background: #07182c; border: 1px solid #234b78; border-radius: 9px;
-      padding: 5px 12px; display: flex; align-items: center; gap: 8px; color: #e2e8f0;
-    }
+    .icon-btn { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.08); color: #cbd5e1; width: 28px; height: 28px; border-radius: 7px; cursor: pointer; font-size: 13px; }
+    .omnibox { flex: 1; background: #07182c; border: 1px solid #234b78; border-radius: 9px; padding: 5px 12px; display: flex; align-items: center; gap: 8px; color: #e2e8f0; }
     .lock-badge { color: var(--green); font-size: 11.5px; font-weight: 700; white-space: nowrap; }
     .omnibox input { flex: 1; background: transparent; border: none; outline: none; color: #f8fafc; font-size: 12.5px; }
+    .pill-zdr { background: var(--green-bg); color: #34d399; border: 1px solid rgba(52,211,153,0.35); padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+    .pill-ram { background: rgba(37,165,247,0.14); color: #7dd3fc; border: 1px solid rgba(125,211,252,0.25); padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 600; white-space: nowrap; }
 
-    .toolbar-pills { display: flex; align-items: center; gap: 8px; }
-    .pill-zdr {
-      background: var(--green-bg); color: #34d399; border: 1px solid rgba(52, 211, 153, 0.35);
-      padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap;
-    }
-    .pill-ram {
-      background: rgba(37, 165, 247, 0.14); color: #7dd3fc; border: 1px solid rgba(125, 211, 252, 0.25);
-      padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 600; white-space: nowrap;
-    }
-
-    /* Imported Chrome Bookmarks Strip (Revealed on 1-Click Import) */
-    .bookmarks-bar {
-      display: none;
-      background: #0c223d;
-      border-bottom: 1px solid #17375c;
-      padding: 5px 14px;
-      gap: 8px;
-      align-items: center;
-      font-size: 11.5px;
-      color: #94a3b8;
-    }
+    .bookmarks-bar { display: none; background: #0c223d; border-bottom: 1px solid #17375c; padding: 5px 14px; gap: 8px; align-items: center; font-size: 11.5px; color: #94a3b8; }
     .bookmarks-bar.visible { display: flex; }
-    .bm-chip {
-      background: rgba(255,255,255,0.07);
-      color: #e2e8f0;
-      border: 1px solid rgba(255,255,255,0.1);
-      padding: 2px 9px;
-      border-radius: 6px;
-      font-size: 11px;
-      cursor: pointer;
-    }
+    .bm-chip { background: rgba(255,255,255,0.08); color: #e2e8f0; padding: 2px 9px; border-radius: 6px; font-size: 11px; cursor: pointer; }
     .bm-chip:hover { background: var(--sky); color: #fff; }
 
-    /* =====================================================
-       3. MAIN 3-COLUMN BROWSER WORKSPACE
-       ===================================================== */
+    /* === 3. MAIN WORKSPACE LAYOUT === */
     .browser-body { flex: 1; display: flex; overflow: hidden; background: var(--bg); }
-
-    /* Left Navigation Rail */
     .sidebar {
-      width: 215px; background: #0a213b; color: #e2e8f0; padding: 14px 11px;
+      width: 205px; background: #0a213b; color: #e2e8f0; padding: 14px 10px;
       display: flex; flex-direction: column; justify-content: space-between;
       border-right: 1px solid #17375c; flex-shrink: 0;
     }
-    .brand-lockup {
-      display: flex; align-items: center; gap: 10px; padding: 2px 6px 14px;
-      border-bottom: 1px solid rgba(255,255,255,0.08); margin-bottom: 10px;
-    }
-    .crown-logo { width: 34px; height: 25px; flex-shrink: 0; }
-    .brand-title { font-size: 14.5px; font-weight: 800; letter-spacing: 0.07em; color: #fff; line-height: 1.08; }
-    .brand-sub { font-size: 9.5px; letter-spacing: 0.2em; color: #7dd3fc; font-weight: 600; }
+    .brand-lockup { display: flex; align-items: center; gap: 9px; padding: 2px 6px 13px; border-bottom: 1px solid rgba(255,255,255,0.08); margin-bottom: 8px; }
+    .crown-logo { width: 32px; height: 24px; flex-shrink: 0; }
+    .brand-title { font-size: 14px; font-weight: 800; letter-spacing: 0.07em; color: #fff; line-height: 1.05; }
+    .brand-sub { font-size: 9px; letter-spacing: 0.2em; color: #7dd3fc; font-weight: 600; }
 
-    .side-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: #64748b; font-weight: 700; padding: 0 8px; margin: 10px 0 5px; }
+    .side-label { font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.08em; color: #64748b; font-weight: 700; padding: 0 8px; margin: 10px 0 4px; }
     .side-nav { display: flex; flex-direction: column; gap: 3px; }
     .side-item {
       display: flex; align-items: center; justify-content: space-between; padding: 7px 9px;
-      border-radius: 8px; font-size: 12.5px; font-weight: 500; color: #cbd5e1;
+      border-radius: 8px; font-size: 12px; font-weight: 500; color: #cbd5e1;
       cursor: pointer; border: 1px solid transparent; background: transparent; text-align: left; width: 100%;
     }
     .side-item:hover { background: rgba(255,255,255,0.07); color: #fff; }
-    .side-item.active { background: rgba(37, 165, 247, 0.2); color: #fff; font-weight: 600; border-color: rgba(37,165,247,0.35); }
-    .count-chip { background: rgba(255,255,255,0.12); font-size: 10.5px; padding: 1px 7px; border-radius: 999px; font-weight: 700; }
+    .side-item.active { background: rgba(37,165,247,0.2); color: #fff; font-weight: 600; border-color: rgba(37,165,247,0.35); }
+    .count-chip { background: rgba(255,255,255,0.12); font-size: 10px; padding: 1px 6px; border-radius: 999px; font-weight: 700; }
 
-    .ai-recorder-box { background: linear-gradient(145deg, #102e52, #0b223e); border: 1px solid #214d7d; border-radius: 11px; padding: 11px; font-size: 11.5px; }
-    .rec-header { display: flex; align-items: center; gap: 7px; font-weight: 700; color: #fff; margin-bottom: 5px; }
-    .pulse { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.22); }
-    .side-action-btn {
-      margin-top: 8px; width: 100%; padding: 6px 9px; border-radius: 7px;
-      border: 1px solid rgba(255,255,255,0.16); background: rgba(255,255,255,0.08);
-      color: #fff; font-size: 11.5px; font-weight: 600; cursor: pointer;
-    }
+    .ai-recorder-box { background: linear-gradient(145deg, #102e52, #0b223e); border: 1px solid #214d7d; border-radius: 11px; padding: 10px; font-size: 11px; }
+    .rec-header { display: flex; align-items: center; gap: 6px; font-weight: 700; color: #fff; margin-bottom: 4px; }
+    .pulse { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 4px rgba(16,185,129,0.22); }
+    .side-action-btn { margin-top: 7px; width: 100%; padding: 6px 8px; border-radius: 7px; border: 1px solid rgba(255,255,255,0.16); background: rgba(255,255,255,0.08); color: #fff; font-size: 11px; font-weight: 600; cursor: pointer; }
     .side-action-btn:hover { background: var(--sky); border-color: var(--sky); }
 
-    /* Center Viewport */
     .viewport { flex: 1; display: flex; overflow: hidden; position: relative; }
     .tab-panel { display: none; width: 100%; height: 100%; }
     .tab-panel.active { display: flex; }
 
-    /* =====================================================
-       4. CLICK-ANYWHERE AI COMMAND CANVAS + RIGHT SIDE DOCK
-       ===================================================== */
-    .hub-layout {
-      display: flex;
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-    }
-
-    .ai-stage {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      padding: 16px 20px;
-      overflow: hidden;
-      cursor: text;
-      background: radial-gradient(circle at 50% 0%, #ffffff 0%, #f3f6fa 75%);
-      position: relative;
+    /* === 4. SPATIAL CLICK-ANYWHERE CANVAS === */
+    .hub-layout { display: flex; width: 100%; height: 100%; overflow: hidden; }
+    .spatial-stage {
+      flex: 1; display: flex; flex-direction: column; padding: 14px 18px;
+      overflow: hidden; position: relative;
+      background-color: #f4f7fb;
+      background-image: radial-gradient(#cbd5e1 1.15px, transparent 1.15px);
+      background-size: 22px 22px;
+      cursor: crosshair;
     }
 
     .stage-topbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 12px;
-      cursor: default;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      margin-bottom: 10px; cursor: default; z-index: 5;
+      background: rgba(255,255,255,0.88); backdrop-filter: blur(8px);
+      padding: 10px 14px; border-radius: 12px; border: 1px solid var(--border);
     }
-    .stage-title-group h1 { font-size: 17.5px; font-weight: 800; color: var(--navy); }
-    .stage-title-group p { font-size: 12px; color: var(--slate); }
+    .stage-topbar h1 { font-size: 16px; font-weight: 800; color: var(--navy); }
+    .stage-topbar p { font-size: 11.5px; color: var(--slate); }
 
-    .lens-switch { display: inline-flex; background: #e8eef5; padding: 3px; border-radius: 9px; border: 1px solid var(--border); }
-    .lens-opt { border: none; background: transparent; padding: 6px 12px; border-radius: 7px; font-size: 11.5px; font-weight: 700; color: var(--slate); cursor: pointer; }
+    .lens-switch { display: inline-flex; background: #e8eef5; padding: 3px; border-radius: 8px; border: 1px solid var(--border); }
+    .lens-opt { border: none; background: transparent; padding: 5px 11px; border-radius: 6px; font-size: 11px; font-weight: 700; color: var(--slate); cursor: pointer; }
     .lens-opt.active { background: var(--navy); color: #fff; }
 
-    /* Founder Executive Metrics Strip */
-    .founder-metrics {
-      display: none;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 10px;
-      margin-bottom: 12px;
-      cursor: default;
-    }
+    .founder-metrics { display: none; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 10px; cursor: default; z-index: 5; }
     body.founder-lens .founder-metrics { display: grid; }
-    .metric-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
-    .metric-label { font-size: 10px; font-weight: 700; color: var(--slate); text-transform: uppercase; }
-    .metric-val { font-size: 18px; font-weight: 800; margin-top: 2px; }
-    .metric-sub { font-size: 11px; color: var(--green); font-weight: 600; }
+    .metric-card { background: rgba(255,255,255,0.94); border: 1px solid var(--border); border-radius: 10px; padding: 8px 11px; }
+    .metric-label { font-size: 9.5px; font-weight: 700; color: var(--slate); text-transform: uppercase; }
+    .metric-val { font-size: 17px; font-weight: 800; margin-top: 1px; }
+    .metric-sub { font-size: 10.5px; color: var(--green); font-weight: 600; }
 
-    /* AI Conversation & Execution Stream */
-    .ai-stream {
-      flex: 1;
-      overflow-y: auto;
-      padding: 6px 4px 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
+    /* Interactive Freeform Spatial Board */
+    .canvas-board {
+      flex: 1; position: relative; overflow: hidden; border-radius: 14px;
     }
 
-    .canvas-hero {
-      margin: auto 0;
-      text-align: center;
-      padding: 18px 12px;
+    .board-watermark {
+      position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      text-align: center; pointer-events: none; user-select: none; opacity: 0.72;
+      width: 90%; max-width: 480px;
     }
-    .hero-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: rgba(37, 165, 247, 0.11);
-      color: var(--sky-dark);
-      border: 1px solid rgba(37, 165, 247, 0.28);
-      padding: 4px 12px;
-      border-radius: 999px;
-      font-size: 11.5px;
-      font-weight: 700;
-      margin-bottom: 10px;
+    .wm-pill {
+      display: inline-block; background: rgba(37,165,247,0.12); color: var(--sky-dark);
+      border: 1px solid rgba(37,165,247,0.28); padding: 4px 12px; border-radius: 999px;
+      font-size: 11px; font-weight: 800; margin-bottom: 6px;
     }
-    .canvas-hero h2 {
-      font-size: 24px;
-      font-weight: 800;
-      color: var(--navy);
-      letter-spacing: -0.02em;
-      margin-bottom: 6px;
+    .board-watermark h2 { font-size: 20px; font-weight: 800; color: #334155; margin-bottom: 4px; }
+    .board-watermark p { font-size: 12.5px; color: #64748b; }
+
+    /* Draggable Spatial Nodes (Idea Cards, Tab Cards, Task Cards) */
+    .spatial-node {
+      position: absolute; width: 248px; background: var(--surface);
+      border: 1px solid var(--border); border-radius: 12px;
+      box-shadow: 0 8px 22px rgba(7, 34, 63, 0.09);
+      cursor: default; z-index: 10; animation: popNode 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+      overflow: hidden;
     }
-    .canvas-hero p {
-      font-size: 13.5px;
-      color: var(--slate);
-      max-width: 500px;
-      margin: 0 auto 16px;
-      line-height: 1.45;
+    @keyframes popNode { from { opacity: 0; transform: scale(0.92); } to { opacity: 1; transform: scale(1); } }
+    .node-head {
+      padding: 7px 10px; font-size: 10.5px; font-weight: 800; text-transform: uppercase;
+      letter-spacing: 0.05em; display: flex; justify-content: space-between; align-items: center;
+      cursor: grab; user-select: none;
+    }
+    .node-head:active { cursor: grabbing; }
+    .node-idea .node-head { background: #fef3c7; color: #b45309; border-bottom: 1px solid #fde68a; }
+    .node-tab .node-head { background: #e0f2fe; color: #0369a1; border-bottom: 1px solid #bae6fd; }
+    .node-ai .node-head { background: #ede9fe; color: #6d28d9; border-bottom: 1px solid #ddd6fe; }
+
+    .node-close { background: transparent; border: none; font-size: 13px; cursor: pointer; color: inherit; opacity: 0.65; }
+    .node-close:hover { opacity: 1; }
+    .node-body { padding: 10px 11px; font-size: 12.5px; color: #1e293b; line-height: 1.42; }
+    .node-actions { padding: 0 11px 10px; display: flex; gap: 6px; flex-wrap: wrap; }
+    .node-btn {
+      background: #f8fafc; border: 1px solid var(--border); color: var(--navy);
+      font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 6px; cursor: pointer;
+    }
+    .node-btn:hover { background: var(--sky); color: #fff; border-color: var(--sky); }
+
+    /* Floating Cursor Prompt Spawner (Appears Wherever User Clicks!) */
+    .cursor-spawner {
+      position: absolute; display: none; width: 320px; background: #071e36;
+      color: #fff; border: 2px solid var(--sky); border-radius: 13px;
+      padding: 10px; box-shadow: 0 14px 34px rgba(4, 19, 37, 0.35);
+      z-index: 90; cursor: default;
+    }
+    .cursor-spawner.open { display: block; animation: popNode 0.14s ease; }
+    .spawner-modes { display: flex; gap: 5px; margin-bottom: 7px; }
+    .sp-mode {
+      flex: 1; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.14);
+      color: #cbd5e1; font-size: 10.5px; font-weight: 700; padding: 4px 6px; border-radius: 6px; cursor: pointer;
+    }
+    .sp-mode.active { background: var(--sky); color: #fff; border-color: var(--sky); }
+    .spawner-row { display: flex; gap: 6px; }
+    .spawner-row input {
+      flex: 1; background: #0c2b4d; border: 1px solid #245080; border-radius: 7px;
+      padding: 6px 9px; color: #fff; font-size: 12.5px; outline: none;
+    }
+    .spawner-row button {
+      background: var(--sky); color: #fff; border: none; border-radius: 7px;
+      padding: 6px 11px; font-size: 12px; font-weight: 700; cursor: pointer;
     }
 
-    .prompt-chips {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 8px;
-      max-width: 640px;
-      margin: 0 auto;
-      cursor: default;
-    }
-    .p-chip {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--navy);
-      padding: 7px 12px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.15s;
-      box-shadow: 0 1px 2px rgba(15,23,42,0.03);
-    }
-    .p-chip:hover {
-      border-color: var(--sky);
-      color: var(--sky-dark);
-      transform: translateY(-1px);
-    }
-
-    /* Stream Bubbles */
-    .stream-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 13px;
-      padding: 13px 16px;
-      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
-      cursor: default;
-      animation: popIn 0.2s ease;
-    }
-    .stream-card.user-prompt {
-      background: var(--navy);
-      color: #fff;
-      align-self: flex-end;
-      max-width: 82%;
-      border-color: var(--navy);
-      font-size: 13.5px;
-      font-weight: 500;
-    }
-    .stream-card.ai-reply {
-      align-self: flex-start;
-      width: 100%;
-      border-left: 3px solid var(--sky);
-    }
-    @keyframes popIn {
-      from { opacity: 0; transform: translateY(5px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .ai-trace {
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--sky-dark);
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      margin-bottom: 6px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .ai-body { font-size: 13.5px; color: #1e293b; line-height: 1.5; }
-    .ai-actions-list {
-      margin-top: 9px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-    .action-pill {
-      background: #f0f9ff;
-      border: 1px solid #bae6fd;
-      color: #0369a1;
-      font-size: 11.5px;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 7px;
-      cursor: pointer;
-    }
-    .action-pill:hover { background: var(--sky); color: #fff; border-color: var(--sky); }
-
-    /* Click-Anywhere Floating Command Prompt Box */
+    /* Bottom Global AI Command Bar */
     .command-dock {
-      background: var(--surface);
-      border: 2px solid #cbd5e1;
-      border-radius: 15px;
-      padding: 10px 12px;
-      box-shadow: 0 8px 24px rgba(7, 34, 63, 0.07);
-      transition: border-color 0.18s, box-shadow 0.18s;
-      cursor: text;
+      background: var(--surface); border: 2px solid #cbd5e1; border-radius: 14px;
+      padding: 8px 11px; box-shadow: 0 6px 20px rgba(7,34,63,0.07); cursor: text; z-index: 5;
     }
-    .command-dock.focused,
-    .command-dock:focus-within {
-      border-color: var(--sky);
-      box-shadow: 0 0 0 4px var(--sky-glow), 0 10px 26px rgba(7, 34, 63, 0.09);
-    }
-    .command-input-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
+    .command-dock:focus-within { border-color: var(--sky); box-shadow: 0 0 0 4px var(--sky-glow); }
+    .command-input-row { display: flex; align-items: center; gap: 9px; }
     .sparkle-icon {
-      width: 30px;
-      height: 30px;
-      border-radius: 8px;
-      background: linear-gradient(135deg, #25a5f7, #06294d);
-      color: #fff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 14px;
-      flex-shrink: 0;
+      width: 28px; height: 28px; border-radius: 7px; background: linear-gradient(135deg, #25a5f7, #06294d);
+      color: #fff; display: flex; align-items: center; justify-content: center; font-size: 13px; flex-shrink: 0;
     }
-    #aiPromptInput {
-      flex: 1;
-      border: none;
-      outline: none;
-      font-size: 14px;
-      color: var(--navy);
-      background: transparent;
-      resize: none;
-      height: 24px;
-      max-height: 84px;
-      line-height: 24px;
+    #aiPromptInput { flex: 1; border: none; outline: none; font-size: 13px; color: var(--navy); background: transparent; }
+    .run-prompt-btn { background: var(--sky); color: #fff; border: none; padding: 7px 13px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .command-hint-bar {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-top: 6px; padding-top: 5px; border-top: 1px solid #f1f5f9; font-size: 10.5px; color: #94a3b8; cursor: default;
     }
-    .run-prompt-btn {
-      background: var(--sky);
-      color: #fff;
-      border: none;
-      padding: 8px 15px;
-      border-radius: 9px;
-      font-size: 12.5px;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .run-prompt-btn:hover { background: var(--sky-dark); }
-
-    .command-Hint-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-top: 7px;
-      padding-top: 6px;
-      border-top: 1px solid #f1f5f9;
-      font-size: 11px;
-      color: #94a3b8;
-      cursor: default;
-    }
-    .mini-tool-btns { display: flex; gap: 6px; }
-    .mini-btn {
-      background: #f8fafc;
-      border: 1px solid var(--border);
-      color: #475569;
-      font-size: 11px;
-      font-weight: 600;
-      padding: 3px 8px;
-      border-radius: 6px;
-      cursor: pointer;
-    }
+    .mini-tool-btns { display: flex; gap: 5px; flex-wrap: wrap; }
+    .mini-btn { background: #f8fafc; border: 1px solid var(--border); color: #475569; font-size: 10.5px; font-weight: 600; padding: 3px 8px; border-radius: 6px; cursor: pointer; }
     .mini-btn:hover { border-color: var(--sky); color: var(--sky-dark); }
 
-    /* =====================================================
-       5. RIGHT-SIDE LIVE WORKSPACE DOCK ("SIDE STUFF")
-       ===================================================== */
+    /* === 5. RIGHT-SIDE WORKSPACE DOCK === */
     .right-inspector {
-      width: 320px;
-      background: #f8fafc;
-      border-left: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      padding: 14px;
-      gap: 12px;
-      overflow-y: auto;
-      flex-shrink: 0;
-      cursor: default;
+      width: 305px; background: #f8fafc; border-left: 1px solid var(--border);
+      display: flex; flex-direction: column; padding: 12px; gap: 10px; overflow-y: auto; flex-shrink: 0; cursor: default;
     }
+    .side-card { background: var(--surface); border: 1px solid var(--border); border-radius: 11px; padding: 12px; }
+    .side-card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .side-card-head h3 { font-size: 12.5px; font-weight: 800; color: var(--navy); }
 
-    .side-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 13px;
-      display: flex;
-      flex-direction: column;
-    }
-    .side-card-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 9px;
-    }
-    .side-card-head h3 { font-size: 13px; font-weight: 800; color: var(--navy); }
+    .filter-pills { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 8px; }
+    .f-pill { padding: 3px 8px; border-radius: 999px; border: 1px solid var(--border); background: #f8fafc; font-size: 10.5px; font-weight: 700; color: var(--slate); cursor: pointer; }
+    .f-pill.active { background: rgba(37,165,247,0.14); border-color: var(--sky); color: var(--sky-dark); }
 
-    .filter-pills { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 9px; }
-    .f-pill {
-      padding: 3px 9px; border-radius: 999px; border: 1px solid var(--border);
-      background: #f8fafc; font-size: 11px; font-weight: 700; color: var(--slate); cursor: pointer;
-    }
-    .f-pill.active { background: rgba(37, 165, 247, 0.14); border-color: var(--sky); color: var(--sky-dark); }
-
-    .task-ul { list-style: none; display: flex; flex-direction: column; gap: 7px; max-height: 270px; overflow-y: auto; }
-    .task-row {
-      border: 1px solid var(--border); border-radius: 9px; padding: 8px 10px;
-      display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; font-size: 12px;
-      background: #fff; transition: background 0.3s, border-color 0.3s;
-    }
-    .task-row.flash-new {
-      border-color: var(--sky);
-      background: #f0f9ff;
-    }
-    .task-row.done span.task-txt { text-decoration: line-through; color: #94a3b8; }
-    .task-left { display: flex; align-items: flex-start; gap: 7px; }
-    .task-left input { margin-top: 2px; }
-    .task-tag { font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 5px; background: #e0f2fe; color: #0369a1; white-space: nowrap; }
-    .due-sub { font-size: 10.5px; color: var(--slate); margin-top: 2px; }
-    .founder-meta { display: none; font-size: 10px; color: var(--sky-dark); margin-top: 2px; font-weight: 600; }
+    .task-ul { list-style: none; display: flex; flex-direction: column; gap: 6px; max-height: 255px; overflow-y: auto; }
+    .task-row { border: 1px solid var(--border); border-radius: 8px; padding: 7px 9px; display: flex; justify-content: space-between; align-items: flex-start; gap: 7px; font-size: 11.5px; background: #fff; }
+    .task-row.done .task-txt { text-decoration: line-through; color: #94a3b8; }
+    .task-left { display: flex; align-items: flex-start; gap: 6px; }
+    .task-tag { font-size: 9.5px; font-weight: 700; padding: 2px 6px; border-radius: 5px; background: #e0f2fe; color: #0369a1; }
+    .due-sub { font-size: 10px; color: var(--slate); margin-top: 2px; }
+    .founder-meta { display: none; font-size: 9.5px; color: var(--sky-dark); margin-top: 2px; font-weight: 600; }
     body.founder-lens .founder-meta { display: block; }
 
-    /* Side Team Pulse Mini-Chat */
-    .mini-chat-list {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      max-height: 145px;
-      overflow-y: auto;
-      margin-bottom: 8px;
-    }
-    .mini-msg {
-      background: #f8fafc;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 6px 9px;
-      font-size: 11.5px;
-      line-height: 1.35;
-    }
-    .mini-msg strong { color: var(--navy); display: block; font-size: 10.5px; }
+    .mini-chat-list { display: flex; flex-direction: column; gap: 5px; max-height: 135px; overflow-y: auto; margin-bottom: 7px; }
+    .mini-msg { background: #f8fafc; border: 1px solid var(--border); border-radius: 7px; padding: 5px 8px; font-size: 11px; }
+    .mini-msg strong { display: block; font-size: 10px; color: var(--navy); }
     .mini-chat-form { display: flex; gap: 5px; }
-    .mini-chat-form input {
-      flex: 1; border: 1px solid var(--border); border-radius: 7px; padding: 5px 8px; font-size: 11.5px; outline: none;
-    }
-    .mini-chat-form button {
-      background: var(--navy); color: #fff; border: none; border-radius: 7px; padding: 5px 10px; font-size: 11px; font-weight: 700; cursor: pointer;
-    }
+    .mini-chat-form input { flex: 1; border: 1px solid var(--border); border-radius: 6px; padding: 5px 8px; font-size: 11px; outline: none; }
+    .mini-chat-form button { background: var(--navy); color: #fff; border: none; border-radius: 6px; padding: 5px 9px; font-size: 10.5px; font-weight: 700; cursor: pointer; }
 
-    /* =====================================================
-       6. SECONDARY BROWSER TABS (GOOGLE, CHAT, DOCS)
-       ===================================================== */
-    #panel-google { flex-direction: column; width: 100%; height: 100%; }
-    .web-clip-bar {
-      background: #fff; border-bottom: 1px solid var(--border); padding: 8px 16px;
-      display: flex; justify-content: space-between; align-items: center; font-size: 12.5px;
-    }
-    webview { flex: 1; width: 100%; height: 100%; border: none; background: #fff; }
+    /* === 6. WEB, CHAT & DOCS PANELS === */
+    .web-panel-col { flex-direction: column; width: 100%; height: 100%; }
+    .web-clip-bar { background: #fff; border-bottom: 1px solid var(--border); padding: 7px 14px; display: flex; justify-content: space-between; align-items: center; font-size: 12px; }
+    webview, iframe.web-frame { flex: 1; width: 100%; height: 100%; border: none; background: #fff; }
 
-    #panel-chat, #panel-docs { padding: 20px 24px; overflow-y: auto; justify-content: center; }
-    .chat-box { width: 100%; max-width: 820px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; display: flex; flex-direction: column; height: 100%; }
-    .chat-header { padding: 14px 18px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
-    .chat-feed { flex: 1; padding: 16px 18px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
-    .msg { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; max-width: 82%; font-size: 13.5px; }
-    .msg strong { display: block; font-size: 12px; margin-bottom: 3px; }
+    #panel-chat, #panel-docs { padding: 18px 22px; overflow-y: auto; justify-content: center; }
+    .chat-box { width: 100%; max-width: 800px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; display: flex; flex-direction: column; height: 100%; }
+    .chat-header { padding: 12px 16px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+    .chat-feed { flex: 1; padding: 14px 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 9px; }
+    .msg { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 9px 13px; max-width: 82%; font-size: 13px; }
+    .msg strong { display: block; font-size: 11.5px; margin-bottom: 2px; }
     .msg.me { align-self: flex-end; background: #e0f2fe; border-color: #bae6fd; }
-    .chat-input-row { padding: 12px 16px; border-top: 1px solid var(--border); display: flex; gap: 8px; }
-    .chat-input-row input { flex: 1; padding: 9px 12px; border: 1px solid var(--border); border-radius: 8px; }
+    .chat-input-row { padding: 10px 14px; border-top: 1px solid var(--border); display: flex; gap: 8px; }
+    .chat-input-row input { flex: 1; padding: 8px 11px; border: 1px solid var(--border); border-radius: 8px; }
 
-    .doc-sheet { width: 100%; max-width: 780px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 26px 32px; height: fit-content; }
-    .doc-editor { margin-top: 14px; min-height: 280px; padding: 16px; border: 1px solid var(--border); border-radius: 10px; background: #fcfdff; font-size: 14px; line-height: 1.6; outline: none; }
+    .doc-sheet { width: 100%; max-width: 760px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 24px 30px; height: fit-content; }
+    .doc-editor { margin-top: 12px; min-height: 260px; padding: 14px; border: 1px solid var(--border); border-radius: 10px; background: #fcfdff; font-size: 13.5px; line-height: 1.6; outline: none; }
 
-    .clip-btn { background: #f0f9ff; border: 1px solid #bae6fd; color: #0369a1; padding: 6px 10px; border-radius: 8px; font-size: 11.5px; font-weight: 700; cursor: pointer; }
-    .primary-btn { background: var(--sky); color: #fff; border: none; padding: 8px 15px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; }
-    .toast-pop { position: fixed; bottom: 18px; right: 22px; background: var(--navy); color: #fff; padding: 10px 15px; border-radius: 10px; font-size: 12.5px; font-weight: 600; display: none; z-index: 999; box-shadow: 0 8px 20px rgba(0,0,0,0.22); }
+    .clip-btn { background: #f0f9ff; border: 1px solid #bae6fd; color: #0369a1; padding: 5px 10px; border-radius: 7px; font-size: 11px; font-weight: 700; cursor: pointer; }
+    .primary-btn { background: var(--sky); color: #fff; border: none; padding: 7px 14px; border-radius: 8px; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+    .toast-pop { position: fixed; bottom: 16px; right: 20px; background: var(--navy); color: #fff; padding: 9px 14px; border-radius: 9px; font-size: 12px; font-weight: 600; display: none; z-index: 999; box-shadow: 0 8px 20px rgba(0,0,0,0.25); }
   </style>
 </head>
 <body>
 
-  <!-- =====================================================
-       ANIMATED WELCOME SPLASH OVERLAY (BASED ON REGENT LOGO)
-       ===================================================== -->
+  <!-- ANIMATED REGENT CROWN WELCOME SCREEN -->
   <div id="splashScreen" class="splash-overlay" onclick="dismissSplash()">
     <div class="splash-crown-wrap">
-      <!-- Geometric Interlocking Regent Crown SVG -->
       <svg class="splash-crown-svg" viewBox="0 0 200 135" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <!-- Center Tall Peak -->
         <path pathLength="100" d="M54 96 L100 14 L146 96" stroke="#25A5F7" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
-        <!-- Left & Right Woven Crown Peaks -->
-        <path class="delay-2" pathLength="100" d="M46 96 L20 28 L100 94 L180 28 L154 96" stroke="#25A5F7" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
-        <!-- Solid Crown Base Bar -->
-        <line class="delay-3" pathLength="100" x1="44" y1="114" x2="156" y2="114" stroke="#25A5F7" stroke-width="13" stroke-linecap="round"/>
+        <path class="d2" pathLength="100" d="M46 96 L20 28 L100 94 L180 28 L154 96" stroke="#25A5F7" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+        <line class="d3" pathLength="100" x1="44" y1="114" x2="156" y2="114" stroke="#25A5F7" stroke-width="13" stroke-linecap="round"/>
       </svg>
     </div>
     <div class="splash-kicker">Welcome To</div>
     <div class="splash-brand">REGENT</div>
     <div class="splash-subbrand">BROWSER</div>
-    <div class="splash-tagline">Day-Zero AI Workspace · Zero Clutter · Zero Data Retention</div>
+    <div class="splash-tagline">Click-Anywhere Spatial AI Workspace · Zero Data Retention</div>
     <div class="splash-loader"><div class="splash-loader-bar"></div></div>
-    <div class="splash-enter-hint">Initializing local AI workspace... (Click anywhere to enter)</div>
+    <div class="splash-hint">Loading spatial AI engine... (Click anywhere to enter)</div>
   </div>
 
-  <!-- =====================================================
-       TOP BROWSER WINDOW FRAME & TABS
-       ===================================================== -->
+  <!-- TOP BROWSER WINDOW FRAME & TABS -->
   <div class="browser-chrome">
-    <div class="tab-strip">
+    <div class="tab-strip" id="tabStrip">
       <div class="browser-tab active" data-tab="hub" onclick="switchTab('hub')">
         <span class="tab-icon" style="background:#25a5f7;color:#fff;">♛</span>
-        <span>Regent AI Canvas</span>
+        <span>Regent Spatial AI</span>
       </div>
       <div class="browser-tab" data-tab="google" onclick="switchTab('google')">
         <span class="tab-icon" style="background:#fff;color:#ea4335;">G</span>
-        <span>Live Web / Google</span>
+        <span>Google Web</span>
       </div>
       <div class="browser-tab" data-tab="chat" onclick="switchTab('chat')">
         <span class="tab-icon" style="background:#10b981;color:#fff;">#</span>
@@ -706,13 +341,12 @@
         <span class="tab-icon" style="background:#3b82f6;color:#fff;">≡</span>
         <span id="topDocLabel">Workspace Docs</span>
       </div>
-      <button class="new-tab-btn" title="Open Live Web Tab" onclick="switchTab('google')">+</button>
+      <button class="new-tab-btn" id="plusTabBtn" title="Spawn New Tab" onclick="spawnDynamicWebTab('https://www.google.com', 'New Web Tab', true)">+</button>
     </div>
-
     <button class="replay-btn" onclick="replaySplash()">♛ Replay Intro</button>
   </div>
 
-  <!-- URL & SHIELD BAR -->
+  <!-- ADDRESS BAR -->
   <div class="nav-bar">
     <div class="nav-btns">
       <button class="icon-btn" onclick="webBack()">←</button>
@@ -721,26 +355,23 @@
     </div>
     <div class="omnibox">
       <span class="lock-badge">🔒 Regent Shield</span>
-      <input id="urlInput" type="text" value="regent://ai-canvas/day-zero" onkeydown="handleUrlEnter(event)" />
+      <input id="urlInput" type="text" value="regent://spatial-canvas/day-zero" onkeydown="handleUrlEnter(event)" />
     </div>
-    <div class="toolbar-pills">
-      <div class="pill-ram">⚡ Low RAM: 138 MB</div>
+    <div style="display:flex;gap:7px;">
+      <div class="pill-ram">⚡ Low RAM: 136 MB</div>
       <div class="pill-zdr">🛡️ Zero Data Retention: ON</div>
     </div>
   </div>
 
-  <!-- IMPORTED CHROME BOOKMARKS BAR (Revealed on Import) -->
+  <!-- CHROME IMPORT BAR -->
   <div id="bookmarksBar" class="bookmarks-bar">
     <span>📥 <strong>Chrome Imported:</strong></span>
-    <span class="bm-chip" onclick="openWebUrl('https://www.google.com')">Google</span>
-    <span class="bm-chip" onclick="openWebUrl('https://news.ycombinator.com')">Hacker News</span>
-    <span class="bm-chip" onclick="openWebUrl('https://www.wikipedia.org')">Wikipedia</span>
-    <span class="bm-chip" onclick="openWebUrl('https://github.com')">GitHub</span>
+    <span class="bm-chip" onclick="spawnDynamicWebTab('https://www.google.com', 'Google', true)">Google</span>
+    <span class="bm-chip" onclick="spawnDynamicWebTab('https://www.wikipedia.org', 'Wikipedia', true)">Wikipedia</span>
+    <span class="bm-chip" onclick="spawnDynamicWebTab('https://news.ycombinator.com', 'YC News', true)">Hacker News</span>
   </div>
 
-  <!-- =====================================================
-       MAIN BODY: LEFT RAIL + CENTER CANVAS + RIGHT DOCK
-       ===================================================== -->
+  <!-- MAIN WORKSPACE BODY -->
   <div class="browser-body">
     <aside class="sidebar">
       <div>
@@ -750,17 +381,14 @@
             <path d="M46 96 L20 28 L100 94 L180 28 L154 96" stroke="#25A5F7" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
             <line x1="44" y1="114" x2="156" y2="114" stroke="#25A5F7" stroke-width="15" stroke-linecap="round"/>
           </svg>
-          <div>
-            <div class="brand-title">REGENT</div>
-            <div class="brand-sub">BROWSER</div>
-          </div>
+          <div><div class="brand-title">REGENT</div><div class="brand-sub">BROWSER</div></div>
         </div>
 
         <div class="side-label">Workspace &amp; Web</div>
         <div class="side-nav">
-          <button class="side-item active" id="side-hub" onclick="switchTab('hub')"><span>✨ AI Command Canvas</span></button>
-          <button class="side-item" id="side-google" onclick="switchTab('google')"><span>🌐 Live Google Browse</span></button>
-          <button class="side-item" id="side-chat" onclick="switchTab('chat')"><span>💬 Unified Team Chat</span><span class="count-chip" id="sideChatCount">3</span></button>
+          <button class="side-item active" id="side-hub" onclick="switchTab('hub')"><span>✨ Spatial AI Canvas</span></button>
+          <button class="side-item" id="side-google" onclick="switchTab('google')"><span>🌐 Live Google Tab</span></button>
+          <button class="side-item" id="side-chat" onclick="switchTab('chat')"><span>💬 Team Chat</span><span class="count-chip" id="sideChatCount">3</span></button>
           <button class="side-item" id="side-docs" onclick="switchTab('docs')"><span>📄 Workspace Docs</span></button>
         </div>
 
@@ -774,22 +402,20 @@
 
       <div class="ai-recorder-box">
         <div class="rec-header"><span class="pulse"></span><span>Background AI Listener</span></div>
-        <div style="color:#94a3b8; line-height:1.38;">Captures meeting speech into folders locally. 0% public AI training.</div>
+        <div style="color:#94a3b8; line-height:1.35;">Extracts speech into spatial cards &amp; folders locally.</div>
         <button class="side-action-btn" onclick="runSimulatedMeeting()">+ Simulate Live Meeting</button>
       </div>
     </aside>
 
-    <main class="viewport">
-      <!-- TAB 1: CLICK-ANYWHERE AI CANVAS + RIGHT SIDE DOCK -->
+    <main class="viewport" id="mainViewport">
+      <!-- TAB 1: SPATIAL CLICK-ANYWHERE CANVAS + RIGHT DOCK -->
       <section id="panel-hub" class="tab-panel active">
         <div class="hub-layout">
-
-          <!-- CENTER CLICK-ANYWHERE AI STAGE -->
-          <div class="ai-stage" id="clickAnywhereStage" onclick="handleCanvasClick(event)">
+          <div class="spatial-stage">
             <div class="stage-topbar">
-              <div class="stage-title-group">
-                <h1>Day-Zero Conversational Workspace</h1>
-                <p>Click anywhere &amp; start typing—Regent executes tasks, files notes, drafts docs, and searches the web.</p>
+              <div>
+                <h1>Click-Anywhere Spatial AI Canvas</h1>
+                <p>Click <strong>any spot</strong> on the grid to drop an <strong>Idea</strong>, spawn a <strong>Live Browser Tab</strong>, or run an <strong>AI Task</strong> right there.</p>
               </div>
               <div class="lens-switch">
                 <button id="lensEmp" class="lens-opt active" onclick="setLens('employee')">Employee Lens</button>
@@ -797,55 +423,77 @@
               </div>
             </div>
 
-            <!-- Executive Metrics (Founder Lens Only) -->
             <div class="founder-metrics">
-              <div class="metric-card"><div class="metric-label">Onboarding Time</div><div class="metric-val">Day-Zero</div><div class="metric-sub">Type sentences to work</div></div>
-              <div class="metric-card"><div class="metric-label">Tracked Decisions</div><div class="metric-val" id="metricCount">3</div><div class="metric-sub">Auto-routed to folders</div></div>
-              <div class="metric-card"><div class="metric-label">Apps Consolidated</div><div class="metric-val">4 Tools</div><div class="metric-sub">Chat · Notes · Docs · Web</div></div>
-              <div class="metric-card"><div class="metric-label">Model Training</div><div class="metric-val">0%</div><div class="metric-sub">Zero Data Retention</div></div>
+              <div class="metric-card"><div class="metric-label">Onboarding</div><div class="metric-val">Day-Zero</div><div class="metric-sub">Click &amp; type anywhere</div></div>
+              <div class="metric-card"><div class="metric-label">Active Items</div><div class="metric-val" id="metricCount">3</div><div class="metric-sub">Synced across folders</div></div>
+              <div class="metric-card"><div class="metric-label">Stack Replaced</div><div class="metric-val">4 Tools</div><div class="metric-sub">Chat · Otter · Docs · Web</div></div>
+              <div class="metric-card"><div class="metric-label">AI Training</div><div class="metric-val">0%</div><div class="metric-sub">Zero Data Retention</div></div>
             </div>
 
-            <!-- AI Interactive Feed -->
-            <div class="ai-stream" id="aiStream">
-              <div class="canvas-hero" id="canvasHero">
-                <div class="hero-badge">♛ Click Anywhere on Screen &amp; Start Typing</div>
-                <h2>What should Regent handle for your team?</h2>
-                <p>Type natural sentences to assign tasks, extract meeting decisions, message team chat, draft onboarding docs, or search Google live.</p>
-                <div class="prompt-chips">
-                  <button class="p-chip" onclick="quickRunPrompt('Maya will finalize Chrome import by Friday and Liam will film the 45-sec TikTok demo tomorrow')">🎙️ Extract 2 meeting tasks</button>
-                  <button class="p-chip" onclick="quickRunPrompt('Summarize our current workspace tasks and sprint status')">📊 Summarize workspace status</button>
-                  <button class="p-chip" onclick="quickRunPrompt('Draft an onboarding checklist doc for a new startup intern')">📄 Draft intern onboarding doc</button>
-                  <button class="p-chip" onclick="quickRunPrompt('Tell team chat that Freemium Pro pricing is locked at $14/month')">💬 Post update to Team Chat</button>
-                  <button class="p-chip" onclick="quickRunPrompt('Search Google for small business SaaS tool fragmentation stats')">🌐 Search Google live</button>
+            <!-- FREEFORM CLICK-ANYWHERE BOARD -->
+            <div class="canvas-board" id="canvasBoard" onclick="handleBoardClick(event)">
+              <div class="board-watermark">
+                <div class="wm-pill">✦ Click Any Spot on This Grid</div>
+                <h2>"Idea here..." · "Tab here..." · "Assign task..."</h2>
+                <p>Click anywhere to spawn spatial ideas, live browser tabs, or AI meeting action items.</p>
+              </div>
+
+              <!-- Starter Spatial Idea Card -->
+              <div class="spatial-node node-idea" style="left: 22px; top: 20px;" onmousedown="startDragNode(event, this)">
+                <div class="node-head"><span>💡 Spatial Idea</span><button class="node-close" onclick="this.closest('.spatial-node').remove()">×</button></div>
+                <div class="node-body">Lead launch campaign with the <strong>"70% meeting decisions lost in 24h"</strong> productivity hook.</div>
+                <div class="node-actions">
+                  <button class="node-btn" onclick="addTaskRow('<strong>Idea → Action:</strong> Launch 70% memory-loss campaign', 'Marketing', 'This Week'); notify('Filed to Marketing folder!')">+ File to Marketing</button>
+                </div>
+              </div>
+
+              <!-- Starter Spatial Tab Card -->
+              <div class="spatial-node node-tab" style="right: 24px; top: 20px;" onmousedown="startDragNode(event, this)">
+                <div class="node-head"><span>🌐 Pinned Browser Tab</span><button class="node-close" onclick="this.closest('.spatial-node').remove()">×</button></div>
+                <div class="node-body"><strong>Google Research</strong><br/><span style="color:#64748b;font-size:11px;">Startup SaaS consolidation benchmarks</span></div>
+                <div class="node-actions">
+                  <button class="node-btn" onclick="switchTab('google')">Open Live Tab ↗</button>
+                </div>
+              </div>
+
+              <!-- FLOATING CURSOR PROMPT SPAWNER -->
+              <div id="cursorSpawner" class="cursor-spawner" onclick="event.stopPropagation()">
+                <div class="spawner-modes">
+                  <button class="sp-mode active" data-mode="auto" onclick="setSpawnerMode('auto', this)">✦ Smart AI</button>
+                  <button class="sp-mode" data-mode="idea" onclick="setSpawnerMode('idea', this)">💡 Idea Here</button>
+                  <button class="sp-mode" data-mode="tab" onclick="setSpawnerMode('tab', this)">🌐 Tab Here</button>
+                </div>
+                <div class="spawner-row">
+                  <input id="spawnerInput" type="text" placeholder="Type 'idea: ...', 'tab: wikipedia.org', or task..." onkeydown="handleSpawnerKey(event)" />
+                  <button onclick="executeSpawner()">Create ↵</button>
                 </div>
               </div>
             </div>
 
-            <!-- Click-Anywhere Prompt Bar -->
-            <div class="command-dock" id="commandDock">
+            <!-- BOTTOM AI COMMAND DOCK -->
+            <div class="command-dock" onclick="document.getElementById('aiPromptInput').focus()">
               <div class="command-input-row">
                 <div class="sparkle-icon">✦</div>
-                <textarea id="aiPromptInput" placeholder="Click anywhere and type a command, meeting sentence, doc request, or web search..." onkeydown="handlePromptKey(event)"></textarea>
-                <button class="run-prompt-btn" onclick="submitAiPrompt()">Run AI ↵</button>
+                <input id="aiPromptInput" type="text" placeholder="Or type here anytime: 'idea: referral bonus', 'tab: wikipedia.org', 'Maya will ship Chrome import Friday', 'draft intern doc'..." onkeydown="if(event.key==='Enter') runBottomPrompt()" />
+                <button class="run-prompt-btn" onclick="runBottomPrompt()">Run AI ↵</button>
               </div>
-              <div class="command-Hint-bar">
-                <span>🔒 Processed under Zero Data Retention · Press <strong>Enter</strong> to execute</span>
+              <div class="command-hint-bar">
+                <span>🔒 Local AI Execution · Zero Data Retention</span>
                 <div class="mini-tool-btns">
                   <button class="mini-btn" onclick="importChrome()">📥 1-Click Chrome Import</button>
                   <button class="mini-btn" onclick="exportWorkspace()">📤 Export (.TXT)</button>
-                  <button class="mini-btn" onclick="setLens(document.body.classList.contains('founder-lens') ? 'employee' : 'founder')">🔄 Flip Dual-Lens</button>
+                  <button class="mini-btn" onclick="clearSpatialNodes()">🧹 Reset Board</button>
                 </div>
               </div>
             </div>
           </div>
 
-          <!-- RIGHT-SIDE LIVE WORKSPACE INSPECTOR ("SIDE STUFF") -->
+          <!-- RIGHT SIDE WORKSPACE INSPECTOR -->
           <aside class="right-inspector">
-            <!-- Live Auto-Sorted Project Folders -->
             <div class="side-card">
               <div class="side-card-head">
                 <h3>📂 Auto-Sorted Folders</h3>
-                <span style="font-size:11px; color:var(--slate);" id="folderStatus">All (3)</span>
+                <span style="font-size:10.5px; color:var(--slate);" id="folderStatus">All (3)</span>
               </div>
               <div class="filter-pills">
                 <button class="f-pill active" onclick="filterTasks('All', this)">All</button>
@@ -855,82 +503,59 @@
               </div>
               <ul id="taskList" class="task-ul">
                 <li class="task-row" data-cat="Product">
-                  <div class="task-left">
-                    <input type="checkbox" onchange="toggleDone(this)" />
-                    <div>
-                      <span class="task-txt"><strong>Maya:</strong> Finalize 1-click Chrome extension import</span>
-                      <div class="due-sub">Due: Day-1 Sprint</div>
-                      <div class="founder-meta">Source: Standup · High Priority</div>
-                    </div>
-                  </div>
+                  <div class="task-left"><input type="checkbox" onchange="toggleDone(this)" /><div><span class="task-txt"><strong>Maya:</strong> 1-click Chrome import</span><div class="due-sub">Due: Day-1 Sprint</div><div class="founder-meta">Priority: Must-Have</div></div></div>
                   <span class="task-tag">Product</span>
                 </li>
                 <li class="task-row" data-cat="Marketing">
-                  <div class="task-left">
-                    <input type="checkbox" onchange="toggleDone(this)" />
-                    <div>
-                      <span class="task-txt"><strong>Liam:</strong> Film 45-sec workflow demo for X &amp; YouTube</span>
-                      <div class="due-sub">Due: Tomorrow</div>
-                      <div class="founder-meta">Hook: 70% 24h Memory Loss</div>
-                    </div>
-                  </div>
+                  <div class="task-left"><input type="checkbox" onchange="toggleDone(this)" /><div><span class="task-txt"><strong>Liam:</strong> 45-sec workflow demo</span><div class="due-sub">Due: Tomorrow</div><div class="founder-meta">Hook: 70% Memory Loss</div></div></div>
                   <span class="task-tag">Marketing</span>
                 </li>
                 <li class="task-row" data-cat="Ops">
-                  <div class="task-left">
-                    <input type="checkbox" onchange="toggleDone(this)" />
-                    <div>
-                      <span class="task-txt"><strong>Alex:</strong> Publish Zero Data Retention security brief</span>
-                      <div class="due-sub">Due: Friday</div>
-                      <div class="founder-meta">Trust Shield Guarantee</div>
-                    </div>
-                  </div>
+                  <div class="task-left"><input type="checkbox" onchange="toggleDone(this)" /><div><span class="task-txt"><strong>Alex:</strong> Zero Data Retention brief</span><div class="due-sub">Due: Friday</div><div class="founder-meta">Security Guarantee</div></div></div>
                   <span class="task-tag">Ops</span>
                 </li>
               </ul>
             </div>
 
-            <!-- Live Team Chat Pulse Widget -->
             <div class="side-card">
               <div class="side-card-head">
                 <h3>💬 Live Team Pulse</h3>
-                <button class="mini-btn" onclick="switchTab('chat')">Expand →</button>
+                <button class="mini-btn" onclick="switchTab('chat')">Open →</button>
               </div>
               <div class="mini-chat-list" id="miniChatList">
-                <div class="mini-msg"><strong>Maya · 9:42 AM</strong>New intern found every folder in 3 mins—zero tutorial needed.</div>
-                <div class="mini-msg"><strong>Liam · 9:45 AM</strong>Testing the 70% meeting-memory-loss hook on our demo page.</div>
-                <div class="mini-msg"><strong>You · 9:47 AM</strong>Keeping baseline Zero Data Retention free on all tiers.</div>
+                <div class="mini-msg"><strong>Maya · 9:42 AM</strong>Intern onboarded in 3 mins—zero setup friction.</div>
+                <div class="mini-msg"><strong>Liam · 9:45 AM</strong>70% memory-loss hook won 53.3% of clicks!</div>
+                <div class="mini-msg"><strong>You · 9:47 AM</strong>Keeping Zero Data Retention free on all tiers.</div>
               </div>
               <div class="mini-chat-form">
-                <input id="miniChatInput" type="text" placeholder="Quick ping #launch-sprint..." onkeydown="if(event.key==='Enter') sendQuickSideChat()" />
+                <input id="miniChatInput" type="text" placeholder="Ping #launch-sprint..." onkeydown="if(event.key==='Enter') sendQuickSideChat()" />
                 <button onclick="sendQuickSideChat()">Send</button>
               </div>
             </div>
           </aside>
-
         </div>
       </section>
 
-      <!-- TAB 2: LIVE CHROMIUM WEB / GOOGLE -->
-      <section id="panel-google" class="tab-panel">
+      <!-- TAB 2: GOOGLE WEB -->
+      <section id="panel-google" class="tab-panel web-panel-col">
         <div class="web-clip-bar">
-          <span>🌐 <strong>Regent Chromium Engine:</strong> Browse live sites or search from the AI Canvas.</span>
-          <button class="clip-btn" onclick="clipCurrentPage()">+ Save Active Page to Regent Folder</button>
+          <span>🌐 <strong>Regent Chromium Engine:</strong> Live web browsing inside your workspace.</span>
+          <button class="clip-btn" onclick="clipCurrentPage()">+ Pin Current Page to Spatial Canvas</button>
         </div>
         <webview id="liveWeb" src="https://www.google.com"></webview>
       </section>
 
-      <!-- TAB 3: FULL UNIFIED TEAM CHAT -->
+      <!-- TAB 3: TEAM CHAT -->
       <section id="panel-chat" class="tab-panel">
         <div class="chat-box">
           <div class="chat-header">
-            <div><strong># launch-sprint</strong><span style="font-size:12px; color:var(--slate); margin-left:8px;">Unified Team Chat · No separate Slack window</span></div>
-            <button class="clip-btn" onclick="clipLastChat()">✨ Extract Latest Chat into Folder</button>
+            <div><strong># launch-sprint</strong><span style="font-size:12px; color:var(--slate); margin-left:8px;">Unified Team Chat</span></div>
+            <button class="clip-btn" onclick="clipLastChat()">✨ Pin Latest Message as Canvas Idea</button>
           </div>
           <div class="chat-feed" id="chatFeed">
-            <div class="msg"><strong>Maya (Product) · 9:42 AM</strong>Our new intern logged in and found every project folder in under 3 minutes without a tutorial.</div>
-            <div class="msg"><strong>Liam (Growth) · 9:45 AM</strong>Let's film a 45-second screen demo showing a live meeting auto-sorting into folders.</div>
-            <div class="msg me" id="lastChatMsg"><strong>You (Founder) · 9:47 AM</strong>Let's lock the Pro tier at $14/user/month and keep Zero Data Retention free for every team.</div>
+            <div class="msg"><strong>Maya (Product) · 9:42 AM</strong>Our new intern logged in and found every folder in under 3 minutes.</div>
+            <div class="msg"><strong>Liam (Growth) · 9:45 AM</strong>Let's film a 45-second demo showing meetings auto-sorting into folders.</div>
+            <div class="msg me" id="lastChatMsg"><strong>You (Founder) · 9:47 AM</strong>Locking Freemium Pro at $14/user/month with free Zero Data Retention.</div>
           </div>
           <div class="chat-input-row">
             <input id="chatInput" type="text" placeholder="Message #launch-sprint..." onkeydown="if(event.key==='Enter') sendChat()" />
@@ -939,21 +564,18 @@
         </div>
       </section>
 
-      <!-- TAB 4: EDITABLE WORKSPACE DOCS -->
+      <!-- TAB 4: WORKSPACE DOCS -->
       <section id="panel-docs" class="tab-panel">
         <div class="doc-sheet">
           <div style="display:flex; justify-content:space-between; align-items:center;">
-            <div>
-              <h2 id="docTitle">📄 Day-Zero New Hire Welcome Guide</h2>
-              <p style="font-size:12.5px; color:var(--slate);">AI-synced workspace document · Offline-ready</p>
-            </div>
-            <button class="clip-btn" onclick="notify('📄 Document saved locally with offline fallback.')">Save Offline Copy</button>
+            <div><h2 id="docTitle">📄 Day-Zero New Hire Welcome Guide</h2><p style="font-size:12px; color:var(--slate);">Editable workspace doc · Offline-ready</p></div>
+            <button class="clip-btn" onclick="notify('📄 Saved locally with offline fallback.')">Save Offline Copy</button>
           </div>
           <div id="docEditor" class="doc-editor" contenteditable="true">
             <p><strong>Welcome to Regent Browser!</strong></p><br/>
-            <p>1. <strong>Click Anywhere &amp; Type:</strong> Just type natural sentences on the Regent AI Canvas to assign action items, search the web, or draft documents.</p>
-            <p>2. <strong>1-Click Chrome Migration:</strong> Bring over existing bookmarks and extensions effortlessly so switching feels instant.</p>
-            <p>3. <strong>Zero Data Retention:</strong> Your company conversations and files remain private and are excluded from public AI training.</p>
+            <p>1. <strong>Click Anywhere on the Spatial Grid:</strong> Drop ideas, spawn live browser tabs, or extract action items right where you click.</p>
+            <p>2. <strong>1-Click Chrome Import:</strong> Bring bookmarks and logins over immediately.</p>
+            <p>3. <strong>Zero Data Retention:</strong> Your company workspace never trains public AI models.</p>
           </div>
         </div>
       </section>
@@ -964,370 +586,282 @@
 
   <script>
     const tabUrls = {
-      hub: 'regent://ai-canvas/day-zero',
+      hub: 'regent://spatial-canvas/day-zero',
       google: 'https://www.google.com',
       chat: 'regent://workspace/team-chat#launch-sprint',
       docs: 'regent://workspace/docs/day-zero-onboarding'
     };
     let activeFilter = 'All';
     let chatTotal = 3;
-    const webview = document.getElementById('liveWeb');
+    let spawnX = 80;
+    let spawnY = 90;
+    let spawnerMode = 'auto';
+    let dynTabCounter = 0;
 
-    /* --- 1. WELCOME SPLASH ANIMATION LOGIC --- */
-    let splashTimeout = setTimeout(dismissSplash, 3100);
-
+    /* --- 1. SPLASH INTRO --- */
+    let splashTimer = setTimeout(dismissSplash, 2900);
     function dismissSplash() {
-      clearTimeout(splashTimeout);
-      const sp = document.getElementById('splashScreen');
-      if (!sp.classList.contains('hidden')) {
-        sp.classList.add('hidden');
-        setTimeout(() => focusAiInput(), 250);
-      }
+      clearTimeout(splashTimer);
+      document.getElementById('splashScreen').classList.add('hidden');
     }
-
     function replaySplash() {
       const sp = document.getElementById('splashScreen');
-      // Clone SVG & text nodes briefly to restart CSS keyframe animations cleanly
       const clone = sp.cloneNode(true);
       clone.classList.remove('hidden');
       sp.parentNode.replaceChild(clone, sp);
-      clearTimeout(splashTimeout);
-      splashTimeout = setTimeout(dismissSplash, 3200);
+      clearTimeout(splashTimer);
+      splashTimer = setTimeout(dismissSplash, 3000);
     }
 
-    /* --- 2. CLICK-ANYWHERE & GLOBAL TYPE-TO-PROMPT --- */
-    function focusAiInput() {
-      const inp = document.getElementById('aiPromptInput');
-      if (inp) inp.focus();
+    /* --- 2. CLICK-ANYWHERE SPATIAL CURSOR SPAWNER --- */
+    function handleBoardClick(e) {
+      if (e.target.closest('.spatial-node, .cursor-spawner, button, input')) return;
+      const board = document.getElementById('canvasBoard');
+      const rect = board.getBoundingClientRect();
+      spawnX = Math.max(14, Math.min(e.clientX - rect.left - 20, rect.width - 265));
+      spawnY = Math.max(14, Math.min(e.clientY - rect.top - 16, rect.height - 150));
+
+      const spawner = document.getElementById('cursorSpawner');
+      spawner.style.left = Math.min(spawnX, rect.width - 332) + 'px';
+      spawner.style.top = Math.min(spawnY, rect.height - 96) + 'px';
+      spawner.classList.add('open');
+
+      const inp = document.getElementById('spawnerInput');
+      inp.value = '';
+      setTimeout(() => inp.focus(), 20);
     }
 
-    function handleCanvasClick(e) {
-      // Do not steal clicks from buttons, inputs, checkboxes, or selectable reply text
-      if (e.target.closest('button, input, textarea, a, .stream-card')) return;
-      if (window.getSelection && window.getSelection().toString().length > 0) return;
-      focusAiInput();
-      const dock = document.getElementById('commandDock');
-      dock.classList.add('focused');
-      setTimeout(() => dock.classList.remove('focused'), 500);
+    function setSpawnerMode(mode, btn) {
+      spawnerMode = mode;
+      document.querySelectorAll('.sp-mode').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const inp = document.getElementById('spawnerInput');
+      if (mode === 'idea') inp.placeholder = "Type idea to pin right here...";
+      else if (mode === 'tab') inp.placeholder = "Enter website or search topic for new tab...";
+      else inp.placeholder = "Type 'idea: ...', 'tab: ...', or any AI task...";
+      inp.focus();
     }
 
-    // Global keyboard listener: typing anywhere on Regent Hub goes straight to AI prompt
-    document.addEventListener('keydown', (e) => {
-      const splashVisible = !document.getElementById('splashScreen').classList.contains('hidden');
-      if (splashVisible) {
-        if (e.key === 'Enter' || e.key === 'Escape' || e.key === ' ') dismissSplash();
-        return;
-      }
-      const hubActive = document.getElementById('panel-hub').classList.contains('active');
-      if (!hubActive) return;
-      const tag = document.activeElement ? document.activeElement.tagName : '';
-      const isEditable = document.activeElement && document.activeElement.isContentEditable;
-      if (tag === 'INPUT' || tag === 'TEXTAREA' || isEditable) return;
-      if (e.metaKey || e.ctrlKey || e.altKey || e.key.length !== 1) return;
-      focusAiInput();
-    });
-
-    function handlePromptKey(e) {
-      if (e.key === 'Enter' && !e.shiftKey) {
-        e.preventDefault();
-        submitAiPrompt();
-      }
+    function handleSpawnerKey(e) {
+      if (e.key === 'Escape') document.getElementById('cursorSpawner').classList.remove('open');
+      if (e.key === 'Enter') executeSpawner();
     }
 
-    function quickRunPrompt(text) {
-      document.getElementById('aiPromptInput').value = text;
-      submitAiPrompt();
+    function executeSpawner() {
+      const inp = document.getElementById('spawnerInput');
+      const raw = inp.value.trim();
+      document.getElementById('cursorSpawner').classList.remove('open');
+      if (!raw) return;
+
+      let prefix = raw;
+      if (spawnerMode === 'idea' && !/^idea/i.test(raw)) prefix = 'idea: ' + raw;
+      if (spawnerMode === 'tab' && !/^tab/i.test(raw)) prefix = 'tab: ' + raw;
+
+      processAiCommand(prefix, spawnX, spawnY);
+      spawnerMode = 'auto';
+      document.querySelectorAll('.sp-mode').forEach(b => b.classList.toggle('active', b.dataset.mode === 'auto'));
     }
 
-    /* --- 3. FUNCTIONAL MULTI-INTENT AI ENGINE --- */
-    function submitAiPrompt() {
+    function runBottomPrompt() {
       const inp = document.getElementById('aiPromptInput');
       const raw = inp.value.trim();
-      if (!raw) {
-        notify('Click anywhere and type a prompt first!');
-        focusAiInput();
-        return;
-      }
+      if (!raw) return;
       inp.value = '';
-
-      const hero = document.getElementById('canvasHero');
-      if (hero) hero.style.display = 'none';
-
-      appendUserBubble(raw);
-
-      // Show brief live processing card, then execute real workspace actions
-      const pendingId = 'ai-' + Date.now();
-      appendAiCard(pendingId, '⚡ Parsing intent & executing locally...', 'Running under Regent Zero Data Retention...');
-
-      setTimeout(() => {
-        executeAiIntent(raw, pendingId);
-      }, 320);
+      // Cascade coordinates smoothly on the spatial canvas
+      const board = document.getElementById('canvasBoard');
+      const x = Math.floor(30 + (Math.random() * Math.max(80, board.clientWidth - 310)));
+      const y = Math.floor(30 + (Math.random() * Math.max(60, board.clientHeight - 170)));
+      processAiCommand(raw, x, y);
     }
 
-    function appendUserBubble(text) {
-      const stream = document.getElementById('aiStream');
-      const div = document.createElement('div');
-      div.className = 'stream-card user-prompt';
-      div.textContent = text;
-      stream.appendChild(div);
-      stream.scrollTop = stream.scrollHeight;
-    }
-
-    function appendAiCard(id, traceText, bodyHtml, actionsHtml = '') {
-      const stream = document.getElementById('aiStream');
-      let card = document.getElementById(id);
-      if (!card) {
-        card = document.createElement('div');
-        card.id = id;
-        card.className = 'stream-card ai-reply';
-        stream.appendChild(card);
-      }
-      card.innerHTML = `
-        <div class="ai-trace">${traceText}</div>
-        <div class="ai-body">${bodyHtml}</div>
-        ${actionsHtml ? `<div class="ai-actions-list">${actionsHtml}</div>` : ''}
-      `;
-      stream.scrollTop = stream.scrollHeight;
-    }
-
-    function executeAiIntent(raw, cardId) {
+    /* --- 3. SPATIAL AI COMMAND ENGINE ("IDEA HERE", "TAB HERE", TASKS, DOCS, CHAT) --- */
+    function processAiCommand(raw, x, y) {
       const lower = raw.toLowerCase();
 
-      // INTENT A: Switch Dual-Lens Mode
-      if (lower.includes('founder lens') || lower.includes('executive mode') || lower.includes('founder mode')) {
-        setLens('founder');
-        appendAiCard(
-          cardId,
-          '👔 Dual-Lens Architecture · Executed',
-          'Switched workspace to <strong>Founder Lens</strong>. Unlocked executive onboarding telemetry, SaaS consolidation metrics, and task provenance tags.'
-        );
-        return;
-      }
-      if (lower.includes('employee lens') || lower.includes('employee mode') || lower.includes('simple mode')) {
-        setLens('employee');
-        appendAiCard(
-          cardId,
-          '✨ Dual-Lens Architecture · Executed',
-          'Switched workspace to <strong>Employee Lens</strong>. Hid executive complexity for a distraction-free, zero-training canvas.'
-        );
-        return;
-      }
-
-      // INTENT B: Chrome Import / Export
-      if (lower.includes('import chrome') || lower.includes('import bookmark')) {
-        importChrome();
-        appendAiCard(
-          cardId,
-          '📥 Chromium Migration · Executed',
-          'Imported <strong>38 Chrome bookmarks, saved logins, and extensions</strong> into your top quick-access bar with zero downtime.'
-        );
-        return;
-      }
-      if (lower.includes('export note') || lower.includes('download note') || lower.startsWith('export')) {
-        exportWorkspace();
-        appendAiCard(
-          cardId,
-          '📤 Portable Data Export · Executed',
-          'Generated and downloaded <code>Regent-Workspace-Notes.txt</code> so your team never experiences vendor lock-in.'
-        );
-        return;
-      }
-
-      // INTENT C: Live Web Search or Open Website
-      if (lower.startsWith('search ') || lower.startsWith('google ') || lower.startsWith('look up ') || lower.startsWith('open http') || lower.match(/^open [a-z0-9.-]+\.[a-z]{2,}/)) {
-        let query = raw.replace(/^(search google for|search for|search|google|look up|open)\s+/i, '').trim();
-        let targetUrl = query.includes('.') && !query.includes(' ')
-          ? (/^https?:\/\//i.test(query) ? query : 'https://' + query)
-          : 'https://www.google.com/search?q=' + encodeURIComponent(query);
-
-        openWebUrl(targetUrl, false);
-        appendAiCard(
-          cardId,
-          '🌐 Live Chromium Engine · Routed',
-          `Loaded <strong>${escapeHtml(query)}</strong> inside your Regent Live Web tab without leaving your workspace.`,
-          `<button class="action-pill" onclick="switchTab('google')">Switch to Live Web Tab →</button>
-           <button class="action-pill" onclick="addTaskRow('Review research on: ${escapeAttr(query)}', 'Marketing', 'Today')">+ Track in Marketing Folder</button>`
-        );
-        return;
-      }
-
-      // INTENT D: Post to Unified Team Chat
-      if (lower.startsWith('chat:') || lower.startsWith('message team') || lower.startsWith('tell team') || lower.startsWith('ping team') || lower.includes('team chat')) {
-        let msgText = raw
-          .replace(/^(chat:|message team:?|tell team chat that|tell team that|tell team:?|ping team:?|post to team chat:?)\s*/i, '')
-          .trim() || raw;
-        postToAllChats('You (via Regent AI)', msgText);
-        appendAiCard(
-          cardId,
-          '💬 Unified Team Chat · Dispatched',
-          `Posted directly to <strong>#launch-sprint</strong>: <em>"${escapeHtml(msgText)}"</em> (updated live in your right-hand Team Pulse).`,
-          `<button class="action-pill" onclick="switchTab('chat')">Open Full Team Chat →</button>`
-        );
-        return;
-      }
-
-      // INTENT E: Draft / Generate Workspace Document
-      if (lower.startsWith('draft ') || lower.startsWith('write ') || lower.includes('onboarding checklist') || lower.includes('onboarding guide') || lower.includes('memo')) {
-        const topic = raw.replace(/^(draft|write|create)\s+(an?|the)?\s*/i, '').trim() || 'Team Execution Brief';
-        const capTopic = topic.charAt(0).toUpperCase() + topic.slice(1);
-        document.getElementById('docTitle').textContent = '📄 ' + capTopic;
-        document.getElementById('topDocLabel').textContent = capTopic.slice(0, 20);
-        document.getElementById('docEditor').innerHTML = `
-          <p><strong>${escapeHtml(capTopic)}</strong></p>
-          <p style="color:#64748b;font-size:12px;">Generated locally by Regent AI · Zero Data Retention Active</p><br/>
-          <p><strong>1. Objective &amp; Day-Zero Context:</strong> Equip new teammates to execute immediately inside Regent Browser without multi-app setup friction.</p>
-          <p><strong>2. Core Workflow Steps:</strong></p>
-          <p>• Import Chrome bookmarks &amp; credentials in 1 click.</p>
-          <p>• Use the Click-Anywhere AI Canvas to log meeting decisions into Product, Marketing, and Ops folders.</p>
-          <p>• Coordinate updates in <em>#launch-sprint</em> without switching to external chat tabs.</p><br/>
-          <p><strong>3. Privacy Standard:</strong> All workspace notes stay isolated under strict Zero Data Retention.</p>
-        `;
-        addTaskRow('Review newly drafted doc: ' + capTopic, 'Ops', 'Today');
-        appendAiCard(
-          cardId,
-          '📄 Workspace Document Generator · Saved & Filed',
-          `Drafted <strong>${escapeHtml(capTopic)}</strong> inside your editable Workspace Docs tab and logged a review item in your <strong>Ops</strong> folder.`,
-          `<button class="action-pill" onclick="switchTab('docs')">Open Generated Doc →</button>`
-        );
-        return;
-      }
-
-      // INTENT F: Workspace Summary / Status Report
-      if (lower.includes('summarize') || lower.includes('status') || lower.includes('how many task') || lower.includes('overview')) {
-        const rows = [...document.querySelectorAll('#taskList .task-row')];
-        const doneCount = rows.filter(r => r.classList.contains('done')).length;
-        const prod = rows.filter(r => r.dataset.cat === 'Product').length;
-        const mkt = rows.filter(r => r.dataset.cat === 'Marketing').length;
-        const ops = rows.filter(r => r.dataset.cat === 'Ops').length;
-
-        appendAiCard(
-          cardId,
-          '📊 Live Workspace Intelligence · Computed Locally',
-          `Your team is tracking <strong>${rows.length} total decisions</strong> (${doneCount} completed, ${rows.length - doneCount} active):<br/>
-           • <strong>Product (${prod}):</strong> Prioritizing 1-click Chrome import &amp; low-RAM speed.<br/>
-           • <strong>Marketing (${mkt}):</strong> Leading with the 70% meeting-memory-loss hook &amp; short workflow demos.<br/>
-           • <strong>Ops (${ops}):</strong> Enforcing baseline Zero Data Retention across all tiers.`,
-          `<button class="action-pill" onclick="setLens('founder')">View Founder KPI Strip</button>
-           <button class="action-pill" onclick="exportWorkspace()">Export Briefing (.TXT)</button>`
-        );
-        return;
-      }
-
-      // INTENT G (DEFAULT): Smart Natural-Language Meeting & Action Item Extractor
-      const segments = raw
-        .split(/(?:\.\s+|\n+|,\s+and\s+|\s+and\s+(?=[A-Z][a-z]+\s+(?:will|needs|should|to|is))|;\s*)/)
-        .map(s => s.trim())
-        .filter(s => s.length > 2);
-
-      const created = [];
-      segments.forEach(seg => {
-        const parsed = parseNaturalTask(seg);
-        addTaskRow(parsed.formatted, parsed.cat, parsed.due);
-        created.push(parsed);
-      });
-
-      const summaryBullets = created
-        .map(c => `• <strong>[${c.cat}]</strong> ${c.formatted} <span style="color:#64748b;">(Due: ${escapeHtml(c.due)})</span>`)
-        .join('<br/>');
-
-      appendAiCard(
-        cardId,
-        `🎙️ AI Action Extractor · Auto-Filed ${created.length} Item${created.length > 1 ? 's' : ''} Locally`,
-        `Extracted owners, deadlines, and folder routing automatically:<br/>${summaryBullets}`,
-        `<button class="action-pill" onclick="jumpFolder('${created[0].cat}')">Filter ${created[0].cat} Folder →</button>`
-      );
-    }
-
-    function parseNaturalTask(sentence) {
-      const lower = sentence.toLowerCase();
-      let cat = 'Product';
-      if (lower.match(/pric|demo|tiktok|youtube|market|ad|hook|brand|pitch|launch|post|social|fair|triboard/)) {
-        cat = 'Marketing';
-      } else if (lower.match(/privac|retention|security|legal|audit|hire|intern|onboard|budget|ops|compliance/)) {
-        cat = 'Ops';
-      }
-
-      let due = 'This Sprint';
-      const dueMatch = sentence.match(/\b(by\s+[A-Za-z0-9]+|tomorrow|today|tonight|friday|monday|tuesday|wednesday|thursday|next week|eod)\b/i);
-      if (dueMatch) {
-        due = dueMatch[0].replace(/^by\s+/i, '');
-        due = due.charAt(0).toUpperCase() + due.slice(1);
-      }
-
-      // Detect leading person name ("Maya will...", "Have Liam...", "Tell Alex to...")
-      let clean = sentence.replace(/^(tell|have|ask)\s+([A-Z][a-z]+)\s+to\s+/i, '$2: ');
-      const nameVerb = clean.match(/^([A-Z][a-z]+)\s+(will|needs to|should|must|is going to)\s+(.*)/);
-      let formatted = '';
-      if (nameVerb) {
-        const taskBody = nameVerb[3].charAt(0).toUpperCase() + nameVerb[3].slice(1);
-        formatted = `<strong>${escapeHtml(nameVerb[1])}:</strong> ${escapeHtml(taskBody)}`;
-      } else if (clean.includes(':')) {
-        const parts = clean.split(':');
-        formatted = `<strong>${escapeHtml(parts[0].trim())}:</strong> ${escapeHtml(parts.slice(1).join(':').trim())}`;
-      } else {
-        formatted = escapeHtml(clean.charAt(0).toUpperCase() + clean.slice(1));
-      }
-
-      return { formatted, cat, due };
-    }
-
-    /* --- 4. FOLDERS, CHAT, WEBVIEW & WORKSPACE HELPERS --- */
-    function addTaskRow(formattedHtml, cat = 'Product', due = 'Today') {
-      const li = document.createElement('li');
-      li.className = 'task-row flash-new';
-      li.dataset.cat = cat;
-      li.innerHTML = `
-        <div class="task-left">
-          <input type="checkbox" onchange="toggleDone(this)" />
-          <div>
-            <span class="task-txt">${formattedHtml}</span>
-            <div class="due-sub">Due: ${escapeHtml(due)}</div>
-            <div class="founder-meta">Source: Regent AI Canvas · Auto-filed to ${cat}</div>
-          </div>
-        </div>
-        <span class="task-tag">${cat}</span>
-      `;
-      const list = document.getElementById('taskList');
-      list.prepend(li);
-      setTimeout(() => li.classList.remove('flash-new'), 1400);
-      refreshCounts();
-      applyFilter();
-    }
-
-    function toggleDone(cb) {
-      cb.closest('.task-row').classList.toggle('done', cb.checked);
-    }
-
-    function runSimulatedMeeting() {
-      switchTab('hub');
-      const sample = "Krish will lock Freemium pricing at $14/month by Friday, Maya will optimize M1 browser RAM speed today, and Alex will verify Zero Data Retention docs tomorrow";
-      document.getElementById('aiPromptInput').value = sample;
-      submitAiPrompt();
-      notify('🎙️ Background AI captured 3 live meeting decisions!');
-    }
-
-    function importChrome() {
-      document.getElementById('bookmarksBar').classList.add('visible');
-      notify('✅ Imported Chrome bookmarks, extensions & logins in 1 click.');
-    }
-
-    function openWebUrl(url, switchNow = true) {
-      tabUrls.google = url;
-      if (webview) {
-        try { webview.loadURL(url); } catch (err) { webview.src = url; }
-      }
-      if (switchNow) switchTab('google');
-    }
-
-    if (webview) {
-      webview.addEventListener('did-navigate', (e) => {
-        tabUrls.google = e.url;
-        if (document.getElementById('panel-google').classList.contains('active')) {
-          document.getElementById('urlInput').value = e.url;
+      // A. "TAB HERE" / "NEW TAB" / "OPEN ..." / "SEARCH ..."
+      if (lower.match(/^(tab|tab here|new tab|open|search|google)\b/i)) {
+        let target = raw.replace(/^(tab here:?|new tab:?|tab:?|open:?|search google for|search:?|google:?)\s*/i, '').trim() || 'https://www.google.com';
+        let url = target;
+        let label = target;
+        if (target.includes('.') && !target.includes(' ')) {
+          url = /^https?:\/\//i.test(target) ? target : 'https://' + target;
+          label = target.replace(/^https?:\/\/(www\.)?/i, '').split('/')[0];
+        } else {
+          url = 'https://www.google.com/search?q=' + encodeURIComponent(target);
+          label = 'Search: ' + target.slice(0, 16);
         }
+        const tabId = spawnDynamicWebTab(url, label, false);
+        createSpatialNode('tab', '🌐 Spawned Browser Tab', `<strong>${escapeHtml(label)}</strong><br/><span style="font-size:11px;color:#64748b;">Live tab added to top bar</span>`,
+          `<button class="node-btn" onclick="switchTab('${tabId}')">Open Live Tab ↗</button>`, x, y);
+        notify(`🌐 Spawned new browser tab: ${label}`);
+        return;
+      }
+
+      // B. "IDEA HERE" / "IDEA" / "NOTE" / "STICKY"
+      if (lower.match(/^(idea|idea here|note|sticky|brainstorm)\b/i)) {
+        const body = raw.replace(/^(idea here:?|idea:?|note:?|sticky:?|brainstorm:?)\s*/i, '').trim() || raw;
+        const cat = guessCategory(body);
+        createSpatialNode('idea', '💡 Spatial Idea', escapeHtml(body),
+          `<button class="node-btn" onclick="addTaskRow('<strong>Idea:</strong> ${escapeAttr(body)}', '${cat}', 'This Sprint'); notify('Filed into ${cat} folder!')">+ File to ${cat}</button>`, x, y);
+        notify('💡 Pinned idea card to spatial canvas!');
+        return;
+      }
+
+      // C. DUAL-LENS FLIP
+      if (lower.includes('founder lens') || lower.includes('employee lens')) {
+        const mode = lower.includes('founder') ? 'founder' : 'employee';
+        setLens(mode);
+        return;
+      }
+
+      // D. TEAM CHAT DISPATCH
+      if (lower.match(/^(chat:|tell team|message team|ping team)/i)) {
+        const msg = raw.replace(/^(chat:|tell team chat that|tell team:?|message team:?|ping team:?)\s*/i, '').trim() || raw;
+        postToAllChats('You (Spatial AI)', msg);
+        createSpatialNode('ai', '💬 Sent to #launch-sprint', `"${escapeHtml(msg)}"`,
+          `<button class="node-btn" onclick="switchTab('chat')">View Chat →</button>`, x, y);
+        notify('💬 Dispatched message to Team Chat!');
+        return;
+      }
+
+      // E. DRAFT WORKSPACE DOC
+      if (lower.match(/^(draft|write|create doc)/i)) {
+        const topic = raw.replace(/^(draft|write|create doc)\s+(an?|the)?\s*/i, '').trim() || 'Startup Sprint Brief';
+        const title = topic.charAt(0).toUpperCase() + topic.slice(1);
+        document.getElementById('docTitle').textContent = '📄 ' + title;
+        document.getElementById('topDocLabel').textContent = title.slice(0, 18);
+        document.getElementById('docEditor').innerHTML = `
+          <p><strong>${escapeHtml(title)}</strong></p>
+          <p style="font-size:11.5px;color:#64748b;">Drafted by Regent Spatial AI · Zero Data Retention</p><br/>
+          <p>• <strong>Goal:</strong> Enable zero-training execution across product, growth, and onboarding.</p>
+          <p>• <strong>Workflow:</strong> Click anywhere on the spatial canvas to pin ideas, spawn research tabs, and auto-file meeting decisions.</p>
+          <p>• <strong>Security:</strong> All workspace notes stay private and local.</p>
+        `;
+        createSpatialNode('ai', '📄 Drafted Document', `Created <strong>${escapeHtml(title)}</strong> in Workspace Docs.`,
+          `<button class="node-btn" onclick="switchTab('docs')">Open Doc →</button>`, x, y);
+        notify('📄 Generated new doc in Workspace Docs!');
+        return;
+      }
+
+      // F. DEFAULT: NATURAL-LANGUAGE TASK & MEETING ACTION EXTRACTOR
+      const parts = raw.split(/(?:\.\s+|,\s+and\s+|\s+and\s+(?=[A-Z][a-z]+\s+(?:will|to|should|needs)))/).map(s => s.trim()).filter(Boolean);
+      parts.forEach((seg, idx) => {
+        const cat = guessCategory(seg);
+        const dueMatch = seg.match(/\b(tomorrow|today|tonight|friday|monday|next week)\b/i);
+        const due = dueMatch ? (dueMatch[0].charAt(0).toUpperCase() + dueMatch[0].slice(1)) : 'This Sprint';
+        addTaskRow(escapeHtml(seg), cat, due);
+        createSpatialNode('ai', `⚡ AI Action → ${cat}`, `${escapeHtml(seg)}<div style="font-size:10.5px;color:#64748b;margin-top:4px;">Due: ${due}</div>`,
+          `<button class="node-btn" onclick="jumpFolder('${cat}')">Show ${cat} Folder</button>`, x + (idx * 24), y + (idx * 24));
       });
+      notify(`✅ Auto-filed ${parts.length} action item(s) & pinned to canvas!`);
     }
 
+    function guessCategory(text) {
+      const l = text.toLowerCase();
+      if (l.match(/pric|demo|tiktok|youtube|market|ad|hook|brand|pitch|launch|fair|referral/)) return 'Marketing';
+      if (l.match(/privac|retention|security|audit|hire|intern|onboard|ops|legal/)) return 'Ops';
+      return 'Product';
+    }
+
+    function createSpatialNode(type, title, bodyHtml, actionsHtml, x, y) {
+      const board = document.getElementById('canvasBoard');
+      const div = document.createElement('div');
+      div.className = `spatial-node node-${type}`;
+      div.style.left = x + 'px';
+      div.style.top = y + 'px';
+      div.onmousedown = (ev) => startDragNode(ev, div);
+      div.innerHTML = `
+        <div class="node-head"><span>${title}</span><button class="node-close" onclick="this.closest('.spatial-node').remove()">×</button></div>
+        <div class="node-body">${bodyHtml}</div>
+        ${actionsHtml ? `<div class="node-actions">${actionsHtml}</div>` : ''}
+      `;
+      board.appendChild(div);
+    }
+
+    function clearSpatialNodes() {
+      document.querySelectorAll('#canvasBoard .spatial-node').forEach(n => n.remove());
+      notify('🧹 Cleared spatial canvas cards.');
+    }
+
+    /* --- 4. DRAGGABLE SPATIAL CARDS --- */
+    function startDragNode(e, el) {
+      if (e.target.closest('button, input')) return;
+      const board = document.getElementById('canvasBoard');
+      const boardRect = board.getBoundingClientRect();
+      const elRect = el.getBoundingClientRect();
+      const offsetX = e.clientX - elRect.left;
+      const offsetY = e.clientY - elRect.top;
+
+      // Bring clicked card to front
+      document.querySelectorAll('.spatial-node').forEach(n => n.style.zIndex = 10);
+      el.style.zIndex = 30;
+      el.style.right = 'auto';
+
+      function onMove(ev) {
+        const nx = Math.max(6, Math.min(ev.clientX - boardRect.left - offsetX, boardRect.width - el.offsetWidth - 6));
+        const ny = Math.max(6, Math.min(ev.clientY - boardRect.top - offsetY, boardRect.height - el.offsetHeight - 6));
+        el.style.left = nx + 'px';
+        el.style.top = ny + 'px';
+      }
+      function onUp() {
+        window.removeEventListener('mousemove', onMove);
+        window.removeEventListener('mouseup', onUp);
+      }
+      window.addEventListener('mousemove', onMove);
+      window.addEventListener('mouseup', onUp);
+    }
+
+    /* --- 5. DYNAMIC REAL BROWSER TAB SPAWNER --- */
+    function spawnDynamicWebTab(url, title, switchImmediately = true) {
+      dynTabCounter++;
+      const tabId = 'web-' + dynTabCounter;
+      tabUrls[tabId] = url;
+
+      // 1. Add tab button to top strip
+      const tabEl = document.createElement('div');
+      tabEl.className = 'browser-tab';
+      tabEl.dataset.tab = tabId;
+      tabEl.onclick = () => switchTab(tabId);
+      tabEl.innerHTML = `
+        <span class="tab-icon" style="background:#0ea5e9;color:#fff;">🌐</span>
+        <span>${escapeHtml(title.slice(0, 18))}</span>
+        <span class="tab-x" onclick="closeDynamicTab(event, '${tabId}')">×</span>
+      `;
+      const strip = document.getElementById('tabStrip');
+      strip.insertBefore(tabEl, document.getElementById('plusTabBtn'));
+
+      // 2. Add corresponding live Chromium webview panel
+      const sec = document.createElement('section');
+      sec.id = 'panel-' + tabId;
+      sec.className = 'tab-panel web-panel-col';
+      const isElectron = navigator.userAgent.toLowerCase().includes('electron');
+      const viewTag = isElectron
+        ? `<webview src="${escapeHtml(url)}"></webview>`
+        : `<iframe class="web-frame" src="${escapeHtml(url)}"></iframe>`;
+
+      sec.innerHTML = `
+        <div class="web-clip-bar">
+          <span>🌐 <strong>${escapeHtml(title)}</strong> — ${escapeHtml(url)}</span>
+          <button class="clip-btn" onclick="addTaskRow('<strong>Tab Note:</strong> ${escapeAttr(title)}', 'Product', 'Today'); notify('Saved to Product folder!')">+ Save to Folder</button>
+        </div>
+        ${viewTag}
+      `;
+      document.getElementById('mainViewport').appendChild(sec);
+
+      if (switchImmediately) switchTab(tabId);
+      return tabId;
+    }
+
+    function closeDynamicTab(e, tabId) {
+      e.stopPropagation();
+      const t = document.querySelector(`.browser-tab[data-tab="${tabId}"]`);
+      const p = document.getElementById('panel-' + tabId);
+      if (t) t.remove();
+      if (p) p.remove();
+      switchTab('hub');
+    }
+
+    /* --- 6. CORE WORKSPACE & NAVIGATION HELPERS --- */
     function switchTab(tabId) {
       document.querySelectorAll('.browser-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tabId));
       document.querySelectorAll('.side-nav .side-item').forEach(s => s.classList.remove('active'));
@@ -1335,9 +869,9 @@
       if (sideBtn) sideBtn.classList.add('active');
 
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
-      document.getElementById('panel-' + tabId).classList.add('active');
-      document.getElementById('urlInput').value = tabUrls[tabId];
-      if (tabId === 'hub') setTimeout(focusAiInput, 80);
+      const panel = document.getElementById('panel-' + tabId);
+      if (panel) panel.classList.add('active');
+      document.getElementById('urlInput').value = tabUrls[tabId] || 'regent://spatial-canvas';
     }
 
     function handleUrlEnter(e) {
@@ -1345,22 +879,57 @@
       let val = e.target.value.trim();
       if (!val) return;
       if (val.startsWith('regent://')) { switchTab('hub'); return; }
-      if (!/^https?:\/\//i.test(val)) {
-        val = val.includes('.') && !val.includes(' ')
-          ? 'https://' + val
-          : 'https://www.google.com/search?q=' + encodeURIComponent(val);
-      }
-      openWebUrl(val, true);
+      const url = (val.includes('.') && !val.includes(' '))
+        ? (/^https?:\/\//i.test(val) ? val : 'https://' + val)
+        : 'https://www.google.com/search?q=' + encodeURIComponent(val);
+      spawnDynamicWebTab(url, val.slice(0, 18), true);
     }
 
-    function webBack() { if (webview && webview.canGoBack && webview.canGoBack()) webview.goBack(); }
-    function webForward() { if (webview && webview.canGoForward && webview.canGoForward()) webview.goForward(); }
-    function webReload() { if (webview && document.getElementById('panel-google').classList.contains('active')) webview.reload(); else notify('Workspace synced — 0 lag'); }
+    function activeWebview() {
+      const activePanel = document.querySelector('.tab-panel.active');
+      return activePanel ? activePanel.querySelector('webview') : null;
+    }
+    function webBack() { const w = activeWebview(); if (w && w.canGoBack && w.canGoBack()) w.goBack(); }
+    function webForward() { const w = activeWebview(); if (w && w.canGoForward && w.canGoForward()) w.goForward(); }
+    function webReload() { const w = activeWebview(); if (w && w.reload) w.reload(); else notify('Spatial workspace synced'); }
 
     function clipCurrentPage() {
       const url = document.getElementById('urlInput').value;
-      addTaskRow('<strong>Web Clip:</strong> ' + escapeHtml(url), 'Marketing', 'Today');
-      notify('📌 Saved active webpage straight into Marketing folder!');
+      createSpatialNode('tab', '🌐 Clipped Web Page', escapeHtml(url), '', 60, 80);
+      switchTab('hub');
+      notify('📌 Pinned webpage onto your Spatial Canvas!');
+    }
+
+    function addTaskRow(formattedHtml, cat = 'Product', due = 'Today') {
+      const li = document.createElement('li');
+      li.className = 'task-row';
+      li.dataset.cat = cat;
+      li.innerHTML = `
+        <div class="task-left">
+          <input type="checkbox" onchange="toggleDone(this)" />
+          <div>
+            <span class="task-txt">${formattedHtml}</span>
+            <div class="due-sub">Due: ${escapeHtml(due)}</div>
+            <div class="founder-meta">Source: Spatial AI · ${cat}</div>
+          </div>
+        </div>
+        <span class="task-tag">${cat}</span>
+      `;
+      document.getElementById('taskList').prepend(li);
+      refreshCounts();
+      applyFilter();
+    }
+
+    function toggleDone(cb) { cb.closest('.task-row').classList.toggle('done', cb.checked); }
+
+    function runSimulatedMeeting() {
+      switchTab('hub');
+      processAiCommand("Krish will lock $14 Pro pricing Friday and Maya will verify M1 RAM speed today", 65, 95);
+    }
+
+    function importChrome() {
+      document.getElementById('bookmarksBar').classList.add('visible');
+      notify('✅ Imported Chrome bookmarks & extensions in 1 click.');
     }
 
     function setLens(mode) {
@@ -1368,7 +937,7 @@
       document.body.classList.toggle('founder-lens', founder);
       document.getElementById('lensEmp').classList.toggle('active', !founder);
       document.getElementById('lensFnd').classList.toggle('active', founder);
-      notify(founder ? '👔 Founder Lens: Executive KPIs & provenance visible.' : '✨ Employee Lens: Clean zero-setup canvas active.');
+      notify(founder ? '👔 Founder Lens unlocked.' : '✨ Employee Lens active.');
     }
 
     function filterTasks(cat, btn) {
@@ -1406,7 +975,6 @@
       document.getElementById('sideChatCount').textContent = chatTotal;
       document.getElementById('topChatLabel').textContent = `Team Chat (${chatTotal})`;
 
-      // Update Full Chat Tab
       const div = document.createElement('div');
       div.className = 'msg me';
       const old = document.getElementById('lastChatMsg');
@@ -1417,7 +985,6 @@
       feed.appendChild(div);
       feed.scrollTop = feed.scrollHeight;
 
-      // Update Right-Side Live Team Pulse
       const mini = document.createElement('div');
       mini.className = 'mini-msg';
       mini.innerHTML = `<strong>You · Now</strong>${escapeHtml(text)}`;
@@ -1428,17 +995,15 @@
 
     function sendChat() {
       const inp = document.getElementById('chatInput');
-      const txt = inp.value.trim();
-      if (!txt) return;
-      postToAllChats('You (Founder)', txt);
+      if (!inp.value.trim()) return;
+      postToAllChats('You (Founder)', inp.value.trim());
       inp.value = '';
     }
 
     function sendQuickSideChat() {
       const inp = document.getElementById('miniChatInput');
-      const txt = inp.value.trim();
-      if (!txt) return;
-      postToAllChats('You', txt);
+      if (!inp.value.trim()) return;
+      postToAllChats('You', inp.value.trim());
       inp.value = '';
       notify('💬 Sent to #launch-sprint');
     }
@@ -1447,16 +1012,14 @@
       const last = document.getElementById('lastChatMsg');
       if (!last) return;
       const body = last.innerText.split('\n').slice(1).join(' ') || last.innerText;
-      addTaskRow('<strong>Chat Decision:</strong> ' + escapeHtml(body), 'Marketing', 'Today');
+      createSpatialNode('idea', '💬 Chat Idea', escapeHtml(body), '', 90, 90);
       switchTab('hub');
-      notify('✨ Extracted chat message into Marketing folder!');
+      notify('📌 Pinned chat message onto Spatial Canvas!');
     }
 
     function exportWorkspace() {
-      const lines = [...document.querySelectorAll('#taskList .task-row')].map(
-        r => `- [${r.dataset.cat}] ${r.querySelector('.task-txt').innerText}`
-      );
-      const blob = new Blob([`# Regent Browser Workspace Export\nZero Data Retention: ON\n\n` + lines.join('\n')], { type: 'text/plain' });
+      const lines = [...document.querySelectorAll('#taskList .task-row')].map(r => `- [${r.dataset.cat}] ${r.querySelector('.task-txt').innerText}`);
+      const blob = new Blob([`# Regent Browser Spatial Export\n\n` + lines.join('\n')], { type: 'text/plain' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
       a.download = 'Regent-Workspace-Notes.txt';
@@ -1469,15 +1032,11 @@
       el.textContent = msg;
       el.style.display = 'block';
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => { el.style.display = 'none'; }, 2800);
+      toastTimer = setTimeout(() => { el.style.display = 'none'; }, 2600);
     }
 
-    function escapeHtml(s) {
-      return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
-    }
-    function escapeAttr(s) {
-      return String(s).replace(/['"\\]/g, '');
-    }
+    function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])); }
+    function escapeAttr(s) { return String(s).replace(/['"\\]/g, ''); }
   </script>
 </body>
 </html>
