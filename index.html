@@ -22,6 +22,27 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif; }
     body { background: #041121; height: 100vh; overflow: hidden; display: flex; flex-direction: column; color: var(--navy); }
 
+    /* === FULL-SCREEN SPLASH WITH CLICK TO CONTINUE === */
+    .splash-overlay {
+      position: fixed; inset: 0; z-index: 10500;
+      background: radial-gradient(circle at 50% 38%, #ffffff 0%, #f1f5f9 68%, #e2eaf3 100%);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      transition: opacity 0.45s ease, transform 0.45s ease; cursor: pointer;
+    }
+    .splash-overlay.hidden { opacity: 0; transform: scale(1.03); pointer-events: none; }
+    .splash-big-wrap { width: 164px; height: 112px; margin-bottom: 14px; filter: drop-shadow(0 12px 24px rgba(37,165,247,0.24)); }
+    .splash-kicker { font-size: 11px; font-weight: 800; letter-spacing: 0.32em; color: var(--sky); text-transform: uppercase; opacity: 0; transform: translateY(8px); animation: fadeUp 0.45s ease 0.45s forwards; margin-bottom: 4px; }
+    .splash-brand { font-size: 46px; font-weight: 900; letter-spacing: 0.08em; color: #06294d; opacity: 0; transform: translateY(10px); animation: fadeUp 0.5s ease 0.6s forwards; }
+    .splash-sub { font-size: 17px; font-weight: 600; letter-spacing: 0.34em; color: #6c7e90; margin-top: 4px; padding-left: 0.34em; opacity: 0; transform: translateY(10px); animation: fadeUp 0.5s ease 0.72s forwards; }
+    .splash-continue-btn {
+      margin-top: 26px; background: linear-gradient(135deg, #25a5f7 0%, #0c82d1 100%);
+      color: #fff; border: none; padding: 12px 28px; border-radius: 999px;
+      font-size: 14px; font-weight: 800; letter-spacing: 0.04em; cursor: pointer;
+      box-shadow: 0 10px 26px rgba(37,165,247,0.34);
+      opacity: 0; transform: translateY(10px); animation: fadeUp 0.5s ease 0.9s forwards;
+    }
+    .splash-continue-btn:hover { filter: brightness(1.06); transform: translateY(-1px); }
+    
     .welcome-menu-screen {
       position: fixed; inset: 0; z-index: 10000;
       background: radial-gradient(circle at 50% 20%, #ffffff 0%, #eef5fc 55%, #d8e6f4 100%);
@@ -240,7 +261,21 @@
   </style>
 </head>
 <body>
-
+<!-- 0. FULL-SCREEN ANIMATED CROWN SPLASH (CLICK TO CONTINUE) -->
+  <div id="splashScreen" class="splash-overlay" onclick="enterCheckInMenu()">
+    <div class="splash-big-wrap">
+      <svg class="splash-crown-svg" viewBox="0 0 200 135" fill="none">
+        <path pathLength="100" d="M54 96 L100 14 L146 96" stroke="#25A5F7" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+        <path class="d2" pathLength="100" d="M46 96 L20 28 L100 94 L180 28 L154 96" stroke="#25A5F7" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+        <line class="d3" pathLength="100" x1="44" y1="114" x2="156" y2="114" stroke="#25A5F7" stroke-width="13" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div class="splash-kicker">Welcome To</div>
+    <div class="splash-brand">REGENT</div>
+    <div class="splash-sub">BROWSER</div>
+    <button type="button" class="splash-continue-btn">Click to Continue →</button>
+  </div>
+  
   <div id="welcomeMenuScreen" class="welcome-menu-screen">
     <div class="menu-stage">
       <div class="crown-hero">
@@ -294,7 +329,7 @@
         <div class="auth-row">
           <div class="auth-field">
             <label>Your Name</label>
-            <input id="authName" type="text" placeholder="Type your name..." value="Krish Roy" oninput="updatePreviewInitials()" />
+            <input id="authName" type="text" placeholder="Type your name..." value="" autocomplete="off" oninput="updatePreviewInitials()" />
           </div>
           <div class="auth-field">
             <label>Team Role</label>
@@ -535,8 +570,9 @@
               <span style="font-size:12px;color:var(--slate);margin-left:8px;" id="chatRoomSubtitle">Connected to room REGENT-FAIR · Real-time cross-device sync</span>
             </div>
             <div style="display:flex;gap:7px;">
+              <button class="btn-soft" onclick="clearChatHistory()">🗑️ Clear Chat</button>
               <button class="btn-soft" onclick="openQrModal()">📱 Phone QR</button>
-              <button class="btn-primary" onclick="resetForNextVisitor()">📸 New Visitor Avatar</button>
+              <button class="btn-primary" onclick="resetForNextVisitor()">📸 New Visitor</button>
             </div>
           </div>
 
