@@ -1,0 +1,29 @@
+{
+  "name": "regent-browser",
+  "productName": "Regent Browser",
+  "version": "1.0.0",
+  "description": "The Anti-Clutter AI Workspace Browser",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --mac zip"
+  },
+  "build": {
+    "appId": "com.krishroy.regentbrowser",
+    "productName": "Regent Browser",
+    "mac": {
+      "category": "public.app-category.productivity",
+      "target": [
+        {
+          "target": "zip",
+          "arch": ["universal"]
+        }
+      ],
+      "identity": null
+    }
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  }
+}

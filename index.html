@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Regent Browser</title>
+  <style>
+    :root {
+      --sky: #25a5f7;
+      --sky-dark: #0f86d6;
+      --navy: #071e36;
+      --slate: #64748b;
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --green: #10b981;
+      --green-bg: rgba(16, 185, 129, 0.14);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif; }
+    body { background: #041121; height: 100vh; overflow: hidden; display: flex; flex-direction: column; color: var(--navy); }
+
+    /* Draggable Native Mac Window Titlebar */
+    .browser-chrome {
+      background: linear-gradient(180deg, #09203a 0%, #07192e 100%);
+      color: #fff;
+      padding: 10px 12px 0 82px; /* Space on left for real Mac red/yellow/green window dots */
+      user-select: none;
+      border-bottom: 1px solid #163354;
+      -webkit-app-region: drag;
+    }
+    .tab-strip { display: flex; align-items: center; gap: 6px; overflow-x: auto; }
+    .browser-tab, .new-tab-btn, button, input, textarea { -webkit-app-region: no-drag; }
+
+    .browser-tab {
+      display: flex; align-items: center; gap: 8px; padding: 8px 14px;
+      background: rgba(255, 255, 255, 0.06); color: #cbd5e1;
+      border-radius: 10px 10px 0 0; font-size: 12.5px; font-weight: 600;
+      cursor: pointer; border: 1px solid transparent; border-bottom: none; white-space: nowrap;
+    }
+    .browser-tab:hover { background: rgba(255, 255, 255, 0.11); color: #fff; }
+    .browser-tab.active { background: #102a49; color: #fff; border-color: #1f446e; }
+    .tab-icon {
+      width: 16px; height: 16px; display: inline-flex; align-items: center;
+      justify-content: center; border-radius: 4px; font-size: 11px; font-weight: 800;
+    }
+    .new-tab-btn {
+      background: transparent; border: none; color: #94a3b8; font-size: 18px;
+      width: 28px; height: 28px; border-radius: 6px; cursor: pointer; margin-bottom: 4px;
+    }
+    .new-tab-btn:hover { background: rgba(255,255,255,0.1); color: #fff; }
+
+    .nav-bar {
+      background: #102a49; padding: 8px 14px; display: flex; align-items: center;
+      gap: 10px; border-bottom: 1px solid #1b3d63;
+    }
+    .nav-btns { display: flex; gap: 4px; }
+    .icon-btn {
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.08);
+      color: #cbd5e1; width: 30px; height: 30px; border-radius: 7px; cursor: pointer; font-size: 13px;
+    }
+    .icon-btn:hover { background: rgba(255,255,255,0.14); color: #fff; }
+
+    .omnibox {
+      flex: 1; background: #07182c; border: 1px solid #234b78; border-radius: 9px;
+      padding: 6px 12px; display: flex; align-items: center; gap: 8px; color: #e2e8f0;
+    }
+    .lock-badge { color: var(--green); font-size: 12px; font-weight: 700; }
+    .omnibox input { flex: 1; background: transparent; border: none; outline: none; color: #f8fafc; font-size: 13px; }
+
+    .toolbar-pills { display: flex; align-items: center; gap: 8px; }
+    .pill-zdr {
+      background: var(--green-bg); color: #34d399; border: 1px solid rgba(52, 211, 153, 0.35);
+      padding: 5px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; white-space: nowrap;
+    }
+    .pill-ram {
+      background: rgba(37, 165, 247, 0.14); color: #7dd3fc; border: 1px solid rgba(125, 211, 252, 0.25);
+      padding: 5px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 600; white-space: nowrap;
+    }
+
+    .browser-body { flex: 1; display: flex; overflow: hidden; background: var(--bg); }
+    .sidebar {
+      width: 235px; background: #0a213b; color: #e2e8f0; padding: 16px 12px;
+      display: flex; flex-direction: column; justify-content: space-between;
+      border-right: 1px solid #17375c; flex-shrink: 0;
+    }
+    .brand-lockup {
+      display: flex; align-items: center; gap: 10px; padding: 4px 8px 16px;
+      border-bottom: 1px solid rgba(255,255,255,0.08); margin-bottom: 14px;
+    }
+    .crown-logo { width: 34px; height: 26px; flex-shrink: 0; }
+    .brand-title { font-size: 15px; font-weight: 800; letter-spacing: 0.06em; color: #fff; line-height: 1.1; }
+    .brand-sub { font-size: 10px; letter-spacing: 0.18em; color: #7dd3fc; font-weight: 600; }
+
+    .side-label { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.08em; color: #64748b; font-weight: 700; padding: 0 8px; margin: 12px 0 6px; }
+    .side-nav { display: flex; flex-direction: column; gap: 4px; }
+    .side-item {
+      display: flex; align-items: center; justify-content: space-between; padding: 8px 10px;
+      border-radius: 8px; font-size: 13px; font-weight: 500; color: #cbd5e1;
+      cursor: pointer; border: none; background: transparent; text-align: left; width: 100%;
+    }
+    .side-item:hover { background: rgba(255,255,255,0.07); color: #fff; }
+    .side-item.active { background: rgba(37, 165, 247, 0.2); color: #fff; font-weight: 600; border: 1px solid rgba(37,165,247,0.35); }
+    .count-chip { background: rgba(255,255,255,0.12); font-size: 11px; padding: 1px 7px; border-radius: 999px; font-weight: 700; }
+
+    .ai-recorder-box { background: linear-gradient(145deg, #102e52, #0b223e); border: 1px solid #214d7d; border-radius: 12px; padding: 12px; font-size: 12px; }
+    .rec-header { display: flex; align-items: center; gap: 7px; font-weight: 700; color: #fff; margin-bottom: 6px; }
+    .pulse { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.2); }
+    .side-action-btn {
+      margin-top: 8px; width: 100%; padding: 7px 10px; border-radius: 7px;
+      border: 1px solid rgba(255,255,255,0.16); background: rgba(255,255,255,0.08);
+      color: #fff; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .side-action-btn:hover { background: var(--sky); border-color: var(--sky); }
+
+    .viewport { flex: 1; overflow-y: auto; padding: 22px 26px; position: relative; }
+    .viewport.web-mode { padding: 0; overflow: hidden; display: flex; flex-direction: column; }
+    .tab-panel { display: none; height: 100%; }
+    .tab-panel.active { display: block; }
+    #panel-google.active { display: flex; flex-direction: column; height: 100%; }
+
+    .hub-banner {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 18px 22px; display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 16px; margin-bottom: 18px;
+    }
+    .hub-banner h1 { font-size: 20px; font-weight: 800; }
+    .hub-banner p { font-size: 13.5px; color: var(--slate); margin-top: 3px; }
+
+    .lens-switch { display: inline-flex; background: #eef2f6; padding: 4px; border-radius: 10px; border: 1px solid var(--border); }
+    .lens-opt { border: none; background: transparent; padding: 8px 14px; border-radius: 7px; font-size: 12.5px; font-weight: 700; color: var(--slate); cursor: pointer; }
+    .lens-opt.active { background: var(--navy); color: #fff; }
+
+    .founder-metrics { display: none; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 18px; }
+    body.founder-lens .founder-metrics { display: grid; }
+    .metric-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+    .metric-label { font-size: 11.5px; font-weight: 700; color: var(--slate); text-transform: uppercase; }
+    .metric-val { font-size: 22px; font-weight: 800; margin-top: 4px; }
+    .metric-sub { font-size: 12px; color: var(--green); font-weight: 600; margin-top: 2px; }
+
+    .quick-bar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; }
+    .q-btn { background: var(--surface); border: 1px solid var(--border); color: var(--navy); padding: 8px 14px; border-radius: 9px; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+    .q-btn:hover { border-color: var(--sky); color: var(--sky-dark); }
+
+    .hub-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 18px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; }
+    .card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .card-head h2 { font-size: 15.5px; font-weight: 800; }
+    .card-desc { font-size: 13px; color: var(--slate); margin-bottom: 12px; }
+
+    textarea.capture-box {
+      width: 100%; min-height: 98px; border: 1px solid var(--border); border-radius: 10px;
+      padding: 11px 13px; font-size: 13.5px; background: #f8fafc; margin-bottom: 10px;
+    }
+    .primary-btn { background: var(--sky); color: #fff; border: none; padding: 9px 16px; border-radius: 9px; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .sample-btn { background: transparent; border: 1px solid var(--border); color: var(--slate); padding: 9px 12px; border-radius: 9px; font-size: 12.5px; font-weight: 600; cursor: pointer; margin-left: 6px; }
+
+    .filter-pills { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+    .f-pill { padding: 5px 11px; border-radius: 999px; border: 1px solid var(--border); background: #f8fafc; font-size: 12px; font-weight: 700; color: var(--slate); cursor: pointer; }
+    .f-pill.active { background: rgba(37, 165, 247, 0.14); border-color: var(--sky); color: var(--sky-dark); }
+
+    .task-ul { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+    .task-row { border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 13px; }
+    .task-left { display: flex; align-items: center; gap: 9px; }
+    .task-tag { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 6px; background: #e0f2fe; color: #0369a1; }
+    .founder-meta { display: none; font-size: 11px; color: var(--slate); margin-top: 3px; }
+    body.founder-lens .founder-meta { display: block; }
+
+    /* Live Webview Strip */
+    .web-clip-bar {
+      background: #fff; border-bottom: 1px solid var(--border); padding: 8px 16px;
+      display: flex; justify-content: space-between; align-items: center; font-size: 12.5px;
+    }
+    webview { flex: 1; width: 100%; height: 100%; border: none; background: #fff; }
+
+    .chat-box { max-width: 820px; margin: 0 auto; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; display: flex; flex-direction: column; height: calc(100vh - 165px); }
+    .chat-header { padding: 14px 18px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+    .chat-feed { flex: 1; padding: 16px 18px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+    .msg { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; max-width: 82%; font-size: 13.5px; }
+    .msg strong { display: block; font-size: 12.5px; margin-bottom: 3px; }
+    .msg.me { align-self: flex-end; background: #e0f2fe; border-color: #bae6fd; }
+    .chat-input-row { padding: 12px 16px; border-top: 1px solid var(--border); display: flex; gap: 8px; }
+    .chat-input-row input { flex: 1; padding: 9px 12px; border: 1px solid var(--border); border-radius: 8px; }
+
+    .doc-sheet { max-width: 780px; margin: 0 auto; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 28px 34px; }
+    .doc-editor { margin-top: 14px; min-height: 240px; padding: 14px; border: 1px solid var(--border); border-radius: 10px; background: #fcfdff; font-size: 14px; line-height: 1.6; }
+
+    .clip-btn { background: #f0f9ff; border: 1px solid #bae6fd; color: #0369a1; padding: 6px 10px; border-radius: 8px; font-size: 11.5px; font-weight: 700; cursor: pointer; }
+    .toast-pop { position: fixed; bottom: 20px; right: 24px; background: var(--navy); color: #fff; padding: 11px 16px; border-radius: 10px; font-size: 13px; font-weight: 600; display: none; z-index: 99; }
+  </style>
+</head>
+<body>
+
+  <div class="browser-chrome">
+    <div class="tab-strip">
+      <div class="browser-tab active" data-tab="hub" onclick="switchTab('hub')">
+        <span class="tab-icon" style="background:#1799eb;color:#fff;">♛</span>
+        <span>Regent Hub — Workspace</span>
+      </div>
+      <div class="browser-tab" data-tab="google" onclick="switchTab('google')">
+        <span class="tab-icon" style="background:#fff;color:#ea4335;">G</span>
+        <span>Live Web / Google</span>
+      </div>
+      <div class="browser-tab" data-tab="chat" onclick="switchTab('chat')">
+        <span class="tab-icon" style="background:#10b981;color:#fff;">#</span>
+        <span>Team Chat (3)</span>
+      </div>
+      <div class="browser-tab" data-tab="docs" onclick="switchTab('docs')">
+        <span class="tab-icon" style="background:#3b82f6;color:#fff;">≡</span>
+        <span>Day-Zero Onboarding Doc</span>
+      </div>
+      <button class="new-tab-btn" title="Open Live Web Tab" onclick="switchTab('google')">+</button>
+    </div>
+  </div>
+
+  <div class="nav-bar">
+    <div class="nav-btns">
+      <button class="icon-btn" onclick="webBack()">←</button>
+      <button class="icon-btn" onclick="webForward()">→</button>
+      <button class="icon-btn" onclick="webReload()">↻</button>
+    </div>
+    <div class="omnibox">
+      <span class="lock-badge">🔒 Regent Shield</span>
+      <input id="urlInput" type="text" value="regent://workspace/day-zero-hub" onkeydown="handleUrlEnter(event)" />
+    </div>
+    <div class="toolbar-pills">
+      <div class="pill-ram">⚡ Low RAM: 142 MB</div>
+      <div class="pill-zdr">🛡️ Zero Data Retention: ON</div>
+    </div>
+  </div>
+
+  <div class="browser-body">
+    <aside class="sidebar">
+      <div>
+        <div class="brand-lockup">
+          <svg class="crown-logo" viewBox="0 0 140 95" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M18 70L8 20L46 48L70 10L94 48L132 20L122 70H18Z" stroke="#25A5F7" stroke-width="10" stroke-linejoin="round"/>
+            <path d="M44 70L70 46L96 70" stroke="#25A5F7" stroke-width="9" stroke-linejoin="round"/>
+            <rect x="18" y="78" width="104" height="10" rx="3" fill="#25A5F7"/>
+          </svg>
+          <div>
+            <div class="brand-title">REGENT</div>
+            <div class="brand-sub">BROWSER</div>
+          </div>
+        </div>
+
+        <div class="side-label">Workspace &amp; Web</div>
+        <div class="side-nav">
+          <button class="side-item active" id="side-hub" onclick="switchTab('hub')"><span>♛ Regent Workspace</span></button>
+          <button class="side-item" id="side-google" onclick="switchTab('google')"><span>🌐 Live Google Browse</span></button>
+          <button class="side-item" id="side-chat" onclick="switchTab('chat')"><span>💬 Unified Team Chat</span><span class="count-chip">3</span></button>
+          <button class="side-item" id="side-docs" onclick="switchTab('docs')"><span>📄 Onboarding Brief</span></button>
+        </div>
+
+        <div class="side-label">Auto-Sorted Folders</div>
+        <div class="side-nav">
+          <button class="side-item" onclick="jumpFolder('Product')"><span>📁 Product Sprint</span><span class="count-chip" id="cnt-Product">1</span></button>
+          <button class="side-item" onclick="jumpFolder('Marketing')"><span>📁 Marketing &amp; Demos</span><span class="count-chip" id="cnt-Marketing">1</span></button>
+          <button class="side-item" onclick="jumpFolder('Ops')"><span>📁 Ops &amp; Privacy</span><span class="count-chip" id="cnt-Ops">1</span></button>
+        </div>
+      </div>
+
+      <div class="ai-recorder-box">
+        <div class="rec-header"><span class="pulse"></span><span>Background AI Listener</span></div>
+        <div style="color:#94a3b8; line-height:1.4;">Auto-capturing meeting decisions locally. Never trains public AI.</div>
+        <button class="side-action-btn" onclick="loadSampleTranscript()">+ Simulate Live Meeting</button>
+      </div>
+    </aside>
+
+    <main class="viewport" id="mainViewport">
+      <!-- TAB 1: REGENT HUB -->
+      <section id="panel-hub" class="tab-panel active">
+        <div class="hub-banner">
+          <div>
+            <h1>The Anti-Clutter Workspace</h1>
+            <p>One lightweight browser replacing separate chat, AI meeting notes, and messy project folders.</p>
+          </div>
+          <div class="lens-switch">
+            <button id="lensEmp" class="lens-opt active" onclick="setLens('employee')">Employee Lens (Zero-Setup)</button>
+            <button id="lensFnd" class="lens-opt" onclick="setLens('founder')">Founder Lens (Executive)</button>
+          </div>
+        </div>
+
+        <div class="founder-metrics">
+          <div class="metric-card"><div class="metric-label">Day-Zero Readiness</div><div class="metric-val">4 min</div><div class="metric-sub">↓ vs. 2-week setup</div></div>
+          <div class="metric-card"><div class="metric-label">Decisions Captured</div><div class="metric-val" id="metricCount">3</div><div class="metric-sub">Auto-filed from speech</div></div>
+          <div class="metric-card"><div class="metric-label">SaaS Tools Replaced</div><div class="metric-val">4 Apps</div><div class="metric-sub">Slack + Otter + Drive + ClickUp</div></div>
+          <div class="metric-card"><div class="metric-label">AI Data Training</div><div class="metric-val">0%</div><div class="metric-sub">Zero Data Retention</div></div>
+        </div>
+
+        <div class="quick-bar">
+          <button class="q-btn" onclick="notify('✅ Imported 38 Chrome bookmarks, passwords & extensions in 1 click.')">📥 1-Click Chrome Import</button>
+          <button class="q-btn" onclick="exportWorkspace()">📤 Export Notes (.TXT)</button>
+          <button class="q-btn" onclick="switchTab('google')">🌐 Open Live Google Tab</button>
+          <button class="q-btn" onclick="switchTab('chat')">💬 Open Team Chat</button>
+        </div>
+
+        <div class="hub-grid">
+          <div class="card">
+            <div class="card-head">
+              <h2>🎙️ AI Meeting &amp; Note Extractor</h2>
+              <span style="font-size:11.5px; color:var(--green); font-weight:700;">● Local Processing</span>
+            </div>
+            <p class="card-desc">Paste raw meeting dialogue or type conversational sentences—Regent extracts owners and files tasks automatically.</p>
+            <textarea id="captureInput" class="capture-box" placeholder="Type a sentence like: 'Krish will finalize the Freemium pricing slide by Friday'..."></textarea>
+            <div>
+              <button class="primary-btn" onclick="extractMeetingTask()">Extract &amp; Auto-File Decision</button>
+              <button class="sample-btn" onclick="loadSampleTranscript()">Load Sample Transcript</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2>📂 Auto-Populated Project Folders</h2>
+              <span style="font-size:12px; color:var(--slate);" id="folderStatus">Showing: All</span>
+            </div>
+            <div class="filter-pills">
+              <button class="f-pill active" onclick="filterTasks('All', this)">All</button>
+              <button class="f-pill" onclick="filterTasks('Product', this)">Product</button>
+              <button class="f-pill" onclick="filterTasks('Marketing', this)">Marketing</button>
+              <button class="f-pill" onclick="filterTasks('Ops', this)">Ops</button>
+            </div>
+            <ul id="taskList" class="task-ul">
+              <li class="task-row" data-cat="Product">
+                <div class="task-left"><input type="checkbox" /><div><div><strong>Maya:</strong> Finalize 1-click Chrome extension import</div><div class="founder-meta">Source: Sprint Standup · Day-1 Must-Have</div></div></div>
+                <span class="task-tag">Product</span>
+              </li>
+              <li class="task-row" data-cat="Marketing">
+                <div class="task-left"><input type="checkbox" /><div><div><strong>Liam:</strong> Publish 45-sec workflow demo on YouTube &amp; X</div><div class="founder-meta">Source: Growth Sync · 70% Memory Hook</div></div></div>
+                <span class="task-tag">Marketing</span>
+              </li>
+              <li class="task-row" data-cat="Ops">
+                <div class="task-left"><input type="checkbox" /><div><div><strong>Alex:</strong> Audit Zero Data Retention architecture brief</div><div class="founder-meta">Source: Security Review · Trust Guarantee</div></div></div>
+                <span class="task-tag">Ops</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: REAL CHROMIUM WEBVIEW TAB -->
+      <section id="panel-google" class="tab-panel">
+        <div class="web-clip-bar">
+          <span>🌐 <strong>Live Chromium Engine:</strong> Browse any site or type a URL in the Regent address bar above.</span>
+          <button class="clip-btn" onclick="clipCurrentPage()">+ Clip Active Page to Regent Folder</button>
+        </div>
+        <webview id="liveWeb" src="https://www.google.com"></webview>
+      </section>
+
+      <!-- TAB 3: TEAM CHAT -->
+      <section id="panel-chat" class="tab-panel">
+        <div class="chat-box">
+          <div class="chat-header">
+            <div><strong># launch-sprint</strong><span style="font-size:12px; color:var(--slate); margin-left:8px;">Built-in Team Chat</span></div>
+            <button class="clip-btn" onclick="clipLastChat()">✨ Convert Latest Message to Task</button>
+          </div>
+          <div class="chat-feed" id="chatFeed">
+            <div class="msg"><strong>Maya (Product) · 9:42 AM</strong>Our new intern logged in and found every project folder in under 3 minutes without a tutorial.</div>
+            <div class="msg"><strong>Liam (Growth) · 9:45 AM</strong>Let's film a 45-second screen demo showing a live meeting auto-sorting into folders.</div>
+            <div class="msg me" id="lastChatMsg"><strong>You (Founder) · 9:47 AM</strong>Let's lock the Pro tier at $14/user/month and keep Zero Data Retention free for every team.</div>
+          </div>
+          <div class="chat-input-row">
+            <input id="chatInput" type="text" placeholder="Message #launch-sprint..." onkeydown="if(event.key==='Enter') sendChat()" />
+            <button class="primary-btn" onclick="sendChat()">Send</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: ONBOARDING DOC -->
+      <section id="panel-docs" class="tab-panel">
+        <div class="doc-sheet">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <div><h2>📄 Day-Zero New Hire Welcome Guide</h2><p style="font-size:13px; color:var(--slate);">Editable workspace doc · Auto-linked to folders</p></div>
+            <button class="clip-btn" onclick="notify('📄 Doc saved locally with offline fallback.')">Save Offline Copy</button>
+          </div>
+          <div class="doc-editor" contenteditable="true">
+            <p><strong>Welcome to Regent Browser!</strong></p><br/>
+            <p>1. <strong>Zero Setup Required:</strong> Your project folders, team chat, and meeting summaries are synced in the left sidebar.</p>
+            <p>2. <strong>1-Click Chrome Migration:</strong> Click <em>1-Click Chrome Import</em> in the Regent Hub to bring over your bookmarks and extensions.</p>
+            <p>3. <strong>Privacy by Default:</strong> Regent runs with strict Zero Data Retention—your company notes never train external AI models.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toastPop" class="toast-pop"></div>
+
+  <script>
+    const tabUrls = {
+      hub: 'regent://workspace/day-zero-hub',
+      google: 'https://www.google.com',
+      chat: 'regent://workspace/team-chat#launch-sprint',
+      docs: 'regent://workspace/docs/day-zero-onboarding'
+    };
+    let activeFilter = 'All';
+    const webview = document.getElementById('liveWeb');
+
+    if (webview) {
+      webview.addEventListener('did-navigate', (e) => {
+        if (document.getElementById('panel-google').classList.contains('active')) {
+          document.getElementById('urlInput').value = e.url;
+          tabUrls.google = e.url;
+        }
+      });
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.browser-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tabId));
+      document.querySelectorAll('.side-nav .side-item').forEach(s => s.classList.remove('active'));
+      const sideBtn = document.getElementById('side-' + tabId);
+      if (sideBtn) sideBtn.classList.add('active');
+
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.getElementById('panel-' + tabId).classList.add('active');
+      document.getElementById('mainViewport').classList.toggle('web-mode', tabId === 'google');
+      document.getElementById('urlInput').value = tabUrls[tabId];
+    }
+
+    function handleUrlEnter(e) {
+      if (e.key !== 'Enter') return;
+      let val = e.target.value.trim();
+      if (!val) return;
+      if (val.startsWith('regent://')) { switchTab('hub'); return; }
+      if (!/^https?:\/\//i.test(val)) {
+        val = val.includes('.') && !val.includes(' ') ? 'https://' + val : 'https://www.google.com/search?q=' + encodeURIComponent(val);
+      }
+      tabUrls.google = val;
+      switchTab('google');
+      if (webview && webview.loadURL) webview.loadURL(val);
+    }
+
+    function webBack() { if (webview && webview.canGoBack && webview.canGoBack()) webview.goBack(); }
+    function webForward() { if (webview && webview.canGoForward && webview.canGoForward()) webview.goForward(); }
+    function webReload() { if (webview && webview.reload) webview.reload(); else notify('Workspace synced'); }
+
+    function clipCurrentPage() {
+      const url = document.getElementById('urlInput').value;
+      addTaskRow('Clipped Web Research: ' + url, 'Marketing');
+      notify('📌 Clipped live webpage into Marketing folder!');
+    }
+
+    function setLens(mode) {
+      const founder = mode === 'founder';
+      document.body.classList.toggle('founder-lens', founder);
+      document.getElementById('lensEmp').classList.toggle('active', !founder);
+      document.getElementById('lensFnd').classList.toggle('active', founder);
+      notify(founder ? '👔 Founder Lens unlocked.' : '✨ Employee Lens active.');
+    }
+
+    function loadSampleTranscript() {
+      switchTab('hub');
+      document.getElementById('captureInput').value =
+        "Founder Sync: Krish will publish the Freemium pricing tier ($0 Free / $14 Pro) on the website today, and Maya will optimize browser RAM speed before tomorrow's demo.";
+      notify('🎙️ Loaded live meeting transcript.');
+    }
+
+    function extractMeetingTask() {
+      const input = document.getElementById('captureInput');
+      const raw = input.value.trim();
+      if (!raw) { notify('Type a note or click Load Sample Transcript.'); return; }
+      const pieces = raw.split(/, and |\. /i).map(s => s.trim()).filter(Boolean);
+      pieces.forEach(p => addTaskRow(p));
+      input.value = '';
+      notify(`✅ Extracted ${pieces.length} action item(s) into folders.`);
+    }
+
+    function addTaskRow(text, forcedCat) {
+      const lower = text.toLowerCase();
+      let cat = forcedCat || 'Product';
+      if (!forcedCat) {
+        if (lower.includes('pric') || lower.includes('demo') || lower.includes('market') || lower.includes('website')) cat = 'Marketing';
+        else if (lower.includes('privacy') || lower.includes('retention') || lower.includes('security')) cat = 'Ops';
+      }
+      const li = document.createElement('li');
+      li.className = 'task-row';
+      li.dataset.cat = cat;
+      li.innerHTML = `<div class="task-left"><input type="checkbox" /><div><div>${escapeHtml(text)}</div><div class="founder-meta">Source: AI Capture · Auto-routed to ${cat}</div></div></div><span class="task-tag">${cat}</span>`;
+      document.getElementById('taskList').prepend(li);
+      refreshCounts();
+      applyFilter();
+    }
+
+    function filterTasks(cat, btn) {
+      activeFilter = cat;
+      document.querySelectorAll('.f-pill').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      document.getElementById('folderStatus').textContent = 'Showing: ' + cat;
+      applyFilter();
+    }
+
+    function jumpFolder(cat) {
+      switchTab('hub');
+      const match = [...document.querySelectorAll('.f-pill')].find(p => p.textContent.trim() === cat);
+      filterTasks(cat, match);
+    }
+
+    function applyFilter() {
+      document.querySelectorAll('#taskList .task-row').forEach(r => {
+        r.style.display = (activeFilter === 'All' || r.dataset.cat === activeFilter) ? 'flex' : 'none';
+      });
+    }
+
+    function refreshCounts() {
+      const rows = [...document.querySelectorAll('#taskList .task-row')];
+      document.getElementById('metricCount').textContent = rows.length;
+      ['Product', 'Marketing', 'Ops'].forEach(c => {
+        document.getElementById('cnt-' + c).textContent = rows.filter(r => r.dataset.cat === c).length;
+      });
+    }
+
+    function sendChat() {
+      const inp = document.getElementById('chatInput');
+      const txt = inp.value.trim();
+      if (!txt) return;
+      const div = document.createElement('div');
+      div.className = 'msg me';
+      const old = document.getElementById('lastChatMsg');
+      if (old) old.removeAttribute('id');
+      div.id = 'lastChatMsg';
+      div.innerHTML = `<strong>You (Founder) · Just now</strong>${escapeHtml(txt)}`;
+      const feed = document.getElementById('chatFeed');
+      feed.appendChild(div);
+      feed.scrollTop = feed.scrollHeight;
+      inp.value = '';
+    }
+
+    function clipLastChat() {
+      const last = document.getElementById('lastChatMsg');
+      if (!last) return;
+      addTaskRow('From Team Chat: ' + (last.innerText.split('\n').slice(1).join(' ') || last.innerText), 'Marketing');
+      switchTab('hub');
+      notify('✨ Converted Team Chat message into an action item!');
+    }
+
+    function exportWorkspace() {
+      const lines = [...document.querySelectorAll('#taskList .task-row')].map(r => `- [${r.dataset.cat}] ${r.querySelector('.task-left div div').innerText}`);
+      const blob = new Blob([`# Regent Browser Export\n\n` + lines.join('\n')], { type: 'text/plain' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'Regent-Workspace-Notes.txt';
+      a.click();
+    }
+
+    let toastTimer;
+    function notify(msg) {
+      const el = document.getElementById('toastPop');
+      el.textContent = msg;
+      el.style.display = 'block';
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { el.style.display = 'none'; }, 3000);
+    }
+
+    function escapeHtml(s) {
+      return s.replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+    }
+  </script>
+</body>
+</html>
