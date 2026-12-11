@@ -22,59 +22,114 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif; }
     body { background: #041121; height: 100vh; overflow: hidden; display: flex; flex-direction: column; color: var(--navy); }
 
-    /* === 1. ANIMATED CROWN SPLASH === */
-    .splash-overlay {
+    /* === 1. ANIMATED CROWN + FRONT-DOOR MENU PAGE === */
+    .welcome-menu-screen {
       position: fixed; inset: 0; z-index: 10000;
-      background: radial-gradient(circle at 50% 38%, #ffffff 0%, #f1f5f9 68%, #e2eaf3 100%);
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      transition: opacity 0.55s ease, transform 0.55s ease; cursor: pointer;
+      background: radial-gradient(circle at 50% 25%, #ffffff 0%, #eef5fc 58%, #dce8f5 100%);
+      display: flex; align-items: center; justify-content: center; padding: 20px;
+      overflow-y: auto; transition: opacity 0.45s ease, transform 0.45s ease;
     }
-    .splash-overlay.hidden { opacity: 0; transform: scale(1.03); pointer-events: none; }
-    .splash-crown-wrap { width: 156px; height: 108px; margin-bottom: 14px; filter: drop-shadow(0 10px 22px rgba(37,165,247,0.22)); }
+    .welcome-menu-screen.hidden { opacity: 0; transform: scale(1.02); pointer-events: none; }
+
+    .menu-stage {
+      width: 100%; max-width: 490px; display: flex; flex-direction: column; align-items: center;
+    }
+
+    .crown-hero {
+      display: flex; flex-direction: column; align-items: center; margin-bottom: 18px; text-align: center;
+    }
+    .splash-crown-wrap {
+      width: 118px; height: 82px; margin-bottom: 8px;
+      filter: drop-shadow(0 8px 18px rgba(37,165,247,0.24));
+    }
     .splash-crown-svg path, .splash-crown-svg line {
       stroke-dasharray: 100; stroke-dashoffset: 100;
-      animation: drawCrown 1.1s cubic-bezier(0.35, 0, 0.25, 1) forwards;
+      animation: drawCrown 1s cubic-bezier(0.35, 0, 0.25, 1) forwards;
     }
-    .splash-crown-svg .d2 { animation-delay: 0.2s; }
-    .splash-crown-svg .d3 { animation-delay: 0.4s; }
+    .splash-crown-svg .d2 { animation-delay: 0.18s; }
+    .splash-crown-svg .d3 { animation-delay: 0.36s; }
     @keyframes drawCrown { to { stroke-dashoffset: 0; } }
     @keyframes fadeUp { to { opacity: 1; transform: translateY(0); } }
-    @keyframes fillBar { to { width: 100%; } }
-    .splash-kicker { font-size: 11px; font-weight: 800; letter-spacing: 0.32em; color: var(--sky); text-transform: uppercase; opacity: 0; transform: translateY(8px); animation: fadeUp 0.45s ease 0.45s forwards; margin-bottom: 4px; }
-    .splash-brand { font-size: 44px; font-weight: 900; letter-spacing: 0.08em; color: #06294d; opacity: 0; transform: translateY(10px); animation: fadeUp 0.5s ease 0.6s forwards; }
-    .splash-sub { font-size: 17px; font-weight: 600; letter-spacing: 0.34em; color: #6c7e90; margin-top: 4px; padding-left: 0.34em; opacity: 0; transform: translateY(10px); animation: fadeUp 0.5s ease 0.72s forwards; }
-    .splash-loader { margin-top: 20px; width: 210px; height: 4px; background: #dbe5f0; border-radius: 999px; overflow: hidden; opacity: 0; animation: fadeUp 0.35s ease 0.85s forwards; }
-    .splash-bar { height: 100%; width: 0%; background: linear-gradient(90deg, #25a5f7, #06294d); animation: fillBar 1.3s ease 0.85s forwards; }
 
-    /* === 2. ACCOUNT CREATION & TEAM JOIN GATEWAY === */
-    .auth-overlay {
-      position: fixed; inset: 0; z-index: 9500;
-      background: rgba(6, 21, 39, 0.84); backdrop-filter: blur(10px);
-      display: flex; align-items: center; justify-content: center; padding: 20px;
+    .hero-kicker {
+      font-size: 10.5px; font-weight: 800; letter-spacing: 0.3em; color: var(--sky);
+      text-transform: uppercase; opacity: 0; transform: translateY(6px);
+      animation: fadeUp 0.4s ease 0.35s forwards;
     }
-    .auth-overlay.hidden { display: none; }
-    .auth-card {
-      background: #fff; width: 100%; max-width: 440px; border-radius: 18px;
-      padding: 28px 30px; box-shadow: 0 24px 60px rgba(0,0,0,0.35); border: 1px solid var(--border);
+    .hero-brand {
+      font-size: 34px; font-weight: 900; letter-spacing: 0.08em; color: #06294d; line-height: 1.05;
+      opacity: 0; transform: translateY(8px); animation: fadeUp 0.45s ease 0.48s forwards;
     }
-    .auth-head { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
-    .auth-head h2 { font-size: 20px; font-weight: 800; color: var(--navy); }
-    .auth-head p { font-size: 12.5px; color: var(--slate); }
-    .auth-field { margin-bottom: 13px; }
-    .auth-field label { display: block; font-size: 11.5px; font-weight: 700; color: #334155; margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.04em; }
+    .hero-sub {
+      font-size: 12.5px; font-weight: 700; letter-spacing: 0.32em; color: #64748b;
+      padding-left: 0.32em; margin-top: 2px;
+      opacity: 0; transform: translateY(8px); animation: fadeUp 0.45s ease 0.58s forwards;
+    }
+
+    .join-card {
+      width: 100%; background: #ffffff; border-radius: 20px; padding: 24px 28px;
+      box-shadow: 0 22px 55px rgba(7, 30, 54, 0.14); border: 1px solid #dbe6f2;
+      opacity: 0; transform: translateY(14px); animation: fadeUp 0.5s ease 0.65s forwards;
+    }
+    .join-card-top {
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;
+      padding-bottom: 12px; border-bottom: 1px solid var(--border);
+    }
+    .join-card-top h2 { font-size: 18px; font-weight: 800; color: var(--navy); }
+    .join-card-top p { font-size: 12px; color: var(--slate); margin-top: 2px; }
+    .zdr-chip {
+      background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0;
+      font-size: 10.5px; font-weight: 800; padding: 4px 9px; border-radius: 999px; white-space: nowrap;
+    }
+
+    .quick-personas { margin-bottom: 13px; }
+    .quick-personas span {
+      display: block; font-size: 10.5px; font-weight: 700; color: var(--slate);
+      text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 6px;
+    }
+    .persona-row { display: flex; gap: 6px; flex-wrap: wrap; }
+    .persona-chip {
+      background: #f1f5f9; border: 1px solid #cbd5e1; color: var(--navy);
+      padding: 5px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; cursor: pointer;
+    }
+    .persona-chip:hover { background: var(--sky-soft); border-color: var(--sky); color: var(--sky-dark); }
+
+    .auth-row { display: grid; grid-template-columns: 1.2fr 1fr; gap: 10px; }
+    .auth-field { margin-bottom: 12px; }
+    .auth-field label {
+      display: block; font-size: 11px; font-weight: 700; color: #334155;
+      margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.04em;
+    }
     .auth-field input, .auth-field select {
-      width: 100%; padding: 10px 12px; border: 1.5px solid #cbd5e1; border-radius: 9px;
-      font-size: 13.5px; color: var(--navy); outline: none;
+      width: 100%; padding: 9px 11px; border: 1.5px solid #cbd5e1; border-radius: 9px;
+      font-size: 13.5px; color: var(--navy); outline: none; background: #fff;
     }
     .auth-field input:focus, .auth-field select:focus { border-color: var(--sky); }
-    .auth-hint { font-size: 11.5px; color: var(--slate); background: #f8fafc; padding: 9px 11px; border-radius: 8px; border: 1px solid var(--border); margin-bottom: 14px; line-height: 1.4; }
-    .auth-submit {
-      width: 100%; background: var(--sky); color: #fff; border: none; padding: 11px;
-      border-radius: 10px; font-size: 14px; font-weight: 800; cursor: pointer;
-    }
-    .auth-submit:hover { background: var(--sky-dark); }
 
-    /* === 3. DAY-ZERO GUIDED TUTORIAL CARD === */
+    .code-box-wrap {
+      background: #f0f9ff; border: 1.5px dashed #38bdf8; border-radius: 11px;
+      padding: 10px 12px; margin-bottom: 14px;
+    }
+    .code-box-wrap label {
+      display: flex; justify-content: space-between; font-size: 11px; font-weight: 800;
+      color: #0369a1; text-transform: uppercase; margin-bottom: 5px;
+    }
+    .code-box-wrap input {
+      width: 100%; padding: 8px 10px; border: 1.5px solid #7dd3fc; border-radius: 8px;
+      font-size: 15px; font-weight: 800; letter-spacing: 0.08em; color: var(--navy);
+      text-transform: uppercase; background: #fff; outline: none;
+    }
+    .code-box-wrap small { display: block; font-size: 11.5px; color: #475569; margin-top: 5px; line-height: 1.35; }
+
+    .auth-submit {
+      width: 100%; background: linear-gradient(135deg, #25a5f7 0%, #0c82d1 100%);
+      color: #fff; border: none; padding: 12px; border-radius: 11px;
+      font-size: 14.5px; font-weight: 800; cursor: pointer;
+      box-shadow: 0 8px 20px rgba(37,165,247,0.3);
+    }
+    .auth-submit:hover { filter: brightness(1.05); }
+
+    /* === 2. DAY-ZERO GUIDED TUTORIAL CARD === */
     .tour-modal {
       position: fixed; bottom: 22px; right: 22px; z-index: 9000;
       width: 355px; background: #071e36; color: #fff; border: 2px solid var(--sky);
@@ -88,7 +143,7 @@
     .tour-skip { background: transparent; border: none; color: #94a3b8; font-size: 12px; cursor: pointer; font-weight: 600; }
     .tour-next { background: var(--sky); color: #fff; border: none; padding: 7px 14px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; }
 
-    /* === 4. TOP BROWSER BAR & TAB CHOOSER === */
+    /* === 3. TOP BROWSER BAR & TAB CHOOSER === */
     .browser-chrome {
       background: linear-gradient(180deg, #09203a 0%, #07192e 100%);
       color: #fff; padding: 10px 12px 0 82px; user-select: none;
@@ -124,7 +179,7 @@
     .omnibox input { flex: 1; background: transparent; border: none; outline: none; color: #f8fafc; font-size: 12.5px; }
     .team-pill { background: rgba(16,185,129,0.15); color: #34d399; border: 1px solid rgba(52,211,153,0.35); padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; cursor: pointer; white-space: nowrap; }
 
-    /* === 5. BODY: CLEAN LEFT SIDEBAR + ACTIVE WORKSPACE === */
+    /* === 4. BODY: CLEAN LEFT SIDEBAR + ACTIVE WORKSPACE === */
     .browser-body { flex: 1; display: flex; overflow: hidden; background: var(--bg); }
     .sidebar {
       width: 215px; background: #0a213b; color: #e2e8f0; padding: 14px 11px;
@@ -152,7 +207,7 @@
     }
     .user-profile-box strong { color: #fff; display: block; font-size: 12.5px; }
     .switch-team-btn {
-      margin-top: 7px; width: 100%; padding: 5px 8px; border-radius: 6px;
+      margin-top: 7px; width: 100%; padding: 6px 8px; border-radius: 6px;
       border: 1px solid rgba(255,255,255,0.16); background: rgba(255,255,255,0.07);
       color: #cbd5e1; font-size: 11px; font-weight: 600; cursor: pointer;
     }
@@ -170,8 +225,8 @@
     }
     .home-header h1 { font-size: 21px; font-weight: 800; }
     .home-header p { font-size: 13px; color: var(--slate); margin-top: 3px; }
-    .lens-switch { display: inline-flex; background: #eef2f6; padding: 3px; border-radius: 999px; border: 1px solid var(--border); }
-    .lens-opt { border: none; background: transparent; padding: 7px 13px; border-radius: 999px; font-size: 12px; font-weight: 700; color: var(--slate); cursor: pointer; }
+    .lens-switch { display: inline-flex; background: #eef2f6; padding: 3px; border-radius: 9px; border: 1px solid var(--border); }
+    .lens-opt { border: none; background: transparent; padding: 7px 13px; border-radius: 7px; font-size: 12px; font-weight: 700; color: var(--slate); cursor: pointer; }
     .lens-opt.active { background: var(--navy); color: #fff; }
 
     .founder-kpis { display: none; grid-template-columns: repeat(4, 1fr); gap: 12px; }
@@ -292,9 +347,12 @@
     }
     .chat-msg.mine { align-self: flex-end; background: #e0f2fe; border-color: #bae6fd; }
     .chat-meta { font-size: 11px; font-weight: 700; color: #475569; margin-bottom: 3px; display: flex; justify-content: space-between; gap: 12px; }
-    .chat-bar { padding: 12px 16px; border-top: 1px solid var(--border); display: flex; gap: 8px; }
-    .chat-bar input { flex: 1; padding: 10px 13px; border: 1.5px solid #cbd5e1; border-radius: 9px; font-size: 13.5px; outline: none; }
+    .chat-bar { padding: 12px 16px; border-top: 1px solid var(--border); display: flex; gap: 8px; flex-wrap: wrap; }
+    .chat-bar input { flex: 1; min-width: 200px; padding: 10px 13px; border: 1.5px solid #cbd5e1; border-radius: 9px; font-size: 13.5px; outline: none; }
     .chat-bar input:focus { border-color: var(--sky); }
+
+    .chat-prompts { padding: 8px 16px; background: #f8fafc; border-top: 1px solid var(--border); display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .chat-prompts span { font-size: 11px; font-weight: 700; color: var(--slate); }
 
     /* === TAB 5: EXECUTIVE DOCS & TAB 6: LIVE GOOGLE WEB === */
     #panel-docs { padding: 20px 26px; justify-content: center; }
@@ -310,70 +368,87 @@
     .btn-soft { background: #f0f9ff; border: 1px solid #bae6fd; color: #0369a1; padding: 6px 11px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; }
     .btn-soft:hover { background: var(--sky); color: #fff; }
 
-    .api-modal {
-      position: fixed; inset: 0; background: rgba(4,17,33,0.7); z-index: 9800;
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(4,17,33,0.72); z-index: 9800;
       display: none; align-items: center; justify-content: center; padding: 20px;
     }
-    .api-modal.open { display: flex; }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: #fff; width: 100%; max-width: 420px; border-radius: 18px;
+      padding: 24px 26px; box-shadow: 0 24px 60px rgba(0,0,0,0.35); text-align: center;
+    }
     .toast-pop { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--navy); color: #fff; padding: 9px 16px; border-radius: 999px; font-size: 12.5px; font-weight: 600; display: none; z-index: 9999; box-shadow: 0 8px 24px rgba(0,0,0,0.25); }
   </style>
 </head>
 <body>
 
-  <!-- 1. ANIMATED REGENT CROWN SPLASH -->
-  <div id="splashScreen" class="splash-overlay" onclick="finishSplash()">
-    <div class="splash-crown-wrap">
-      <svg class="splash-crown-svg" viewBox="0 0 200 135" fill="none">
-        <path pathLength="100" d="M54 96 L100 14 L146 96" stroke="#25A5F7" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
-        <path class="d2" pathLength="100" d="M46 96 L20 28 L100 94 L180 28 L154 96" stroke="#25A5F7" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
-        <line class="d3" pathLength="100" x1="44" y1="114" x2="156" y2="114" stroke="#25A5F7" stroke-width="13" stroke-linecap="round"/>
-      </svg>
-    </div>
-    <div class="splash-kicker">Welcome To</div>
-    <div class="splash-brand">REGENT</div>
-    <div class="splash-sub">BROWSER</div>
-    <div class="splash-loader"><div class="splash-bar"></div></div>
-  </div>
-
-  <!-- 2. ACCOUNT CREATION & LIVE TEAM WORKSPACE LOGIN -->
-  <div id="authOverlay" class="auth-overlay hidden">
-    <div class="auth-card">
-      <div class="auth-head">
-        <svg width="38" height="28" viewBox="0 0 200 135" fill="none">
-          <path d="M54 96 L100 14 L146 96" stroke="#25A5F7" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>
-          <path d="M46 96 L20 28 L100 94 L180 28 L154 96" stroke="#25A5F7" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>
-          <line x1="44" y1="114" x2="156" y2="114" stroke="#25A5F7" stroke-width="16" stroke-linecap="round"/>
-        </svg>
-        <div>
-          <h2>Join Team Workspace</h2>
-          <p>Create your profile &amp; connect to live multi-device Team Chat</p>
+  <!-- 1. COMBINED ANIMATED CROWN INTRO + FRONT-DOOR MENU PAGE -->
+  <div id="welcomeMenuScreen" class="welcome-menu-screen">
+    <div class="menu-stage">
+      <div class="crown-hero">
+        <div class="splash-crown-wrap">
+          <svg class="splash-crown-svg" viewBox="0 0 200 135" fill="none">
+            <path pathLength="100" d="M54 96 L100 14 L146 96" stroke="#25A5F7" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+            <path class="d2" pathLength="100" d="M46 96 L20 28 L100 94 L180 28 L154 96" stroke="#25A5F7" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+            <line class="d3" pathLength="100" x1="44" y1="114" x2="156" y2="114" stroke="#25A5F7" stroke-width="14" stroke-linecap="round"/>
+          </svg>
         </div>
+        <div class="hero-kicker">Welcome To</div>
+        <div class="hero-brand">REGENT</div>
+        <div class="hero-sub">BROWSER</div>
       </div>
-      <div class="auth-field">
-        <label>Your Full Name</label>
-        <input id="authName" type="text" placeholder="e.g., Krish Roy" value="Krish Roy" />
+
+      <div class="join-card">
+        <div class="join-card-top">
+          <div>
+            <h2>Join Live Team Workspace</h2>
+            <p>Step into a real startup team &amp; test live messaging</p>
+          </div>
+          <span class="zdr-chip">🛡️ Zero Data Retention</span>
+        </div>
+
+        <div class="quick-personas">
+          <span>⚡ 1-Tap Quick-Join Demo Persona (Or Type Your Own Below):</span>
+          <div class="persona-row">
+            <button type="button" class="persona-chip" onclick="fillPersona('Krish Roy', 'Founder')">♛ Krish (Founder)</button>
+            <button type="button" class="persona-chip" onclick="fillPersona('Alex Rivera', 'Product')">🚀 Alex (Product)</button>
+            <button type="button" class="persona-chip" onclick="fillPersona('Jordan Lee', 'Growth')">📈 Jordan (Growth)</button>
+            <button type="button" class="persona-chip" onclick="fillPersona('Taylor Kim', 'Finance')">💰 Taylor (Finance)</button>
+          </div>
+        </div>
+
+        <div class="auth-row">
+          <div class="auth-field">
+            <label>Your Name</label>
+            <input id="authName" type="text" placeholder="Enter your name..." value="Krish Roy" />
+          </div>
+          <div class="auth-field">
+            <label>Team Role</label>
+            <select id="authRole">
+              <option value="Founder">Founder / CEO</option>
+              <option value="Product">Product Lead</option>
+              <option value="Growth">Marketing &amp; Growth</option>
+              <option value="Finance">Finance &amp; Ops</option>
+              <option value="Guest">Booth Tester</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="code-box-wrap">
+          <label>
+            <span>🔑 Team Invite Code</span>
+            <span>Live Multi-Device Room</span>
+          </label>
+          <input id="authTeamCode" type="text" value="REGENT-FAIR" placeholder="REGENT-FAIR" />
+          <small>Anyone on a laptop or phone who enters <strong>REGENT-FAIR</strong> joins the exact same live company chat &amp; workspace.</small>
+        </div>
+
+        <button class="auth-submit" onclick="completeLogin()">Enter Team Workspace →</button>
       </div>
-      <div class="auth-field">
-        <label>Your Business Role</label>
-        <select id="authRole">
-          <option value="Founder">Founder / Executive</option>
-          <option value="Product">Product Lead</option>
-          <option value="Growth">Marketing &amp; Growth</option>
-          <option value="Finance">Finance &amp; Ops</option>
-        </select>
-      </div>
-      <div class="auth-field">
-        <label>Live Team Invite Code (Share with Teammates!)</label>
-        <input id="authTeamCode" type="text" value="REGENT-FAIR" placeholder="e.g., REGENT-FAIR" />
-      </div>
-      <div class="auth-hint">
-        💡 <strong>Real Multi-User Sync:</strong> Anyone who opens Regent Browser (or your GitHub Pages link on their phone/laptop) and enters code <strong>REGENT-FAIR</strong> joins your live Team Chat room!
-      </div>
-      <button class="auth-submit" onclick="completeLogin()">Launch Regent Workspace →</button>
     </div>
   </div>
 
-  <!-- 3. DAY-ZERO GUIDED TUTORIAL CARD -->
+  <!-- 2. DAY-ZERO GUIDED TUTORIAL CARD -->
   <div id="tourModal" class="tour-modal hidden">
     <div class="tour-step-tag" id="tourStepTag">Day-Zero Quick Tour · Step 1 of 3</div>
     <h4 id="tourTitle">All Your Business Apps in One Browser</h4>
@@ -384,12 +459,24 @@
     </div>
   </div>
 
+  <!-- QR INVITE MODAL FOR WALK-UP VISITORS -->
+  <div id="qrModal" class="modal-backdrop" onclick="if(event.target===this) this.classList.remove('open')">
+    <div class="modal-box">
+      <h3 style="font-size:18px;font-weight:800;margin-bottom:4px;">📱 Join Live on Your Phone</h3>
+      <p style="font-size:12.5px;color:var(--slate);margin-bottom:14px;">Scan with your phone camera, type your name, and enter Team Code:</p>
+      <img id="qrImage" alt="QR Code to Join Regent Browser" style="width:200px;height:200px;border:1px solid var(--border);border-radius:12px;padding:8px;background:#fff;" />
+      <div style="margin:12px 0;background:#f0f9ff;border:1.5px dashed #38bdf8;padding:9px;border-radius:10px;font-size:18px;font-weight:900;letter-spacing:0.1em;color:var(--navy);" id="modalTeamCode">REGENT-FAIR</div>
+      <p style="font-size:11.5px;color:var(--slate);margin-bottom:14px;">https://kproy0316.github.io/regent-browser/</p>
+      <button class="btn-primary" style="width:100%;" onclick="document.getElementById('qrModal').classList.remove('open')">Done</button>
+    </div>
+  </div>
+
   <!-- OPTIONAL FREE GEMINI API KEY MODAL -->
-  <div id="apiModal" class="api-modal">
-    <div class="auth-card">
+  <div id="apiModal" class="modal-backdrop">
+    <div class="modal-box" style="text-align:left;">
       <h3 style="margin-bottom:6px;">🔑 Optional: Connect Free Gemini AI Key</h3>
       <p style="font-size:12.5px;color:var(--slate);margin-bottom:12px;">
-        Regent AI works offline automatically! If you paste a free Google AI Studio key below, it stays strictly in your Mac's local memory (never uploaded to GitHub) for unlimited live LLM answers.
+        Regent AI works offline automatically! If you paste a free Google AI Studio key below, it stays strictly in local memory for unlimited live LLM answers.
       </p>
       <div class="auth-field">
         <label>Gemini API Key (Optional)</label>
@@ -402,12 +489,16 @@
     </div>
   </div>
 
-  <!-- 4. TOP BROWSER WINDOW BAR & BUSINESS TABS -->
+  <!-- 3. TOP BROWSER WINDOW BAR & BUSINESS TABS -->
   <div class="browser-chrome">
     <div class="tab-strip">
       <div class="browser-tab active" data-tab="home" onclick="switchTab('home')">
         <span class="tab-icon" style="background:#25a5f7;color:#fff;">♛</span>
         <span>Workspace Hub</span>
+      </div>
+      <div class="browser-tab" data-tab="chat" onclick="switchTab('chat')">
+        <span class="tab-icon" style="background:#f59e0b;color:#fff;">💬</span>
+        <span id="topChatTab">Live Team Chat</span>
       </div>
       <div class="browser-tab" data-tab="ai" onclick="switchTab('ai')">
         <span class="tab-icon" style="background:#8b5cf6;color:#fff;">✦</span>
@@ -417,12 +508,8 @@
         <span class="tab-icon" style="background:#10b981;color:#fff;">📊</span>
         <span>Regent Sheets (Excel)</span>
       </div>
-      <div class="browser-tab" data-tab="chat" onclick="switchTab('chat')">
-        <span class="tab-icon" style="background:#f59e0b;color:#fff;">💬</span>
-        <span id="topChatTab">Live Team Chat</span>
-      </div>
       <div class="browser-tab" data-tab="docs" onclick="switchTab('docs')">
-        <span class="tab-icon" style="background:#border;color:#fff;">📄</span>
+        <span class="tab-icon" style="background:#3b82f6;color:#fff;">📄</span>
         <span>Executive Docs</span>
       </div>
       <div class="browser-tab" data-tab="web" onclick="switchTab('web')">
@@ -433,8 +520,8 @@
     </div>
 
     <div class="top-right-utils">
-      <button class="top-util-btn" onclick="startTour()">🎓 Day-Zero Tutorial</button>
-      <button class="top-util-btn" onclick="openApiModal()">🔑 AI Engine</button>
+      <button class="top-util-btn" onclick="openQrModal()">📱 Phone QR Join</button>
+      <button class="top-util-btn" onclick="resetForNextVisitor()">↻ Reset Intro Menu</button>
     </div>
   </div>
 
@@ -449,12 +536,12 @@
       <span class="lock-badge">🔒 Zero Data Retention</span>
       <input id="urlInput" type="text" value="regent://workspace/hub" onkeydown="handleUrlKey(event)" />
     </div>
-    <div class="team-pill" id="teamStatusPill" onclick="openTeamLogin()" title="Click to switch account or team code">
+    <div class="team-pill" id="teamStatusPill" onclick="openTeamLogin()" title="Click to switch employee profile or team code">
       🟢 Team: REGENT-FAIR
     </div>
   </div>
 
-  <!-- 5. MAIN BODY -->
+  <!-- 4. MAIN BODY -->
   <div class="browser-body">
     <aside class="sidebar">
       <div>
@@ -470,9 +557,9 @@
         <div class="side-label">Business Suite</div>
         <div class="side-nav">
           <button class="side-item active" id="side-home" onclick="switchTab('home')"><span>♛ Workspace Hub</span></button>
+          <button class="side-item" id="side-chat" onclick="switchTab('chat')"><span>💬 Live Team Chat</span><span class="count-chip" id="chatBadge">Live</span></button>
           <button class="side-item" id="side-ai" onclick="switchTab('ai')"><span>✦ Regent AI Copilot</span></button>
           <button class="side-item" id="side-sheets" onclick="switchTab('sheets')"><span>📊 Regent Sheets</span></button>
-          <button class="side-item" id="side-chat" onclick="switchTab('chat')"><span>💬 Live Team Chat</span><span class="count-chip" id="chatBadge">Live</span></button>
           <button class="side-item" id="side-docs" onclick="switchTab('docs')"><span>📄 Executive Docs</span></button>
           <button class="side-item" id="side-web" onclick="switchTab('web')"><span>🌐 Google Research</span></button>
         </div>
@@ -481,7 +568,7 @@
       <div class="user-profile-box">
         <strong id="sidebarUserName">Krish Roy</strong>
         <span id="sidebarUserRole" style="color:#7dd3fc;">Founder · REGENT-FAIR</span>
-        <button class="switch-team-btn" onclick="openTeamLogin()">Switch Account / Team</button>
+        <button class="switch-team-btn" onclick="openTeamLogin()">Switch Employee / Role</button>
       </div>
     </aside>
 
@@ -492,7 +579,7 @@
         <div class="home-header">
           <div>
             <h1 id="welcomeHeadline">Welcome back, Krish</h1>
-            <p>Choose a workspace tool below—every tab stays synced with your team under strict Zero Data Retention.</p>
+            <p>You're logged into live team room <strong id="inlineTeamCode">REGENT-FAIR</strong>. Message teammates, model SaaS financials, or run AI tasks.</p>
           </div>
           <div class="lens-switch">
             <button id="lensEmp" class="lens-opt active" onclick="setLens('employee')">Employee View (Focused)</button>
@@ -508,6 +595,11 @@
         </div>
 
         <div class="app-grid">
+          <div class="app-tile" onclick="switchTab('chat')">
+            <div class="tile-icon" style="background:#fef3c7;color:#b45309;">💬</div>
+            <h3>Live Team Chat</h3>
+            <p>Message employees in real time across devices using code <strong>REGENT-FAIR</strong>.</p>
+          </div>
           <div class="app-tile" onclick="switchTab('ai')">
             <div class="tile-icon" style="background:#ede9fe;color:#6d28d9;">✦</div>
             <h3>Regent AI Copilot</h3>
@@ -517,11 +609,6 @@
             <div class="tile-icon" style="background:#d1fae5;color:#047857;">📊</div>
             <h3>Regent Sheets</h3>
             <p>Working Excel grid with live <code>=SUM</code> &amp; financial P&amp;L formulas.</p>
-          </div>
-          <div class="app-tile" onclick="switchTab('chat')">
-            <div class="tile-icon" style="background:#fef3c7;color:#b45309;">💬</div>
-            <h3>Live Team Chat</h3>
-            <p>Real multi-device team messaging synced via your Team Invite Code.</p>
           </div>
           <div class="app-tile" onclick="switchTab('docs')">
             <div class="tile-icon" style="background:#dbeafe;color:#1d4ed8;">📄</div>
@@ -551,10 +638,10 @@
           <div class="card">
             <h3>
               <span>🔗 Invite Teammates Live</span>
-              <button class="btn-soft" onclick="copyInviteInfo()">Copy Join Link</button>
+              <button class="btn-soft" onclick="openQrModal()">Show Phone QR</button>
             </h3>
             <p style="font-size:13px;color:var(--slate);line-height:1.5;margin-bottom:10px;">
-              Want a friend or judge to chat with you live right now? Have them open <strong>kproy0316.github.io/regent-browser</strong> on their phone or laptop and enter your Team Code:
+              Have a visitor or teammate scan the QR code on their phone (or visit <strong>kproy0316.github.io/regent-browser</strong>) and enter Team Code:
             </p>
             <div style="background:#f1f5f9;border:1px dashed #94a3b8;padding:10px 14px;border-radius:10px;display:flex;justify-content:space-between;align-items:center;">
               <strong id="homeTeamCodeDisplay" style="font-size:16px;letter-spacing:0.06em;">REGENT-FAIR</strong>
@@ -564,7 +651,37 @@
         </div>
       </section>
 
-      <!-- PANEL 2: REAL CONVERSATIONAL BUSINESS AI COPILOT -->
+      <!-- PANEL 2: REAL MULTI-USER LIVE TEAM CHAT -->
+      <section id="panel-chat" class="tab-panel">
+        <div class="chat-shell">
+          <div class="chat-top">
+            <div>
+              <strong><span class="live-dot"></span># team-launch-hq</strong>
+              <span style="font-size:12px;color:var(--slate);margin-left:8px;" id="chatRoomSubtitle">Connected to room REGENT-FAIR · Real-time cross-device sync</span>
+            </div>
+            <div style="display:flex;gap:7px;">
+              <button class="btn-soft" onclick="openQrModal()">📱 Phone QR</button>
+              <button class="btn-soft" onclick="openTeamLogin()">Switch Employee</button>
+            </div>
+          </div>
+
+          <div class="chat-stream" id="liveChatStream"></div>
+
+          <div class="chat-prompts">
+            <span>Quick Business Reply:</span>
+            <button class="persona-chip" onclick="sendQuickChat('Approved! Let’s lock $14/mo Pro pricing and ship today.')">👍 Approve $14/mo Pro Tier</button>
+            <button class="persona-chip" onclick="sendQuickChat('Updated Q4 revenue forecast in Regent Sheets—margins look strong.')">📊 Share Q4 Forecast Update</button>
+            <button class="persona-chip" onclick="sendQuickChat('Zero Data Retention is live—zero customer data used for training.')">🛡️ Confirm Privacy Guarantee</button>
+          </div>
+
+          <div class="chat-bar">
+            <input id="liveChatInput" type="text" placeholder="Message the team as an employee (syncs live across devices)..." onkeydown="if(event.key==='Enter') sendLiveTeamMessage()" />
+            <button class="btn-primary" onclick="sendLiveTeamMessage()">Send Message</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- PANEL 3: REAL CONVERSATIONAL BUSINESS AI COPILOT -->
       <section id="panel-ai" class="tab-panel">
         <div class="ai-header">
           <div>
@@ -598,7 +715,7 @@
         </div>
       </section>
 
-      <!-- PANEL 3: REGENT SHEETS (WORKING EXCEL SPREADSHEET) -->
+      <!-- PANEL 4: REGENT SHEETS (WORKING EXCEL SPREADSHEET) -->
       <section id="panel-sheets" class="tab-panel">
         <div class="sheet-toolbar">
           <strong style="font-size:13.5px;">📊 SaaS Financial Model.xlsx</strong>
@@ -613,29 +730,6 @@
 
         <div class="sheet-scroll">
           <table class="excel-grid" id="excelGrid"></table>
-        </div>
-      </section>
-
-      <!-- PANEL 4: REAL MULTI-USER LIVE TEAM CHAT -->
-      <section id="panel-chat" class="tab-panel">
-        <div class="chat-shell">
-          <div class="chat-top">
-            <div>
-              <strong><span class="live-dot"></span># team-workspace</strong>
-              <span style="font-size:12px;color:var(--slate);margin-left:8px;" id="chatRoomSubtitle">Connected to room REGENT-FAIR · Real-time cross-device sync</span>
-            </div>
-            <div style="display:flex;gap:7px;">
-              <button class="btn-soft" onclick="copyInviteInfo()">🔗 Invite Teammate</button>
-              <button class="btn-soft" onclick="openTeamLogin()">Switch User</button>
-            </div>
-          </div>
-
-          <div class="chat-stream" id="liveChatStream"></div>
-
-          <div class="chat-bar">
-            <input id="liveChatInput" type="text" placeholder="Type a real message to everyone in your Team Code room..." onkeydown="if(event.key==='Enter') sendLiveTeamMessage()" />
-            <button class="btn-primary" onclick="sendLiveTeamMessage()">Send Message</button>
-          </div>
         </div>
       </section>
 
@@ -689,39 +783,43 @@
 
     const tabUrls = {
       home: 'regent://workspace/hub',
+      chat: 'regent://workspace/team-chat',
       ai: 'regent://workspace/ai-copilot',
       sheets: 'regent://workspace/sheets/saas-model',
-      chat: 'regent://workspace/team-chat',
       docs: 'regent://workspace/executive-docs',
       web: 'https://www.google.com'
     };
 
     /* =====================================================================
-       1. SPLASH SCREEN -> ACCOUNT / TEAM LOGIN -> DAY-ZERO TOUR
+       1. FRONT-DOOR ANIMATED MENU -> TEAM JOIN -> WORKSPACE
        ===================================================================== */
-    let splashTimeout = setTimeout(finishSplash, 2200);
-    function finishSplash() {
-      clearTimeout(splashTimeout);
-      const sp = document.getElementById('splashScreen');
-      if (!sp.classList.contains('hidden')) {
-        sp.classList.add('hidden');
-        document.getElementById('authName').value = currentUser.name;
-        document.getElementById('authRole').value = currentUser.role;
-        document.getElementById('authTeamCode').value = currentUser.teamCode;
-        document.getElementById('authOverlay').classList.remove('hidden');
-      }
+    function fillPersona(name, role) {
+      document.getElementById('authName').value = name;
+      document.getElementById('authRole').value = role;
     }
 
     function openTeamLogin() {
       document.getElementById('authName').value = currentUser.name;
       document.getElementById('authRole').value = currentUser.role;
       document.getElementById('authTeamCode').value = currentUser.teamCode;
-      document.getElementById('authOverlay').classList.remove('hidden');
+      document.getElementById('welcomeMenuScreen').classList.remove('hidden');
+    }
+
+    function resetForNextVisitor() {
+      // Re-triggers the crown stroke draw animation for the next booth visitor
+      const screen = document.getElementById('welcomeMenuScreen');
+      const wrap = screen.querySelector('.splash-crown-wrap');
+      wrap.innerHTML = wrap.innerHTML;
+      document.getElementById('authName').value = '';
+      document.getElementById('authRole').value = 'Guest';
+      document.getElementById('authTeamCode').value = currentUser.teamCode;
+      screen.classList.remove('hidden');
+      setTimeout(() => document.getElementById('authName').focus(), 200);
     }
 
     function completeLogin() {
-      const nameVal = document.getElementById('authName').value.trim() || 'Krish Roy';
-      const roleVal = document.getElementById('authRole').value || 'Founder';
+      const nameVal = document.getElementById('authName').value.trim() || 'Booth Visitor';
+      const roleVal = document.getElementById('authRole').value || 'Guest';
       const codeVal = (document.getElementById('authTeamCode').value.trim() || 'REGENT-FAIR').toUpperCase().replace(/[^A-Z0-9_-]/g, '');
 
       currentUser = { name: nameVal, role: roleVal, teamCode: codeVal };
@@ -729,24 +827,28 @@
       localStorage.setItem('regent_user_role', roleVal);
       localStorage.setItem('regent_team_code', codeVal);
 
-      document.getElementById('authOverlay').classList.add('hidden');
+      document.getElementById('welcomeMenuScreen').classList.add('hidden');
       applyProfileToUI();
-      connectLiveTeamChannel();
-
-      if (!localStorage.getItem('regent_tour_seen')) {
-        localStorage.setItem('regent_tour_seen', '1');
-        startTour();
-      }
+      connectLiveTeamChannel(true);
+      switchTab('chat');
     }
 
     function applyProfileToUI() {
       const first = currentUser.name.split(' ')[0];
-      document.getElementById('welcomeHeadline').textContent = `Welcome back, ${first}`;
+      document.getElementById('welcomeHeadline').textContent = `Welcome to the team, ${first}`;
       document.getElementById('sidebarUserName').textContent = currentUser.name;
       document.getElementById('sidebarUserRole').textContent = `${currentUser.role} · ${currentUser.teamCode}`;
       document.getElementById('teamStatusPill').textContent = `🟢 Team: ${currentUser.teamCode}`;
       document.getElementById('homeTeamCodeDisplay').textContent = currentUser.teamCode;
+      document.getElementById('inlineTeamCode').textContent = currentUser.teamCode;
       document.getElementById('chatRoomSubtitle').textContent = `Connected to room ${currentUser.teamCode} · Real-time cross-device sync`;
+    }
+
+    function openQrModal() {
+      const url = 'https://kproy0316.github.io/regent-browser/';
+      document.getElementById('qrImage').src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(url)}`;
+      document.getElementById('modalTeamCode').textContent = currentUser.teamCode;
+      document.getElementById('qrModal').classList.add('open');
     }
 
     /* =====================================================================
@@ -755,9 +857,9 @@
     const tourSteps = [
       {
         tag: 'Day-Zero Quick Tour · Step 1 of 3',
-        title: 'Choose Real Business Tools',
-        body: 'Switch seamlessly between Regent AI Copilot, working Excel Sheets, Live Team Chat, Executive Docs, and Google Web—zero tab clutter.',
-        tab: 'home'
+        title: 'Live Multi-Employee Team Chat',
+        body: 'Anyone who enters your Team Invite Code on a laptop or phone joins this live company channel immediately.',
+        tab: 'chat'
       },
       {
         tag: 'Day-Zero Quick Tour · Step 2 of 3',
@@ -767,9 +869,9 @@
       },
       {
         tag: 'Day-Zero Quick Tour · Step 3 of 3',
-        title: 'Real Multi-Device Team Chat',
-        body: 'Share your Team Code with teammates or judges on any phone or laptop to chat live in real time across devices.',
-        tab: 'chat'
+        title: 'Zero-Clutter Command Hub',
+        body: 'Switch between Employee View and Founder View without juggling 40 browser tabs.',
+        tab: 'home'
       }
     ];
     let tourIdx = 0;
@@ -801,21 +903,38 @@
     }
 
     /* =====================================================================
-       3. REAL MULTI-DEVICE TEAM CHAT (MQTT OVER WEBSOCKETS + LOCAL STORAGE)
+       3. REAL MULTI-DEVICE TEAM CHAT (MQTT OVER WEBSOCKETS + SEEDED BUSINESS CONTEXT)
        ===================================================================== */
-    function connectLiveTeamChannel() {
+    function connectLiveTeamChannel(announceJoin = false) {
       const stream = document.getElementById('liveChatStream');
       stream.innerHTML = '';
       seenMessageIds.clear();
 
-      appendChatBubble({
-        id: 'sys-welcome',
-        sender: 'Regent Workspace Bot',
-        role: 'System',
-        text: `Connected to live room "${currentUser.teamCode}". Open https://kproy0316.github.io/regent-browser/ on any other device and enter code ${currentUser.teamCode} to chat live!`,
-        time: 'Now',
-        isSystem: true
-      });
+      // Realistic starter startup thread so walk-up visitors immediately feel part of an active company
+      const starterThread = [
+        {
+          id: 'seed-1',
+          sender: 'Krish Roy',
+          role: 'Founder',
+          text: 'Morning team! Welcome to our Q1 launch room. New hires and visitors can test live messaging, Excel forecasting, and AI right here.',
+          time: '9:40 AM'
+        },
+        {
+          id: 'seed-2',
+          sender: 'Alex Rivera',
+          role: 'Product',
+          text: '1-click Chrome bookmark import is live—new employees are onboarding in under 4 minutes with Zero Data Retention enabled.',
+          time: '9:42 AM'
+        },
+        {
+          id: 'seed-3',
+          sender: 'Taylor Kim',
+          role: 'Finance',
+          text: 'Updated our SaaS model in Regent Sheets: $14/mo Pro tier hits ~86% gross margin by Q2. Take a look and drop feedback!',
+          time: '9:45 AM'
+        }
+      ];
+      starterThread.forEach(m => appendChatBubble(m));
 
       const saved = JSON.parse(localStorage.getItem('regent_chat_' + currentUser.teamCode) || '[]');
       saved.forEach(m => appendChatBubble(m));
@@ -832,6 +951,17 @@
           mqttClient.on('connect', () => {
             mqttClient.subscribe(topic);
             document.getElementById('teamStatusPill').textContent = `🟢 Live: ${currentUser.teamCode}`;
+            if (announceJoin) {
+              const joinNotice = {
+                id: 'join-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+                sender: currentUser.name,
+                role: currentUser.role,
+                text: `👋 Joined ${currentUser.teamCode} workspace!`,
+                time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+              };
+              appendChatBubble(joinNotice);
+              mqttClient.publish(topic, JSON.stringify(joinNotice));
+            }
           });
 
           mqttClient.on('message', (t, payload) => {
@@ -849,6 +979,11 @@
           document.getElementById('teamStatusPill').textContent = `🟡 Local: ${currentUser.teamCode}`;
         }
       }
+    }
+
+    function sendQuickChat(text) {
+      document.getElementById('liveChatInput').value = text;
+      sendLiveTeamMessage();
     }
 
     function sendLiveTeamMessage() {
@@ -904,14 +1039,8 @@
       }
     }
 
-    function copyInviteInfo() {
-      const txt = `Join my live Regent Browser team chat! Open https://kproy0316.github.io/regent-browser/ and enter Team Code: ${currentUser.teamCode}`;
-      navigator.clipboard.writeText(txt);
-      notify(`📋 Copied invite link & Team Code (${currentUser.teamCode})!`);
-    }
-
     /* =====================================================================
-       4. REAL CONVERSATIONAL BUSINESS AI COPILOT (WITH OPTIONAL GEMINI API)
+       4. REAL CONVERSATIONAL BUSINESS AI COPILOT
        ===================================================================== */
     function openApiModal() {
       document.getElementById('geminiKeyInput').value = geminiApiKey;
@@ -962,7 +1091,7 @@
 
       setTimeout(() => {
         thinkingEl.innerHTML = runExecutiveAiBrain(prompt);
-      }, 380);
+      }, 360);
     }
 
     function runExecutiveAiBrain(prompt) {
